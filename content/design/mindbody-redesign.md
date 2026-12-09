@@ -11,11 +11,9 @@ height: 420
 draft: false
 ---
 
-*Draft: delete the italic prompts as you fill each section in, then remove the line `draft: true` from the top of this file and run `node build.mjs`. This is an independent concept project and is not affiliated with Mindbody.*
-
 ## Overview
 
-*One short paragraph: what the app is, that you redesigned the phone app, and the headline result. Example: "I redesigned the Mindbody class-booking experience so first-time users can find and book a class in three taps instead of six."*
+The Mindbody mobile app allows users to discover and book local wellness, fitness, and beauty services, such as gym classes, yoga sessions, spa treatments, and salon appointments.
 
 - **Role:** product designer, solo concept project
 - **Platform:** phone app (mobile only)
