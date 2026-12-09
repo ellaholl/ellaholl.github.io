@@ -13,7 +13,7 @@ const h = (tag, attrs = {}, ...kids) => {
   return el;
 };
 const NAMES = { cover: 'Cover', creative: 'Scrapbook' };
-const label = n => NAMES[n] || n[0].toUpperCase() + n.slice(1);
+const label = n => NAMES[n] || (n.startsWith('scrap-') ? 'Chapter' : n[0].toUpperCase() + n.slice(1));
 
 document.body.classList.add('edit-on');
 window.__fitCollages?.(); // in edit mode the cover shows its whole canvas, not a screen-sized crop
@@ -515,4 +515,50 @@ async function openPage(piece, slug) {
       h('label', { class: 'ed-row ed-page-text' }, h('span', {}, 'Page text (markdown)'), bodyIn)));
   document.body.append(modal);
   modal.querySelector('[data-k=title]').focus();
+}
+
+// ---- scrapbook chapters: add, rename, date, reorder, delete ----
+if (document.querySelector('.tl')) {
+  const getT = async () => (await fetch(`/content/timeline.json?ts=${Date.now()}`)).json();
+  const saveT = async t => {
+    const r = await fetch('/__edit/timeline', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(t) });
+    if (r.ok) location.reload(); else status.textContent = 'Could not save the timeline.';
+  };
+  function chapterForm(ev, isNew) {
+    const f = { title: ev.title || '', date: ev.date || new Date().toISOString().slice(0, 7), place: ev.place || '', note: ev.note || '' };
+    const inp = (k, label, ph) => h('label', { class: 'ed-row' }, h('span', {}, label), h('input', { type: 'text', value: f[k], placeholder: ph || '', 'data-k': k }));
+    const close = () => modal.remove();
+    const modal = h('div', { class: 'ed-cut ed-pagemodal ed-chapter', role: 'dialog', 'aria-label': 'Chapter' },
+      h('div', { class: 'ed-cut-bar' }, h('b', {}, isNew ? 'New chapter' : 'Edit chapter'), h('span', { class: 'ed-cut-gap' }),
+        isNew ? null : h('button', { type: 'button', class: 'ed-del', onclick: async () => {
+          if (!confirm(`Remove the chapter “${ev.title}” from the timeline? Its collage file stays in content/collages/.`)) return;
+          const t = await getT(); t.events = t.events.filter(x => x.id !== ev.id); saveT(t);
+        } }, 'Remove chapter'),
+        h('button', { type: 'button', onclick: close }, 'Cancel'),
+        h('button', { type: 'button', class: 'ed-cut-use', onclick: async () => {
+          modal.querySelectorAll('[data-k]').forEach(i => { f[i.dataset.k] = i.value.trim(); });
+          if (!f.title) return;
+          if (!/^\d{4}(-\d{2})?$/.test(f.date)) { alert('Use a date like 2026 or 2026-07.'); return; }
+          const t = await getT();
+          if (isNew) t.events.push({ id: f.title, ...f }); else Object.assign(t.events.find(x => x.id === ev.id), f);
+          saveT(t);
+        } }, 'Save chapter')),
+      h('div', { class: 'ed-chapter-fields' },
+        inp('title', 'Title', 'Summer in Lisbon'), inp('date', 'When (YYYY or YYYY-MM)', '2026-07'),
+        inp('place', 'Place (optional)'), inp('note', 'A line about it (optional)'),
+        h('p', { class: 'ed-tip' }, 'Chapters are sorted by date. Each one gets its own collage: save, then click “Edit … collage” on it to add photos.')));
+    document.body.append(modal);
+    modal.querySelector('[data-k=title]').focus();
+  }
+  getT().then(t => {
+    for (const sec of document.querySelectorAll('.tl-ev')) {
+      const ev = t.events.find(x => x.id === sec.dataset.ev);
+      if (ev) sec.querySelector('.tl-head').append(h('button', { type: 'button', class: 'ed-open ed-chapbtn', onclick: () => chapterForm(ev, false) }, '✎ Edit chapter'));
+    }
+    const intro = document.querySelector('.tl-intro');
+    const order = h('select', { class: 'ed-order', onchange: async e => { const t2 = await getT(); t2.order = e.target.value; saveT(t2); } },
+      h('option', { value: 'newest-first', selected: t.order !== 'oldest-first' }, 'Newest first'),
+      h('option', { value: 'oldest-first', selected: t.order === 'oldest-first' }, 'Oldest first'));
+    intro.append(h('div', { class: 'ed-tl-tools' }, h('button', { type: 'button', class: 'ed-open ed-chapbtn', onclick: () => chapterForm({}, true) }, '+ Add a chapter'), order));
+  });
 }

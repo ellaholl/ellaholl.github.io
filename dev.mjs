@@ -110,6 +110,24 @@ async function savePost(req, res) {
   send(res, ok ? 200 : 500, { ok, slug: post.slug, file, href: `work/${post.slug}.html` });
 }
 
+// ---- scrapbook chapters (content/timeline.json) ----
+async function saveTimeline(req, res) {
+  const t = JSON.parse((await body_(req, 1e6)).toString('utf8'));
+  if (!Array.isArray(t.events)) return send(res, 400, { error: 'bad timeline' });
+  const ids = new Set();
+  for (const e of t.events) {
+    e.id = slugify(e.id || e.title || 'chapter') || 'chapter';
+    let id = e.id, n = 2; while (ids.has(id)) id = `${e.id}-${n++}`; e.id = id; ids.add(id);
+    for (const k of ['title', 'date', 'place', 'note']) e[k] = oneLine(e[k]);
+    const file = join(root, 'content/collages', `scrap-${e.id}.json`);
+    if (!existsSync(file)) await writeFile(file, JSON.stringify({ width: 1200, height: 560, pieces: [
+      { type: 'sticky', x: 80, y: 80, w: 240, h: 220, rotate: -4, text: '[Edit mode:\ndrop photos here]', depth: 2, shadow: true }] }, null, 2) + '\n');
+  }
+  quietUntil = Date.now() + 1500;
+  await writeFile(join(root, 'content/timeline.json'), JSON.stringify({ order: t.order === 'oldest-first' ? 'oldest-first' : 'newest-first', events: t.events }, null, 2) + '\n');
+  send(res, build() ? 200 : 500, { ok: true });
+}
+
 async function save(req, res) {
   const { name, data } = JSON.parse((await body(req, 5e6)).toString('utf8'));
   if (!/^[a-z0-9-]+$/.test(name || '') || !data || !Array.isArray(data.pieces)) return send(res, 400, { error: 'bad collage' });
@@ -161,6 +179,7 @@ const server = http.createServer(async (req, res) => {
     if (!PREVIEW && req.method === 'POST' && url.pathname === '/__edit/save') return await save(req, res);
     if (!PREVIEW && req.method === 'POST' && url.pathname === '/__edit/upload') return await upload(req, res, url);
     if (!PREVIEW && url.pathname === '/__edit/posts') return send(res, 200, await allPosts());
+    if (!PREVIEW && req.method === 'POST' && url.pathname === '/__edit/timeline') return await saveTimeline(req, res);
     if (!PREVIEW && req.method === 'GET' && url.pathname === '/__edit/post') return await getPost(req, res, url);
     if (!PREVIEW && req.method === 'POST' && url.pathname === '/__edit/post') return await savePost(req, res);
     if (!PREVIEW && url.pathname === '/__dev/events') {

@@ -46,4 +46,18 @@
   addEventListener('resize', fit);
   addEventListener('load', fit);
   window.__fitCollages = fit;
+
+  // Scrapbook timeline: light up the chapter you are looking at.
+  const rail = document.querySelector('.tl-rail');
+  if (rail && 'IntersectionObserver' in window) {
+    const links = new Map([...rail.querySelectorAll('a[href^="#ev-"]')].map(a => [a.getAttribute('href').slice(4), a]));
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) if (e.isIntersecting) {
+        links.forEach(a => a.classList.remove('on'));
+        const a = links.get(e.target.dataset.ev);
+        if (a) { a.classList.add('on'); rail.scrollTo({ left: a.offsetLeft - rail.clientWidth / 2, top: a.offsetTop - rail.clientHeight / 2, behavior: 'smooth' }); }
+      }
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('.tl-ev').forEach(s => io.observe(s));
+  }
 })();

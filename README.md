@@ -44,6 +44,15 @@ On a Mac, dropped photos are shrunk to at most 2000px and HEIC photos are turned
 
 Edit mode never ships: GitHub Pages only serves the built HTML, and the save and upload endpoints exist only in `dev.mjs` on your computer.
 
+## Scrapbook timeline
+
+`scrapbook.html` opens with a free collage, then a timeline of chapters (trips, years, anything you want to group).
+The rail on the left jumps to each chapter and highlights the one you are looking at.
+
+- Chapters live in `content/timeline.json` (title, date as `2026` or `2026-07`, place, a short note). Set `"order"` to `newest-first` or `oldest-first`.
+- Each chapter has its own collage, `content/collages/scrap-<id>.json`.
+- In edit mode on the scrapbook page: **+ Add a chapter**, **✎ Edit chapter** (rename, re-date, remove), the order menu, and **Edit chapter collage** to drop photos in.
+
 ## Add a project or note
 
 1. Copy `content/_template.md` into a section folder: `coding/`, `research/`, `design/`, `notes/` (work), or `photography/`, `art/`, `personal/` (creative).

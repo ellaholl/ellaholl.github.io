@@ -1,0 +1,41 @@
+{
+  "width": 1200,
+  "height": 520,
+  "pieces": [
+    {
+      "type": "shape",
+      "shape": "outline",
+      "x": 60,
+      "y": 40,
+      "w": 360,
+      "h": 420,
+      "rotate": -3,
+      "radius": 6,
+      "bg": "#B9B0A0",
+      "depth": 1
+    },
+    {
+      "type": "shape",
+      "shape": "outline",
+      "x": 470,
+      "y": 90,
+      "w": 300,
+      "h": 360,
+      "rotate": 3,
+      "radius": 6,
+      "bg": "#B9B0A0",
+      "depth": 1
+    },
+    {
+      "type": "sticky",
+      "x": 820,
+      "y": 120,
+      "w": 250,
+      "h": 230,
+      "rotate": 4,
+      "text": "[Edit mode:\ndrop photos here]",
+      "depth": 2,
+      "shadow": true
+    }
+  ]
+}

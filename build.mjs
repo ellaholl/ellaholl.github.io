@@ -221,18 +221,50 @@ ${footer('')}
 }
 
 // ---------- scrapbook.html ----------
+// content/timeline.json lists the chapters of your life; each has its own collage, content/collages/scrap-<id>.json.
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const when = d => { const [y, m] = String(d || '').split('-'); return m ? `${MONTHS[+m - 1] || ''} ${y}` : (y || ''); };
+function timeline() {
+  const t = existsSync(join(root, 'content/timeline.json')) ? json('content/timeline.json') : { events: [] };
+  const evs = [...(t.events || [])].filter(e => e.id).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  if (t.order !== 'oldest-first') evs.reverse();
+  return evs;
+}
 function creativePage() {
   const c = collage('creative');
+  const evs = timeline();
+  const years = [];
+  for (const e of evs) { const y = String(e.date || '').slice(0, 4) || '—'; if (!years.length || years.at(-1).year !== y) years.push({ year: y, evs: [] }); years.at(-1).evs.push(e); }
+  const rail = `<nav class="tl-rail" aria-label="Timeline">
+<a class="tl-top" href="#top">Everything</a>
+${years.map(y => `<div class="tl-year"><span class="tl-y">${esc(y.year)}</span>${y.evs.map(e => `<a href="#ev-${esc(e.id)}"><i></i><span>${esc(e.title)}</span><small>${esc(when(e.date).replace(/ \d{4}$/, ''))}</small></a>`).join('')}</div>`).join('\n')}
+</nav>`;
+  const chapters = evs.map(e => {
+    const cc = collage(`scrap-${e.id}`);
+    if (!cc.width || cc.width === 1344) cc.width = 1200;
+    return `<section class="tl-ev" id="ev-${esc(e.id)}" data-ev="${esc(e.id)}" aria-labelledby="ev-${esc(e.id)}-t">
+<header class="tl-head"><p class="tl-when">${esc(when(e.date))}${e.place ? ` · ${esc(e.place)}` : ''}</p><h2 id="ev-${esc(e.id)}-t">${esc(e.title)}</h2>${e.note ? `<p class="tl-note">${esc(e.note)}</p>` : ''}</header>
+<div class="collage flow stack-mobile" data-collage="scrap-${esc(e.id)}" data-w="${cc.width}" data-h="${cc.height}" style="aspect-ratio:${cc.width}/${cc.height}">${renderStage(cc)}</div>
+</section>`;
+  }).join('\n');
   return `${head(`Scrapbook — ${site.name}`, '')}
 <body class="paper">
+<div id="top"></div>
 <header class="bar bar-paper">
 <div class="bar-l"><a href="index.html" class="eh-name">${esc(site.name)}</a></div>
 <a class="pill" href="index.html">← Back to my work</a>
 </header>
-<main class="creative">
+<div class="tl">
+${rail}
+<main class="tl-main">
+<div class="creative">
 <div class="cr-title"><p class="eyebrow">Film, art, and everything in between</p><h1>Scrap<br>book</h1></div>
 <div class="collage flow stack-mobile" data-collage="creative" data-w="${c.width}" data-h="${c.height}" style="aspect-ratio:${c.width}/${c.height}">${renderStage(c)}</div>
+</div>
+<div class="tl-intro"><p class="eyebrow">Timeline</p><h2>Chapters</h2></div>
+${chapters}
 </main>
+</div>
 <footer class="cr-foot"><a href="index.html">← Back to my work</a><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></footer>
 <script src="assets/site.js" defer></script>
 </body>

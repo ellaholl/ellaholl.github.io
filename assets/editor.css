@@ -74,3 +74,9 @@
 .ed-pagemodal .ed-row input, .ed-pagemodal .ed-row select, .ed-pagemodal .ed-row textarea { width: 100%; padding: 8px 10px; border-radius: 7px; border: 1px solid #3A3631; background: #0E0E10; color: #EFE9DC; font: 13px Inter, sans-serif; }
 .ed-pagemodal .ed-row { display: flex; flex-direction: column; gap: 4px; color: #C9C2B6; }
 .ed-pagemodal .ed-check { flex-direction: row; align-items: center; justify-content: space-between; }
+.ed-chapbtn { position: static; margin-top: 16px; }
+.ed-tl-tools { display: flex; gap: 10px; align-items: center; margin-top: 16px; }
+.ed-order { padding: 9px 12px; border-radius: 999px; border: 1px solid #CFC6B3; background: #fff; font: 500 14px Inter, sans-serif; }
+.ed-chapter { inset: 12vh 25vw auto; border-radius: 16px; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+.ed-chapter-fields { display: flex; flex-direction: column; gap: 12px; padding: 18px; }
+.ed-editing .tl-rail { display: none; }
