@@ -1,0 +1,301 @@
+// Local collage editor. Loaded only by `npm run dev` when the URL has ?edit. Never part of the live site.
+import { renderPiece, DEFAULTS } from './collage-render.js';
+
+const $ = (sel, el = document) => el.querySelector(sel);
+const h = (tag, attrs = {}, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) if (kid != null) el.append(kid.nodeType ? kid : document.createTextNode(kid));
+  return el;
+};
+const NAMES = { cover: 'Cover', creative: 'Creative page' };
+const label = n => NAMES[n] || n[0].toUpperCase() + n.slice(1);
+
+document.body.classList.add('edit-on');
+
+// Keep ?edit on links to other pages of the site, so you stay in edit mode while clicking around.
+document.querySelectorAll('a[href]').forEach(a => {
+  const u = new URL(a.getAttribute('href'), location.href);
+  if (u.origin === location.origin && /(\.html|\/)$/.test(u.pathname)) { u.searchParams.set('edit', ''); a.href = u.pathname + '?edit' + u.hash; }
+});
+
+// ---- the bar at the bottom of the screen ----
+const exitUrl = location.pathname + location.hash;
+const status = h('span', { class: 'ed-status' }, 'Click “Edit collage” on any collage. Drop photos onto it, drag pieces around, then Save.');
+document.body.append(h('div', { class: 'ed-bar' }, h('b', {}, 'Edit mode'), status, h('a', { href: exitUrl }, 'Exit to live view')));
+
+// ---- one "Edit" button per collage ----
+const collages = [...document.querySelectorAll('.collage[data-collage]')];
+for (const c of collages) {
+  const host = c.classList.contains('bg') ? c.parentElement : c;
+  const btn = h('button', { class: 'ed-open', type: 'button', onclick: () => open(c) }, `✎ Edit ${label(c.dataset.collage).toLowerCase()} collage`);
+  if (c.classList.contains('bg')) btn.classList.add('ed-open-bg');
+  host.append(btn);
+}
+
+let S = null; // { el, name, data, sel, dirty, undo, redo }
+
+async function open(c) {
+  if (S) { if (S.el === c) return; if (!(await close())) return; }
+  const name = c.dataset.collage;
+  const data = await (await fetch(`/content/collages/${name}.json?ts=${Date.now()}`)).json();
+  data.pieces ||= [];
+  S = { el: c, name, data, sel: null, dirty: false, undo: [], redo: [] };
+  c.classList.add('ed-active');
+  c.closest('.sec')?.classList.add('ed-sec');
+  document.body.classList.add('ed-editing');
+  buildPanel();
+  render();
+  c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  status.textContent = `Editing the ${label(name).toLowerCase()} collage. Drag to move, corner to resize, top dot to rotate. Shift keeps proportions or snaps the angle.`;
+}
+
+async function close() {
+  if (!S) return true;
+  if (S.dirty && !confirm('You have unsaved changes to this collage. Discard them?')) return false;
+  S.el.classList.remove('ed-active');
+  S.el.closest('.sec')?.classList.remove('ed-sec');
+  document.body.classList.remove('ed-editing');
+  $('.ed-panel')?.remove();
+  if (S.dirty) location.reload(); // put the saved version back
+  S = null;
+  status.textContent = 'Click “Edit collage” on any collage.';
+  return true;
+}
+
+// ---- drawing ----
+const stage = () => $('.stage', S.el);
+const scale = () => stage().getBoundingClientRect().width / (S.data.width || 1344) || 1;
+
+function render() {
+  const st = stage();
+  st.style.width = (S.data.width || 1344) + 'px';
+  st.style.height = (S.data.height || 900) + 'px';
+  S.el.dataset.h = S.data.height;
+  st.innerHTML = S.data.pieces.map((p, i) => renderPiece(p, i, '')).join('');
+  if (S.sel != null && S.data.pieces[S.sel]) {
+    const p = { ...DEFAULTS[S.data.pieces[S.sel].type], ...S.data.pieces[S.sel] };
+    const box = h('div', { class: 'ed-sel', style: `left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px;rotate:${p.rotate || 0}deg` },
+      h('span', { class: 'ed-h ed-rot', 'data-act': 'rotate', title: 'Rotate' }),
+      h('span', { class: 'ed-h ed-size', 'data-act': 'resize', title: 'Resize (Shift keeps proportions)' }));
+    st.append(box);
+  }
+  window.__fitCollages?.();
+  fillPanel();
+}
+
+function changed() {
+  S.dirty = true;
+  $('.ed-save').textContent = 'Save';
+  $('.ed-save').classList.add('ed-dirty');
+}
+function snapshot() { S.undo.push(JSON.stringify(S.data)); if (S.undo.length > 100) S.undo.shift(); S.redo = []; }
+
+// ---- pointer: select, move, resize, rotate ----
+document.addEventListener('pointerdown', e => {
+  if (!S || !S.el.contains(e.target) || e.button !== 0) return;
+  const handle = e.target.closest('.ed-h');
+  const piece = e.target.closest('.pc');
+  if (!handle && !piece) { if (e.target.closest('.stage')) { S.sel = null; render(); } return; }
+  e.preventDefault();
+  if (piece) S.sel = +piece.dataset.i;
+  const p = S.data.pieces[S.sel];
+  const d = { ...DEFAULTS[p.type], ...p };
+  const act = handle ? handle.dataset.act : 'move';
+  const k = scale(), x0 = e.clientX, y0 = e.clientY;
+  const start = { x: d.x, y: d.y, w: d.w, h: d.h, r: d.rotate || 0 };
+  const rect = stage().getBoundingClientRect();
+  const cx = rect.left + (start.x + start.w / 2) * k, cy = rect.top + (start.y + start.h / 2) * k;
+  let moved = false;
+  snapshot();
+  render();
+  const onMove = ev => {
+    const dx = (ev.clientX - x0) / k, dy = (ev.clientY - y0) / k;
+    if (Math.abs(dx) + Math.abs(dy) > 1) moved = true;
+    if (act === 'move') { p.x = Math.round(start.x + dx); p.y = Math.round(start.y + dy); }
+    if (act === 'resize') {
+      let w = Math.max(20, start.w + dx), hh = Math.max(20, start.h + dy);
+      if (ev.shiftKey || p.type === 'badge') { const r = start.w / start.h; if (w / hh > r) hh = w / r; else w = hh * r; }
+      p.w = Math.round(w); p.h = Math.round(hh);
+    }
+    if (act === 'rotate') {
+      let a = Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI + 90;
+      if (ev.shiftKey) a = Math.round(a / 15) * 15;
+      a = ((a + 540) % 360) - 180;
+      p.rotate = Math.round(a * 2) / 2;
+    }
+    render();
+  };
+  const onUp = () => {
+    removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp);
+    if (moved) changed(); else S.undo.pop();
+  };
+  addEventListener('pointermove', onMove); addEventListener('pointerup', onUp);
+});
+// Links inside a collage should not navigate while editing.
+document.addEventListener('click', e => { if (S && S.el.contains(e.target) && e.target.closest('a')) e.preventDefault(); }, true);
+
+// ---- keyboard ----
+document.addEventListener('keydown', e => {
+  if (!S) return;
+  const mod = e.metaKey || e.ctrlKey;
+  if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); save(); return; }
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
+  if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  const p = S.data.pieces[S.sel];
+  if (!p) return;
+  const step = e.shiftKey ? 10 : 1;
+  const nudge = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+  if (nudge) { e.preventDefault(); snapshot(); p.x += nudge[0]; p.y += nudge[1]; changed(); render(); }
+  else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); act('delete'); }
+  else if (mod && e.key.toLowerCase() === 'd') { e.preventDefault(); act('duplicate'); }
+  else if (e.key === ']') act('forward');
+  else if (e.key === '[') act('back');
+  else if (e.key === 'Escape') { S.sel = null; render(); }
+});
+function undo() { if (!S.undo.length) return; S.redo.push(JSON.stringify(S.data)); S.data = JSON.parse(S.undo.pop()); S.sel = null; changed(); render(); }
+function redo() { if (!S.redo.length) return; S.undo.push(JSON.stringify(S.data)); S.data = JSON.parse(S.redo.pop()); S.sel = null; changed(); render(); }
+
+function act(what) {
+  const ps = S.data.pieces, p = ps[S.sel];
+  if (!p) return;
+  snapshot();
+  if (what === 'delete') { ps.splice(S.sel, 1); S.sel = null; }
+  if (what === 'duplicate') { ps.push({ ...p, x: p.x + 24, y: p.y + 24 }); S.sel = ps.length - 1; }
+  // Pieces paint in list order: later ones sit on top.
+  if (what === 'forward' && S.sel < ps.length - 1) { [ps[S.sel], ps[S.sel + 1]] = [ps[S.sel + 1], ps[S.sel]]; S.sel++; }
+  if (what === 'back' && S.sel > 0) { [ps[S.sel], ps[S.sel - 1]] = [ps[S.sel - 1], ps[S.sel]]; S.sel--; }
+  if (what === 'top') { ps.push(ps.splice(S.sel, 1)[0]); S.sel = ps.length - 1; }
+  if (what === 'bottom') { ps.unshift(ps.splice(S.sel, 1)[0]); S.sel = 0; }
+  changed(); render();
+}
+
+// Where to put a new piece: the middle of what you can see of the collage.
+function visibleCenter(w, hh) {
+  const r = stage().getBoundingClientRect(), k = scale();
+  const top = Math.max(r.top, 80), bottom = Math.min(r.bottom, innerHeight - 60);
+  const cy = ((top + bottom) / 2 - r.top) / k, cx = ((Math.max(r.left, 0) + Math.min(r.right, innerWidth - 320)) / 2 - r.left) / k;
+  return { x: Math.round(cx - w / 2), y: Math.round(cy - hh / 2) };
+}
+function add(type, extra = {}) {
+  const base = { ...DEFAULTS[type] };
+  const p = { type, ...visibleCenter(base.w, base.h), w: base.w, h: base.h, depth: 2, ...extra };
+  if (type === 'sticky') { p.text = 'a note'; p.rotate = -3; p.shadow = true; }
+  if (type === 'shape') { p.shape = 'circle'; p.bg = '#F4B06A'; }
+  if (type === 'text') { p.text = 'Text'; p.font = 'sans'; p.size = 32; p.color = S.name === 'creative' ? '#161412' : '#F2F2F0'; }
+  if (type === 'tile') { p.text = 'Js'; p.label = 'JavaScript'; p.bg = '#232329'; p.color = '#F2F2F0'; p.shadow = true; }
+  if (type === 'badge') { p.text = DEFAULTS.badge.text; p.href = 'creative.html'; }
+  snapshot();
+  S.data.pieces.push(p); S.sel = S.data.pieces.length - 1;
+  changed(); render();
+}
+
+// ---- photos: drop onto the collage, or pick with the button ----
+async function addFiles(files, at) {
+  const imgs = [...files].filter(f => /^image\//.test(f.type) || /\.(heic|heif)$/i.test(f.name));
+  for (const [n, f] of imgs.entries()) {
+    status.textContent = `Adding ${f.name}…`;
+    const r = await fetch(`/__edit/upload?name=${encodeURIComponent(f.name)}`, { method: 'POST', body: f });
+    const info = await r.json();
+    if (!r.ok) { status.textContent = `Could not add ${f.name}: ${info.error}`; continue; }
+    let { width, height } = info;
+    if (!width) ({ width, height } = await new Promise(ok => { const im = new Image(); im.onload = () => ok({ width: im.naturalWidth, height: im.naturalHeight }); im.onerror = () => ok({ width: 4, height: 5 }); im.src = '/' + info.src; }));
+    const w = 340, hh = Math.round(w * height / width);
+    const pos = at ? { x: Math.round(at.x - w / 2 + n * 30), y: Math.round(at.y - hh / 2 + n * 30) } : visibleCenter(w, hh);
+    snapshot();
+    S.data.pieces.push({ type: 'image', src: info.src, ...pos, w, h: hh, frame: 'print', rotate: Math.round((Math.random() * 8 - 4) * 2) / 2, depth: 2 });
+    S.sel = S.data.pieces.length - 1;
+    changed(); render();
+    status.textContent = `Added ${info.src}. Remember to Save.`;
+  }
+}
+document.addEventListener('dragover', e => { if (S && e.dataTransfer?.types.includes('Files')) { e.preventDefault(); S.el.classList.add('ed-drop'); } });
+document.addEventListener('dragleave', e => { if (S && !e.relatedTarget) S.el.classList.remove('ed-drop'); });
+document.addEventListener('drop', e => {
+  if (!S || !e.dataTransfer?.files.length) return;
+  e.preventDefault(); S.el.classList.remove('ed-drop');
+  const r = stage().getBoundingClientRect(), k = scale();
+  const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  addFiles(e.dataTransfer.files, inside ? { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k } : null);
+});
+
+// ---- saving ----
+async function save() {
+  if (!S) return;
+  const btn = $('.ed-save'); btn.textContent = 'Saving…';
+  const r = await fetch('/__edit/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: S.name, data: S.data }) });
+  if (r.ok) { S.dirty = false; btn.textContent = 'Saved ✓'; btn.classList.remove('ed-dirty'); status.textContent = `Saved content/collages/${S.name}.json and rebuilt the site.`; }
+  else { btn.textContent = 'Save failed, try again'; }
+}
+addEventListener('beforeunload', e => { if (S?.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+// ---- side panel ----
+const COLORS = ['#F2F2F0', '#161412', '#0E0E10', '#FFE27A', '#FFB3C7', '#7EE0C3', '#7FC8D1', '#B9A2FF', '#F4B06A', '#D63A68', '#3A1A6B', '#2A4BD7'];
+function buildPanel() {
+  $('.ed-panel')?.remove();
+  const file = h('input', { type: 'file', accept: 'image/*,.heic', multiple: true, hidden: true, onchange: e => addFiles(e.target.files) });
+  const panel = h('aside', { class: 'ed-panel', 'aria-label': 'Collage editor' },
+    h('div', { class: 'ed-head' }, h('div', {}, h('small', {}, 'Editing'), h('b', {}, `${label(S.name)} collage`)), h('button', { type: 'button', class: 'ed-x', onclick: close }, 'Done')),
+    h('p', { class: 'ed-tip' }, 'Drop photos straight onto the collage, or add pieces here.'),
+    h('div', { class: 'ed-add' },
+      h('button', { type: 'button', onclick: () => file.click() }, '+ Photo'), file,
+      h('button', { type: 'button', onclick: () => add('sticky') }, '+ Sticky note'),
+      h('button', { type: 'button', onclick: () => add('shape') }, '+ Shape'),
+      h('button', { type: 'button', onclick: () => add('text') }, '+ Text'),
+      h('button', { type: 'button', onclick: () => add('tile') }, '+ Tool tile'),
+      h('button', { type: 'button', onclick: () => add('badge') }, '+ Badge')),
+    h('label', { class: 'ed-row' }, 'Collage height', h('input', { type: 'number', min: 200, step: 10, class: 'ed-height', onchange: e => { snapshot(); S.data.height = Math.max(200, +e.target.value); changed(); render(); } })),
+    h('div', { class: 'ed-props' }),
+    h('div', { class: 'ed-foot' },
+      h('button', { type: 'button', class: 'ed-save', onclick: save }, 'Saved ✓'),
+      h('button', { type: 'button', onclick: undo, title: 'Undo (Cmd+Z)' }, 'Undo'),
+      h('button', { type: 'button', onclick: redo, title: 'Redo (Cmd+Shift+Z)' }, 'Redo')),
+    h('p', { class: 'ed-keys' }, 'Arrows nudge (Shift = 10px) · Delete removes · Cmd+D duplicates · [ ] layer order · Cmd+S saves'));
+  document.body.append(panel);
+}
+
+function field(p, key, labelText, kind = 'text', opts) {
+  const set = v => { snapshot(); if (v === '' || v == null) delete p[key]; else p[key] = v; changed(); render(); };
+  const val = p[key] ?? DEFAULTS[p.type]?.[key] ?? '';
+  let input;
+  if (kind === 'select') input = h('select', { onchange: e => set(isNaN(+e.target.value) || e.target.value === '' ? e.target.value : +e.target.value) }, opts.map(([v, t]) => h('option', { value: v, selected: String(v) === String(val) }, t)));
+  else if (kind === 'textarea') input = h('textarea', { rows: 3, onchange: e => set(e.target.value) }, String(val));
+  else if (kind === 'check') input = h('input', { type: 'checkbox', checked: !!val, onchange: e => set(e.target.checked || '') });
+  else if (kind === 'number') input = h('input', { type: 'number', value: val, onchange: e => set(e.target.value === '' ? '' : +e.target.value) });
+  else if (kind === 'color') {
+    const txt = h('input', { type: 'text', value: val, placeholder: 'none', onchange: e => set(e.target.value.trim()) });
+    const sw = h('div', { class: 'ed-sw' }, COLORS.map(c => h('button', { type: 'button', style: `background:${c}`, title: c, onclick: () => set(c) })));
+    return h('div', { class: 'ed-row ed-col' }, h('span', {}, labelText), txt, sw);
+  } else input = h('input', { type: 'text', value: val, onchange: e => set(e.target.value) });
+  return h('label', { class: `ed-row${kind === 'check' ? ' ed-check' : ''}` }, h('span', {}, labelText), input);
+}
+
+function fillPanel() {
+  const box = $('.ed-props'); if (!box) return;
+  $('.ed-height').value = S.data.height || 900;
+  box.innerHTML = '';
+  const p = S.data.pieces[S.sel];
+  if (!p) { box.append(h('p', { class: 'ed-tip' }, `${S.data.pieces.length} pieces. Click one to change it.`)); return; }
+  const kind = { image: 'Photo', sticky: 'Sticky note', shape: 'Shape', text: 'Text', tile: 'Tool tile', badge: 'Badge' }[p.type] || p.type;
+  box.append(h('p', { class: 'ed-kind' }, kind));
+  if (p.type === 'image') box.append(field(p, 'frame', 'Frame', 'select', [['print', 'White print border'], ['none', 'No border'], ['round', 'Circle']]), field(p, 'pos', 'Crop focus (x% y%)'), field(p, 'alt', 'Description (for screen readers)'), field(p, 'radius', 'Corner rounding', 'number'));
+  if (p.type === 'sticky') box.append(field(p, 'text', 'Text', 'textarea'), field(p, 'bg', 'Paper colour', 'color'), field(p, 'color', 'Ink colour', 'color'));
+  if (p.type === 'text') box.append(field(p, 'text', 'Text', 'textarea'), field(p, 'font', 'Font', 'select', [['sans', 'Inter'], ['mono', 'JetBrains Mono']]), field(p, 'size', 'Size', 'number'), field(p, 'color', 'Colour', 'color'), field(p, 'bg', 'Background', 'color'), field(p, 'align', 'Align', 'select', [['', 'Left'], ['center', 'Centre'], ['right', 'Right']]), field(p, 'radius', 'Corner rounding', 'number'), field(p, 'border', 'Border (e.g. 2px solid #B9A2FF)'));
+  if (p.type === 'shape') box.append(field(p, 'shape', 'Shape', 'select', [['circle', 'Circle'], ['square', 'Square'], ['outline', 'Outline'], ['burst', 'Starburst'], ['planet', 'Planet']]), field(p, 'bg', 'Colour', 'color'), ...(p.shape === 'planet' ? [field(p, 'color', 'Core colour', 'color'), field(p, 'ring', 'Ring colour', 'color')] : []), field(p, 'radius', 'Corner rounding', 'number'));
+  if (p.type === 'tile') box.append(field(p, 'text', 'Letters'), field(p, 'label', 'Name under it'), field(p, 'bg', 'Tile colour', 'color'), field(p, 'color', 'Letter colour', 'color'));
+  if (p.type === 'badge') box.append(field(p, 'text', 'Text around the edge'), field(p, 'bg', 'Colour', 'color'));
+  box.append(
+    field(p, 'href', 'Link (e.g. work/montserrat.html)'),
+    field(p, 'caption', 'Caption on hover'),
+    field(p, 'depth', 'Scroll drift', 'select', [[0, 'Still'], [1, 'Slow'], [2, 'Medium'], [3, 'Fast']]),
+    field(p, 'rotate', 'Rotation (degrees)', 'number'),
+    h('div', { class: 'ed-grid' }, field(p, 'x', 'X', 'number'), field(p, 'y', 'Y', 'number'), field(p, 'w', 'Width', 'number'), field(p, 'h', 'Height', 'number')),
+    field(p, 'shadow', 'Drop shadow', 'check'),
+    h('div', { class: 'ed-acts' },
+      h('button', { type: 'button', onclick: () => act('top') }, 'To front'), h('button', { type: 'button', onclick: () => act('bottom') }, 'To back'),
+      h('button', { type: 'button', onclick: () => act('duplicate') }, 'Duplicate'), h('button', { type: 'button', class: 'ed-del', onclick: () => act('delete') }, 'Delete')));
+}

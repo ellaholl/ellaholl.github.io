@@ -1,39 +1,88 @@
-# Ella Holl portfolio
+# Ella Holl portfolio · ellaholl.github.io
 
-Posts are markdown files, one folder per section:
+A static site: everything is built from the `content/` folder into plain HTML that GitHub Pages serves.
+The collages are edited visually in a local edit mode that only runs on your computer.
 
+## Run it
+
+You need Node 18 or newer (`node -v`). There is nothing to install.
+
+```sh
+cd ~/Projects/ellaholl.github.io
+git checkout redesign
+npm run dev
 ```
-content/
-  sections.json        section order and which side (work / personal) each belongs to
-  _template.md         copy this to start a new post (files starting with _ are ignored)
-  coding/  research/  design/        professional side
-  photography/  art/  personal/      personal side
-images/                put photos and artwork here
-build.mjs              turns the markdown into the site
-```
 
-## Add a post
-1. Copy `content/_template.md` into a section folder, e.g. `content/photography/my-post.md`.
-2. Fill in the front matter and write the page under it.
-3. Run `node build.mjs`, then commit and push. (The GitHub Action in `.github/workflows` runs the build for you when you push changes to `content/`.)
+Then open:
 
-## Remove a post
-Delete the file, or add `draft: true` to hide it. Rebuild.
-
-## Front matter
-| key | meaning |
+| | |
 | --- | --- |
-| `title` | required |
-| `date` | `YYYY-MM-DD`, newest first, also gives the Year |
-| `tags` | comma separated, shown as #tags |
-| `role`, `tools` | shown on the project page, optional |
-| `cover` | image path like `images/cover.jpg`, or a CSS background such as a gradient. Leave out for an automatic color |
-| `label` | big text over a gradient cover, optional |
-| `labelcolor` | color for that text, optional |
-| `height` | card height for gradient covers, 180 to 600 |
-| `draft` | `true` hides the post |
+| **Live view** | http://localhost:4000 · the site as visitors see it, reloads when you change content |
+| **Edit mode** | http://localhost:4000/?edit · drag and drop collages |
+| **Production preview** | `npm run preview`, then http://localhost:4001 · exactly the files GitHub Pages will serve, no editor |
 
-The body supports `##` headings, **bold**, *italic*, `code`, links, images, lists, quotes and code blocks.
+Press `Ctrl+C` in the terminal to stop the server.
 
-## Add a section
-Create `content/<name>/` and add `{ "id": "<name>", "group": "work" }` (or `"personal"`) to `sections.json`.
+## Edit mode
+
+1. Open http://localhost:4000/?edit (any page works: add `?edit` to the address).
+2. Click **✎ Edit … collage** on the collage you want to change (the cover, a section, or the creative page).
+3. Drop photos from Finder straight onto it, or use the panel on the right to add a photo, sticky note, shape, text, tool tile or badge.
+4. Drag a piece to move it, the corner dot to resize (hold Shift to keep its proportions), the top dot to rotate (Shift snaps to 15°).
+   Click a piece to change its colours, text, caption, link, frame and how fast it drifts when you scroll.
+5. Press **Save** (or Cmd+S). That writes `content/collages/<name>.json`, copies the photo into `images/collage/` and rebuilds the site.
+
+Keys: arrows nudge (Shift = 10px) · Delete removes · Cmd+D duplicates · `[` `]` change layer order · Cmd+Z undo.
+
+On a Mac, dropped photos are shrunk to at most 2000px and HEIC photos are turned into JPEG automatically (with the built-in `sips` tool), so the site stays fast.
+
+Edit mode never ships: GitHub Pages only serves the built HTML, and the save and upload endpoints exist only in `dev.mjs` on your computer.
+
+## Add a project or note
+
+1. Copy `content/_template.md` into a section folder: `coding/`, `research/`, `design/`, `notes/` (work), or `photography/`, `art/`, `personal/` (creative).
+2. Fill in the front matter and write the page under it. `summary:` adds a one-line intro under the title.
+3. With `npm run dev` running, the site rebuilds on save. Otherwise run `npm run build`.
+
+Work posts appear as cards in their section, in the top bar's dropdowns, and get their own page in `work/`.
+Creative posts get a page too: link to it from a collage piece (Link field, e.g. `work/montserrat.html`).
+
+Remove a post by deleting the file, or add `draft: true`.
+
+## Site text
+
+`content/site.json` holds your name, bio, availability line, email and links.
+`content/sections.json` holds the section names, colours, tab shapes (`hexagon`, `burst`, `slant`, `diamond`, `arrow`) and one-line blurbs.
+
+## Publish
+
+The redesign lives on the `redesign` branch. GitHub Pages serves `main`, so nothing on `redesign` is live.
+
+```sh
+git add -A
+git commit -m "Update site"
+git push -u origin redesign   # back up the branch on GitHub; this does not publish
+```
+
+When you are ready to go live:
+
+```sh
+git checkout main
+git pull
+git merge redesign
+git push                      # this publishes ellaholl.github.io
+```
+
+The GitHub Action in `.github/workflows/build.yml` also rebuilds the HTML on push, in case you edited content without running the build.
+
+## Files
+
+```
+content/            markdown posts, site.json, sections.json
+content/collages/   one JSON file per collage (cover, coding, research, design, notes, creative)
+images/             post images; images/collage/ holds collage photos
+assets/             site.css, site.js, collage-render.js (shared), editor.js + editor.css (local only)
+build.mjs           builds index.html, creative.html and work/*.html
+dev.mjs             local server: live view, edit mode, production preview
+archive/            the older version of the site, kept for reference
+```

@@ -1,0 +1,12 @@
+{
+  "name": "ellaholl.github.io",
+  "private": true,
+  "type": "module",
+  "description": "Ella Holl's portfolio. Static site built from content/ with a local-only collage editor.",
+  "scripts": {
+    "dev": "node dev.mjs",
+    "preview": "node dev.mjs --preview",
+    "build": "node build.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

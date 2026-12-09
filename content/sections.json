@@ -1,8 +1,49 @@
 [
-  { "id": "coding",      "group": "work" },
-  { "id": "research",    "group": "work" },
-  { "id": "design",      "group": "work" },
-  { "id": "photography", "group": "personal" },
-  { "id": "art",         "group": "personal" },
-  { "id": "personal",    "group": "personal" }
+  {
+    "id": "coding",
+    "label": "Coding",
+    "group": "work",
+    "color": "#7EE0C3",
+    "shape": "hexagon",
+    "blurb": "Tools I build with, and the things I have shipped."
+  },
+  {
+    "id": "research",
+    "label": "Research",
+    "group": "work",
+    "color": "#FFE27A",
+    "shape": "burst",
+    "blurb": "Marketing and UX research: why people choose what they choose."
+  },
+  {
+    "id": "design",
+    "label": "Design",
+    "group": "work",
+    "color": "#7FC8D1",
+    "shape": "slant",
+    "blurb": "Interfaces, case studies and the tools behind them."
+  },
+  {
+    "id": "notes",
+    "label": "Notes",
+    "group": "work",
+    "color": "#B9A2FF",
+    "shape": "diamond",
+    "blurb": "Big diagrams I draw to understand how web apps and platforms work. Free to use."
+  },
+  {
+    "id": "photography",
+    "label": "Photography",
+    "group": "creative"
+  },
+  {
+    "id": "art",
+    "label": "Art",
+    "group": "creative"
+  },
+  {
+    "id": "personal",
+    "label": "Life",
+    "group": "creative"
+  }
 ]

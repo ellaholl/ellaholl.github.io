@@ -1,8 +1,8 @@
-name: Build posts
+name: Build site
 on:
   push:
     branches: [main]
-    paths: ['content/**', 'build.mjs']
+    paths: ['content/**', 'assets/**', 'build.mjs']
 permissions:
   contents: write
 jobs:
@@ -16,5 +16,5 @@ jobs:
       - run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add index.html
-          git diff --staged --quiet || (git commit -m "Rebuild posts" && git push)
+          git add index.html creative.html work
+          git diff --staged --quiet || (git commit -m "Rebuild site" && git push)

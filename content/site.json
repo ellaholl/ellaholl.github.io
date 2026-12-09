@@ -1,0 +1,25 @@
+{
+  "name": "Ella Holl",
+  "bio": "I'm a developer, researcher and designer. I build interfaces, run small studies, and make photography and art on the side.",
+  "availability": "Open to [ROLE TYPE] · Based in [CITY]",
+  "email": "hello@example.com",
+  "links": [
+    {
+      "label": "Résumé",
+      "href": "#"
+    },
+    {
+      "label": "GitHub",
+      "href": "https://github.com/ellaholl"
+    },
+    {
+      "label": "LinkedIn",
+      "href": "#"
+    },
+    {
+      "label": "Instagram",
+      "href": "#"
+    }
+  ],
+  "offTheClock": "See my creative side: film, art and side projects →"
+}
