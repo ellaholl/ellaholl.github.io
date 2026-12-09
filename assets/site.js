@@ -10,20 +10,32 @@
       const stage = c.querySelector('.stage');
       if (!stage) return;
       if (c.classList.contains('stack-mobile') && matchMedia('(max-width: 700px)').matches) { stage.style.transform = ''; return; }
-      const W = +c.dataset.w, H = +c.dataset.h, min = +c.dataset.min || 0;
-      const box = c.getBoundingClientRect().width;
-      const k = Math.max(box / W, min);
-      const dx = (box - W * k) / 2; // a minimum scale crops the sides evenly
-      stage.style.transform = `translate(${dx}px,0) scale(${k})`;
-      if (c.classList.contains('flow') && min) c.style.aspectRatio = `${box} / ${H * k}`;
+      const W = +c.dataset.w, H = +c.dataset.h;
+      const r = c.getBoundingClientRect();
+      let k, dx = 0, dy = 0;
+      const editing = document.body.classList.contains('edit-on');
+      if (c.classList.contains('fill') && !editing) {
+        c.style.aspectRatio = '';
+        // Cover: fill the screen-sized box, cropping the overflow evenly (like a background photo).
+        k = Math.max(r.width / W, r.height / H);
+        dx = (r.width - W * k) / 2; dy = (r.height - H * k) / 2;
+      } else if (c.classList.contains('bg')) {
+        // Section backgrounds: fit inside the section, which is at least one screen tall.
+        const sec = c.parentElement.getBoundingClientRect();
+        k = Math.min(r.width / W, sec.height / H, 1.25);
+        dx = (r.width - W * k) / 2;
+      } else {
+        k = r.width / W;
+        c.style.aspectRatio = `${W} / ${H}`;
+      }
+      stage.style.transform = `translate(${dx}px,${dy}px) scale(${k})`;
       c.style.setProperty('--k', k);
-      if (c.classList.contains('bg')) c.parentElement.style.minHeight = Math.round(H * k) + 'px';
     });
     const cover = document.querySelector('.cover');
     if (cover && big) {
       const h = cover.getBoundingClientRect().height;
       const small = innerWidth < 700;
-      const ns = small ? 2.6 : Math.min(7, innerWidth / 205);
+      const ns = Math.max(2, Math.min(small ? 2.6 : 7, innerWidth / 205, h / 130));
       doc.style.setProperty('--coverH', h + 'px');
       doc.style.setProperty('--ns', ns);
       doc.style.setProperty('--nx', (small ? 16 : 40) + 'px');

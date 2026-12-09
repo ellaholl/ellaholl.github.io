@@ -188,7 +188,7 @@ ${list.length ? `<div class="cards">${list.map(p => card(p, '')).join('')}</div>
 <div id="top"></div>
 ${topbar('', '')}
 <section class="cover" aria-label="Cover">
-<div class="collage flow" data-collage="cover" data-w="${cover.width}" data-h="${cover.height}" data-min="${cover.minScale || 0}" style="aspect-ratio:${cover.width}/${cover.height}">${renderStage(cover)}</div>
+<div class="collage flow fill" data-collage="cover" data-w="${cover.width}" data-h="${cover.height}">${renderStage(cover)}</div>
 <a class="scroll-cue" href="#${work[0].id}">Scroll ↓</a>
 </section>
 <p class="big-name" aria-hidden="true">${esc(site.name)}</p>

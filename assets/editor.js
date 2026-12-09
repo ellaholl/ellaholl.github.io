@@ -16,6 +16,7 @@ const NAMES = { cover: 'Cover', creative: 'Creative page' };
 const label = n => NAMES[n] || n[0].toUpperCase() + n.slice(1);
 
 document.body.classList.add('edit-on');
+window.__fitCollages?.(); // in edit mode the cover shows its whole canvas, not a screen-sized crop
 
 // Keep ?edit on links to other pages of the site, so you stay in edit mode while clicking around.
 document.querySelectorAll('a[href]').forEach(a => {

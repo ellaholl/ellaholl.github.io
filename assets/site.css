@@ -1,7 +1,7 @@
 /* Ella Holl portfolio. Dark "work" pages, warm paper "creative" page. */
 :root { --ink: #F2F2F0; --mute: #A9A9B0; --dim: #8E8E96; --bg: #0E0E10; --line: #222226; --panel: #16161A; --bar: 72px; }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--bar) + 8px); }
+html { scroll-behavior: smooth; scroll-padding-top: var(--bar); }
 body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
 body.dark { background: var(--bg); color: var(--ink); }
 body.paper { background: #EFE9DC; color: #161412; }
@@ -79,7 +79,8 @@ a.pc-badge:hover { scale: 1.12; box-shadow: none; }
 }
 
 /* ---------- cover + shrinking name ---------- */
-.cover { position: relative; }
+.cover { position: relative; height: calc(100svh - var(--bar)); min-height: 420px; overflow: hidden; }
+.collage.fill { position: absolute; inset: 0; }
 .scroll-cue { position: absolute; right: 40px; bottom: 28px; z-index: 50; padding: 10px 14px; background: var(--bg); font: 13px 'JetBrains Mono', monospace; text-decoration: none; }
 .big-name { display: none; }
 @supports (animation-timeline: scroll()) {
@@ -91,11 +92,11 @@ a.pc-badge:hover { scale: 1.12; box-shadow: none; }
 }
 
 /* ---------- sections ---------- */
-.sec { position: relative; overflow: hidden; border-top: 1px solid var(--line); }
-.sec-in { position: relative; z-index: 1; max-width: 1344px; margin: 0 auto; padding: 40px 48px 120px; pointer-events: none; }
+.sec { position: relative; overflow: hidden; border-top: 1px solid var(--line); min-height: calc(100svh - var(--bar)); }
+.sec-in { position: relative; z-index: 1; max-width: 1344px; margin: 0 auto; padding: 40px 48px 64px; pointer-events: none; }
 .sec-in a, .sec-in code { pointer-events: auto; }
-.sec-hero { min-height: 340px; display: flex; flex-direction: column; gap: 12px; mix-blend-mode: difference; color: #fff; padding-bottom: 40px; }
-.sec-hero h2 { margin: 0; font-size: clamp(64px, 8vw, 112px); line-height: .9; letter-spacing: -.05em; font-weight: 600; }
+.sec-hero { min-height: min(340px, 32svh); display: flex; flex-direction: column; gap: 12px; mix-blend-mode: difference; color: #fff; padding-bottom: 40px; }
+.sec-hero h2 { margin: 0; font-size: clamp(56px, min(8vw, 12svh), 112px); line-height: .9; letter-spacing: -.05em; font-weight: 600; }
 .blurb { margin: 4px 0 0; font-size: 18px; max-width: 340px; line-height: 1.4; }
 .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 28px; }
 .card { display: flex; flex-direction: column; gap: 12px; padding: 10px; border-radius: 16px; background: var(--bg); text-decoration: none; box-shadow: 0 20px 50px rgba(0,0,0,.45); transition: transform .3s cubic-bezier(.3,1.7,.5,1); }
@@ -212,6 +213,8 @@ a.pc-badge:hover { scale: 1.12; box-shadow: none; }
   .eh-name { font-size: 20px; }
   .sec-in, .about-in, .pj { padding-left: 20px; padding-right: 20px; }
   .sec-hero { min-height: 260px; }
+  .cover { height: min(calc(100svh - var(--bar)), 125vw); min-height: 0; }
+  .sec { min-height: 0; }
   .collage.bg { opacity: .55; }
   .cards { grid-template-columns: 1fr; }
   .stack-mobile { aspect-ratio: auto !important; }
