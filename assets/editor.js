@@ -142,7 +142,7 @@ document.addEventListener('click', e => { if (S && S.el.contains(e.target) && e.
 
 // ---- keyboard ----
 document.addEventListener('keydown', e => {
-  if (!S) return;
+  if (!S || $('.ed-cut')) return;
   const mod = e.metaKey || e.ctrlKey;
   if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); save(); return; }
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
@@ -208,7 +208,8 @@ async function addFiles(files, at) {
     const w = 340, hh = Math.round(w * height / width);
     const pos = at ? { x: Math.round(at.x - w / 2 + n * 30), y: Math.round(at.y - hh / 2 + n * 30) } : visibleCenter(w, hh);
     snapshot();
-    S.data.pieces.push({ type: 'image', src: info.src, ...pos, w, h: hh, frame: 'print', rotate: Math.round((Math.random() * 8 - 4) * 2) / 2, depth: 2 });
+    const frame = /\.png$/i.test(info.src) && await hasTransparency('/' + info.src) ? 'sticker' : 'print';
+    S.data.pieces.push({ type: 'image', src: info.src, ...pos, w, h: hh, frame, rotate: Math.round((Math.random() * 8 - 4) * 2) / 2, depth: 2 });
     S.sel = S.data.pieces.length - 1;
     changed(); render();
     status.textContent = `Added ${info.src}. Remember to Save.`;
@@ -283,7 +284,7 @@ function fillPanel() {
   if (!p) { box.append(h('p', { class: 'ed-tip' }, `${S.data.pieces.length} pieces. Click one to change it.`)); return; }
   const kind = { image: 'Photo', sticky: 'Sticky note', shape: 'Shape', text: 'Text', tile: 'Tool tile', badge: 'Badge' }[p.type] || p.type;
   box.append(h('p', { class: 'ed-kind' }, kind));
-  if (p.type === 'image') box.append(field(p, 'frame', 'Frame', 'select', [['print', 'White print border'], ['none', 'No border'], ['round', 'Circle']]), field(p, 'pos', 'Crop focus (x% y%)'), field(p, 'alt', 'Description (for screen readers)'), field(p, 'radius', 'Corner rounding', 'number'));
+  if (p.type === 'image') box.append(h('button', { type: 'button', class: 'ed-cutbtn', onclick: () => openCutter(p) }, '✂ Cut out…'), field(p, 'frame', 'Frame', 'select', [['print', 'White print border'], ['sticker', 'Sticker cutout (white outline)'], ['none', 'No border'], ['round', 'Circle']]), field(p, 'pos', 'Crop focus (x% y%)'), field(p, 'alt', 'Description (for screen readers)'), field(p, 'radius', 'Corner rounding', 'number'));
   if (p.type === 'sticky') box.append(field(p, 'text', 'Text', 'textarea'), field(p, 'bg', 'Paper colour', 'color'), field(p, 'color', 'Ink colour', 'color'));
   if (p.type === 'text') box.append(field(p, 'text', 'Text', 'textarea'), field(p, 'font', 'Font', 'select', [['sans', 'Inter'], ['mono', 'JetBrains Mono']]), field(p, 'size', 'Size', 'number'), field(p, 'color', 'Colour', 'color'), field(p, 'bg', 'Background', 'color'), field(p, 'align', 'Align', 'select', [['', 'Left'], ['center', 'Centre'], ['right', 'Right']]), field(p, 'radius', 'Corner rounding', 'number'), field(p, 'border', 'Border (e.g. 2px solid #B9A2FF)'));
   if (p.type === 'shape') box.append(field(p, 'shape', 'Shape', 'select', [['circle', 'Circle'], ['square', 'Square'], ['outline', 'Outline'], ['burst', 'Starburst'], ['planet', 'Planet']]), field(p, 'bg', 'Colour', 'color'), ...(p.shape === 'planet' ? [field(p, 'color', 'Core colour', 'color'), field(p, 'ring', 'Ring colour', 'color')] : []), field(p, 'radius', 'Corner rounding', 'number'));
@@ -299,4 +300,133 @@ function fillPanel() {
     h('div', { class: 'ed-acts' },
       h('button', { type: 'button', onclick: () => act('top') }, 'To front'), h('button', { type: 'button', onclick: () => act('bottom') }, 'To back'),
       h('button', { type: 'button', onclick: () => act('duplicate') }, 'Duplicate'), h('button', { type: 'button', class: 'ed-del', onclick: () => act('delete') }, 'Delete')));
+}
+
+// ---- cut out: erase the parts of a photo you don't want; the rest becomes a sticker ----
+function loadImage(src) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; }); }
+async function hasTransparency(src) {
+  try {
+    const im = await loadImage(src), c = document.createElement('canvas');
+    c.width = 64; c.height = 64; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 64, 64);
+    const d = g.getImageData(0, 0, 64, 64).data;
+    for (let i = 3; i < d.length; i += 4) if (d[i] < 200) return true;
+  } catch {}
+  return false;
+}
+
+async function openCutter(p) {
+  const from = p.cutFrom || p.src;
+  let im;
+  try { im = await loadImage('/' + from); } catch { status.textContent = `Could not open ${from}`; return; }
+  const k = Math.min(1, 2000 / Math.max(im.naturalWidth, im.naturalHeight));
+  const W = Math.round(im.naturalWidth * k), H = Math.round(im.naturalHeight * k);
+  const base = Object.assign(document.createElement('canvas'), { width: W, height: H });
+  base.getContext('2d').drawImage(im, 0, 0, W, H);
+  const mask = Object.assign(document.createElement('canvas'), { width: W, height: H });
+  const mg = mask.getContext('2d');
+  mg.fillStyle = '#fff'; mg.fillRect(0, 0, W, H);
+  const view = Object.assign(document.createElement('canvas'), { width: W, height: H, className: 'ed-cut-canvas' });
+  const vg = view.getContext('2d');
+  const history = [];
+  let tool = 'erase', size = Math.round(Math.max(W, H) / 25), lasso = null, drawing = false, last = null;
+  const temp = Object.assign(document.createElement('canvas'), { width: W, height: H });
+  const tg = temp.getContext('2d');
+
+  function redraw() {
+    vg.clearRect(0, 0, W, H);
+    vg.globalAlpha = 0.18; vg.drawImage(base, 0, 0); vg.globalAlpha = 1; // the erased part, faint, so you can see what you removed
+    tg.clearRect(0, 0, W, H); tg.globalCompositeOperation = 'source-over'; tg.drawImage(base, 0, 0);
+    tg.globalCompositeOperation = 'destination-in'; tg.drawImage(mask, 0, 0); tg.globalCompositeOperation = 'source-over';
+    vg.drawImage(temp, 0, 0);
+    if (lasso && lasso.length > 1) {
+      vg.save(); vg.strokeStyle = '#F4B06A'; vg.lineWidth = Math.max(2, W / 400); vg.setLineDash([12, 8]);
+      vg.beginPath(); lasso.forEach(([x, y], i) => i ? vg.lineTo(x, y) : vg.moveTo(x, y)); vg.stroke(); vg.restore();
+    }
+  }
+  const snap = () => { history.push(mg.getImageData(0, 0, W, H)); if (history.length > 25) history.shift(); };
+  const at = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+  function stroke(a, b) {
+    mg.save();
+    mg.globalCompositeOperation = tool === 'erase' ? 'destination-out' : 'source-over';
+    mg.strokeStyle = mg.fillStyle = '#fff'; mg.lineCap = mg.lineJoin = 'round'; mg.lineWidth = size;
+    mg.beginPath(); mg.moveTo(...a); mg.lineTo(...b); mg.stroke();
+    mg.restore();
+  }
+  view.addEventListener('pointerdown', e => {
+    e.preventDefault(); view.setPointerCapture(e.pointerId); drawing = true; snap();
+    last = at(e);
+    if (tool === 'lasso') lasso = [last]; else { stroke(last, last); redraw(); }
+  });
+  view.addEventListener('pointermove', e => {
+    const pt = at(e);
+    cursor.style.width = cursor.style.height = (size * view.getBoundingClientRect().width / W) + 'px';
+    cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px';
+    cursor.hidden = tool === 'lasso';
+    if (!drawing) return;
+    if (tool === 'lasso') lasso.push(pt); else stroke(last, pt);
+    last = pt; redraw();
+  });
+  view.addEventListener('pointerleave', () => { cursor.hidden = true; });
+  view.addEventListener('pointerup', () => {
+    if (!drawing) return; drawing = false;
+    if (tool === 'lasso' && lasso?.length > 2) {
+      // keep only what is inside the loop you drew
+      mg.save(); mg.globalCompositeOperation = 'destination-in'; mg.fillStyle = '#fff';
+      mg.beginPath(); lasso.forEach(([x, y], i) => i ? mg.lineTo(x, y) : mg.moveTo(x, y)); mg.closePath(); mg.fill(); mg.restore();
+    }
+    lasso = null; redraw();
+  });
+
+  const cursor = h('div', { class: 'ed-cut-cursor', hidden: true });
+  const toolBtns = {};
+  const pick = t => { tool = t; for (const [k2, b] of Object.entries(toolBtns)) b.classList.toggle('on', k2 === t); };
+  const btn = (t, text, tip) => (toolBtns[t] = h('button', { type: 'button', title: tip, onclick: () => pick(t) }, text));
+  const sizeIn = h('input', { type: 'range', min: 4, max: Math.round(Math.max(W, H) / 6), value: size, oninput: e => { size = +e.target.value; } });
+  const close = () => { modal.remove(); cursor.remove(); removeEventListener('keydown', keys, true); };
+  const keys = e => {
+    if (e.key === 'Escape') { e.stopPropagation(); close(); }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.stopPropagation(); if (history.length) { mg.putImageData(history.pop(), 0, 0); redraw(); } }
+    if (e.key === 'e') pick('erase'); if (e.key === 'r') pick('restore'); if (e.key === 'l') pick('lasso');
+  };
+  addEventListener('keydown', keys, true);
+
+  async function apply() {
+    useBtn.textContent = 'Saving…'; useBtn.disabled = true;
+    tg.clearRect(0, 0, W, H); tg.drawImage(base, 0, 0); tg.globalCompositeOperation = 'destination-in'; tg.drawImage(mask, 0, 0); tg.globalCompositeOperation = 'source-over';
+    // trim the empty edges
+    const d = tg.getImageData(0, 0, W, H).data;
+    let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) { useBtn.textContent = 'Nothing left to keep'; useBtn.disabled = false; return; }
+    const cw = x1 - x0 + 1, ch = y1 - y0 + 1;
+    const out = Object.assign(document.createElement('canvas'), { width: cw, height: ch });
+    out.getContext('2d').drawImage(temp, x0, y0, cw, ch, 0, 0, cw, ch);
+    const blob = await new Promise(ok => out.toBlob(ok, 'image/png'));
+    const stem = from.split('/').pop().replace(/\.[^.]+$/, '').replace(/-cutout(-\d+)?$/, '');
+    const r = await fetch(`/__edit/upload?name=${encodeURIComponent(stem + '-cutout.png')}`, { method: 'POST', body: blob });
+    const info = await r.json();
+    if (!r.ok) { useBtn.textContent = 'Upload failed'; useBtn.disabled = false; return; }
+    snapshot();
+    const wNew = Math.round(p.w * cw / W) || p.w;      // keep the kept part the same size on the collage
+    p.x = Math.round(p.x + p.w * x0 / W); p.y = Math.round(p.y + (p.h || p.w * H / W) * y0 / H);
+    p.w = Math.max(40, wNew); p.h = Math.round(p.w * ch / cw);
+    p.cutFrom = from; p.src = info.src; p.frame = 'sticker'; delete p.pos;
+    changed(); render(); close();
+    status.textContent = `Cut out saved as ${info.src}. Press Save to keep it on the collage.`;
+  }
+  const useBtn = h('button', { type: 'button', class: 'ed-cut-use', onclick: apply }, 'Use cutout');
+  const modal = h('div', { class: 'ed-cut', role: 'dialog', 'aria-label': 'Cut out' },
+    h('div', { class: 'ed-cut-bar' },
+      h('b', {}, '✂ Cut out'),
+      btn('erase', 'Erase', 'Erase (E): paint over what you want gone'), btn('restore', 'Restore', 'Restore (R): paint back what you erased'), btn('lasso', 'Keep inside loop', 'Lasso (L): draw a loop around what you want to keep'),
+      h('label', { class: 'ed-cut-size' }, 'Brush', sizeIn),
+      h('button', { type: 'button', onclick: () => { if (history.length) { mg.putImageData(history.pop(), 0, 0); redraw(); } } }, 'Undo'),
+      h('button', { type: 'button', onclick: () => { snap(); mg.globalCompositeOperation = 'source-over'; mg.fillStyle = '#fff'; mg.fillRect(0, 0, W, H); redraw(); } }, 'Start over'),
+      h('span', { class: 'ed-cut-gap' }),
+      h('button', { type: 'button', onclick: close }, 'Cancel'), useBtn),
+    h('p', { class: 'ed-cut-tip' }, 'Tip: draw a loop around yourself with “Keep inside loop”, then tidy the edges with Erase and Restore. What stays becomes a sticker with a white outline.'),
+    h('div', { class: 'ed-cut-stage' }, view));
+  document.body.append(modal, cursor);
+  pick('lasso');
+  redraw();
 }

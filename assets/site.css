@@ -46,6 +46,10 @@ a.pc:hover, a.pc:focus-visible { z-index: 40; scale: 1.04; box-shadow: 0 30px 70
 .pc img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .fr-print { border: 10px solid #FFFFFF; }
 .fr-round { border-radius: 50%; }
+/* Cutouts (transparent PNGs): a white sticker outline that follows the shape, plus a soft shadow. */
+.fr-sticker { overflow: visible; }
+.fr-sticker img { object-fit: contain; filter: drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(3px 3px 0 #fff) drop-shadow(-3px -3px 0 #fff) drop-shadow(0 18px 28px rgba(0,0,0,.35)); }
+a.pc.fr-sticker:hover { box-shadow: none; }
 .pc-sticky { padding: 18px; font: 500 16px/1.4 'JetBrains Mono', monospace; white-space: pre-line; }
 .pc-text { display: flex; align-items: center; padding: 12px 18px; white-space: pre-line; line-height: 1.4; }
 .pc-text .pc-txt { width: 100%; }
