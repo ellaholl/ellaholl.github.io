@@ -21,7 +21,8 @@
     "group": "work",
     "color": "#7FC8D1",
     "shape": "slant",
-    "blurb": "Interfaces, case studies and the tools behind them."
+    "blurb": "Interfaces, case studies and the tools behind them.",
+    "hidden": true
   },
   {
     "id": "notes",
@@ -29,7 +30,8 @@
     "group": "work",
     "color": "#B9A2FF",
     "shape": "diamond",
-    "blurb": "Big diagrams I draw to understand how web apps and platforms work. Free to use."
+    "blurb": "Big diagrams I draw to understand how web apps and platforms work. Free to use.",
+    "hidden": true
   },
   {
     "id": "photography",

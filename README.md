@@ -26,7 +26,7 @@ Press `Ctrl+C` in the terminal to stop the server.
 ## Edit mode
 
 1. Open http://localhost:4000/?edit (any page works: add `?edit` to the address).
-2. Click **✎ Edit … collage** on the collage you want to change (the cover, a section, or the creative page).
+2. Click **✎ Edit … collage** on the collage you want to change (the cover, a section, or the scrapbook page).
 3. Drop photos from Finder straight onto it, or use the panel on the right to add a photo, sticky note, shape, text, tool tile or badge.
 4. Drag a piece to move it, the corner dot to resize (hold Shift to keep its proportions), the top dot to rotate (Shift snaps to 15°).
    Click a piece to change its colours, text, caption, link, frame and how fast it drifts when you scroll.
@@ -83,7 +83,7 @@ content/            markdown posts, site.json, sections.json
 content/collages/   one JSON file per collage (cover, coding, research, design, notes, creative)
 images/             post images; images/collage/ holds collage photos
 assets/             site.css, site.js, collage-render.js (shared), editor.js + editor.css (local only)
-build.mjs           builds index.html, creative.html and work/*.html
+build.mjs           builds index.html, scrapbook.html and work/*.html
 dev.mjs             local server: live view, edit mode, production preview
 archive/            the older version of the site, kept for reference
 ```

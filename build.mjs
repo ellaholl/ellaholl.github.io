@@ -1,5 +1,6 @@
 // Usage: node build.mjs
-// Reads content/ and writes the static site: index.html, creative.html and work/<slug>.html.
+// Reads content/ and writes the static site: index.html, scrapbook.html and work/<slug>.html.
+// A section with "hidden": true in content/sections.json is left off the site (its posts get no pages).
 // Collage layouts live in content/collages/*.json (edit them visually with `npm run dev`, then open /?edit).
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync, mkdirSync, rmSync } from 'node:fs';
 import { join, basename } from 'node:path';
@@ -82,11 +83,11 @@ function fallbackCover(title) {
 
 // ---------- content ----------
 const site = json('content/site.json');
-const sections = json('content/sections.json');
+const sections = json('content/sections.json').filter(s => !s.hidden);
 const work = sections.filter(s => s.group === 'work');
 const collage = name => existsSync(join(root, `content/collages/${name}.json`)) ? json(`content/collages/${name}.json`) : { width: 1344, height: 600, pieces: [] };
 
-const posts = [], seen = new Set(), known = new Set(sections.map(s => s.id));
+const posts = [], seen = new Set(), known = new Set(json('content/sections.json').map(s => s.id)); // hidden sections count as known
 for (const d of readdirSync(join(root, 'content'))) {
   const dir = join(root, 'content', d);
   if (statSync(dir).isDirectory() && !known.has(d) && d !== 'collages') console.warn(`! content/${d} is not listed in content/sections.json, skipped`);
@@ -149,7 +150,7 @@ function nav(base, current) {
     const dd = `<div class="dd">${links || '<p class="dd-empty">Coming soon</p>'}<a class="dd-all" href="${base}index.html#${s.id}">See the whole section →</a></div>`;
     return `<div class="tw" style="${tw(s.shape, s.color)}"><a class="tab${current === s.id ? ' on' : ''}" href="${base}index.html#${s.id}">${esc(s.label)}</a>${dd}</div>`;
   }).join('\n');
-  const about = `<div class="tw" style="${tw('arrow', '#FFB3C7')}"><a class="tab" href="${base}index.html#about">About me</a><div class="dd dd-r"><a href="${base}index.html#about">Bio</a><a href="mailto:${esc(site.email)}">Email me</a>${site.links.filter(l => /résumé|resume|linkedin/i.test(l.label)).map(l => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}</div></div>`;
+  const about = `<div class="tw" style="${tw('arrow', '#FFB3C7')}"><a class="tab" href="${base}index.html#about">About me</a><div class="dd dd-r"><a href="${base}index.html#about">Bio</a><a href="${base}scrapbook.html">Scrapbook</a><a href="mailto:${esc(site.email)}">Email me</a>${site.links.filter(l => /résumé|resume|linkedin/i.test(l.label)).map(l => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}</div></div>`;
   return `<nav class="tabs" aria-label="Sections">${tabs}\n${about}</nav>`;
 }
 
@@ -208,7 +209,7 @@ ${secs}
 <a class="mail" href="mailto:${esc(site.email)}">${esc(site.email)}</a>
 <div class="links">${site.links.map(l => `<a href="${esc(l.href)}">${esc(l.label)} ↗</a>`).join('')}</div>
 </div>
-<a class="otc" href="creative.html"><span><span class="eyebrow">Off the clock</span><span class="otc-t">${esc(site.offTheClock)}</span></span><span class="otc-pics"><img src="images/collage/oregon.jpg" alt=""><img src="images/collage/montserrat.jpg" alt=""><span class="otc-planet"></span></span></a>
+<a class="otc" href="scrapbook.html"><span><span class="eyebrow">Scrapbook</span><span class="otc-t">${esc(site.scrapbook)}</span></span><span class="otc-pics"><img src="images/collage/oregon.jpg" alt=""><img src="images/collage/montserrat.jpg" alt=""><span class="otc-planet"></span></span></a>
 ${footer('')}
 </div>
 </section>
@@ -219,17 +220,17 @@ ${footer('')}
 `;
 }
 
-// ---------- creative.html ----------
+// ---------- scrapbook.html ----------
 function creativePage() {
   const c = collage('creative');
-  return `${head(`Off the clock — ${site.name}`, '')}
+  return `${head(`Scrapbook — ${site.name}`, '')}
 <body class="paper">
 <header class="bar bar-paper">
 <div class="bar-l"><a href="index.html" class="eh-name">${esc(site.name)}</a></div>
 <a class="pill" href="index.html">← Back to my work</a>
 </header>
 <main class="creative">
-<div class="cr-title"><p class="eyebrow">Film, art, and everything in between</p><h1>Off the<br>clock</h1></div>
+<div class="cr-title"><p class="eyebrow">Film, art, and everything in between</p><h1>Scrap<br>book</h1></div>
 <div class="collage flow stack-mobile" data-collage="creative" data-w="${c.width}" data-h="${c.height}" style="aspect-ratio:${c.width}/${c.height}">${renderStage(c)}</div>
 </main>
 <footer class="cr-foot"><a href="index.html">← Back to my work</a><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></footer>
@@ -246,7 +247,7 @@ function projectPage(p) {
   const color = sec.color || '#F4B06A', shape = sec.shape || 'slant';
   const sib = inSec(p.section), i = sib.indexOf(p);
   const prev = sib[i - 1], next = sib[i + 1];
-  const backHref = isWork ? `../index.html#${p.section}` : '../creative.html';
+  const backHref = isWork ? `../index.html#${p.section}` : '../scrapbook.html';
   const facts = [['Role', p.role], ['Tools', p.tools], ['Year', p.year], ['Tags', p.tags.join(', ')]].filter(f => f[1]);
   const coverImg = /gradient|^#/.test(p.cover)
     ? `<div class="pj-cover" style="background:${esc(p.cover)}">${p.label ? `<span class="thumb-label" style="color:${esc(p.labelColor)}">${esc(p.label)}</span>` : ''}</div>`
@@ -278,10 +279,11 @@ ${p.toc.length > 1 ? `<nav class="toc" aria-label="On this page"><p>On this page
 
 // ---------- write ----------
 writeFileSync(join(root, 'index.html'), indexPage());
-writeFileSync(join(root, 'creative.html'), creativePage());
+writeFileSync(join(root, 'scrapbook.html'), creativePage());
+if (existsSync(join(root, 'creative.html'))) rmSync(join(root, 'creative.html')); // renamed to scrapbook.html
 const workDir = join(root, 'work');
 if (!existsSync(workDir)) mkdirSync(workDir);
 const pages = new Set(posts.map(p => `${p.slug}.html`));
 for (const f of readdirSync(workDir)) if (f.endsWith('.html') && !pages.has(f)) rmSync(join(workDir, f)); // a deleted or drafted post
 for (const p of posts) writeFileSync(join(workDir, `${p.slug}.html`), projectPage(p));
-console.log(`Built index.html, creative.html and ${posts.length} project pages.`);
+console.log(`Built index.html, scrapbook.html and ${posts.length} project pages.`);

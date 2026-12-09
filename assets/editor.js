@@ -12,7 +12,7 @@ const h = (tag, attrs = {}, ...kids) => {
   for (const kid of kids.flat()) if (kid != null) el.append(kid.nodeType ? kid : document.createTextNode(kid));
   return el;
 };
-const NAMES = { cover: 'Cover', creative: 'Creative page' };
+const NAMES = { cover: 'Cover', creative: 'Scrapbook' };
 const label = n => NAMES[n] || n[0].toUpperCase() + n.slice(1);
 
 document.body.classList.add('edit-on');
@@ -189,7 +189,7 @@ function add(type, extra = {}) {
   if (type === 'shape') { p.shape = 'circle'; p.bg = '#F4B06A'; }
   if (type === 'text') { p.text = 'Text'; p.font = 'sans'; p.size = 32; p.color = S.name === 'creative' ? '#161412' : '#F2F2F0'; }
   if (type === 'tile') { p.text = 'Js'; p.label = 'JavaScript'; p.bg = '#232329'; p.color = '#F2F2F0'; p.shadow = true; }
-  if (type === 'badge') { p.text = DEFAULTS.badge.text; p.href = 'creative.html'; }
+  if (type === 'badge') { p.text = DEFAULTS.badge.text; p.href = 'scrapbook.html'; }
   snapshot();
   S.data.pieces.push(p); S.sel = S.data.pieces.length - 1;
   changed(); render();
