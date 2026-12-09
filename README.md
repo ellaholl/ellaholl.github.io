@@ -30,7 +30,8 @@ Press `Ctrl+C` in the terminal to stop the server.
 3. Drop photos from Finder straight onto it, or use the panel on the right to add a photo, sticky note, shape, text, tool tile or badge.
 4. Drag a piece to move it, the corner dot to resize (hold Shift to keep its proportions), the top dot to rotate (Shift snaps to 15°).
    Click a piece to change its colours, text, caption, link, frame and how fast it drifts when you scroll.
-5. Press **Save** (or Cmd+S). That writes `content/collages/<name>.json`, copies the photo into `images/collage/` and rebuilds the site.
+5. To cut something out of a photo, click it and press **✂ Cut out…**. Draw a loop around what you want to keep, tidy the edges with **Erase** and **Restore**, then **Use cutout**. It is saved as a transparent PNG in `images/collage/` and gets the white sticker outline (frame: *Sticker cutout*). Transparent PNGs you drop in become stickers automatically.
+6. Press **Save** (or Cmd+S). That writes `content/collages/<name>.json`, copies the photo into `images/collage/` and rebuilds the site.
 
 Keys: arrows nudge (Shift = 10px) · Delete removes · Cmd+D duplicates · `[` `]` change layer order · Cmd+Z undo.
 
