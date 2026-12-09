@@ -20,6 +20,7 @@
       const bar = document.querySelector('.bar')?.offsetHeight || 0;
       const screenH = innerHeight - bar;
       const home = c.classList.contains('fill') || c.classList.contains('bg');
+      const editing = document.body.classList.contains('edit-on');
       if (!home) {
         const k = r.width / W;
         c.style.aspectRatio = `${W} / ${H}`;
@@ -27,14 +28,29 @@
         c.style.setProperty('--k', k);
         return;
       }
-      let boxH;
-      if (c.classList.contains('bg')) boxH = c.parentElement.getBoundingClientRect().height;
-      else {
-        boxH = innerWidth < 700 ? Math.min(screenH, Math.max(r.width * H / W, r.width * 1.25)) : screenH;
-        c.style.aspectRatio = ''; c.style.height = Math.round(boxH) + 'px';
+      // Lay the collage out for the live page: the full window width (edit mode's side panel
+      // narrows the page, so it is left out) and the height under the top bar. In edit mode the
+      // finished layout is then shrunk as a whole to fit beside the panel: an exact, smaller copy.
+      const liveW = c.classList.contains('bg') ? document.documentElement.clientWidth : (editing ? document.documentElement.clientWidth : r.width);
+      let liveH;
+      if (c.classList.contains('bg')) {
+        // the section's live height: one screen at least, or its content measured at the live width
+        const inner = c.parentElement.querySelector('.sec-in');
+        let contentH = 0;
+        if (inner) {
+          if (editing) inner.style.width = Math.min(liveW, 1344) + 'px';
+          contentH = inner.offsetHeight;
+          inner.style.width = '';
+        }
+        liveH = Math.max(liveW >= 700 ? screenH : 0, contentH, 1);
       }
-      const k = Math.min(r.width / W, Math.min(boxH, screenH) / H);
-      const EW = r.width / k, EH = boxH / k; // the canvas stretched to the box, in canvas units
+      else liveH = liveW < 700 ? Math.min(screenH, Math.max(liveW * H / W, liveW * 1.25)) : screenH;
+      const kLive = Math.min(liveW / W, Math.min(liveH, screenH) / H);
+      const EW = liveW / kLive, EH = liveH / kLive;              // the canvas stretched to the live box, in canvas units
+      const k = r.width / EW;                                     // equals kLive on the live page
+      if (!c.classList.contains('bg')) { c.style.aspectRatio = ''; c.style.height = Math.round(EH * k) + 'px'; }
+      else if (editing) { c.parentElement.style.minHeight = '0'; c.parentElement.style.height = Math.round(EH * k) + 'px'; }
+      else { c.parentElement.style.minHeight = ''; c.parentElement.style.height = ''; }
       stage.style.width = EW + 'px'; stage.style.height = EH + 'px';
       stage.style.transform = `scale(${k})`;
       stage.dataset.ew = EW; stage.dataset.eh = EH;

@@ -62,6 +62,7 @@ async function close() {
   S.el.closest('.sec')?.classList.remove('ed-sec');
   document.body.classList.remove('ed-editing');
   $('.ed-panel')?.remove();
+  window.__fitCollages?.();
   if (S.dirty) location.reload(); // put the saved version back
   S = null;
   status.textContent = 'Click “Edit collage” on any collage.';
