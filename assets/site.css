@@ -23,7 +23,7 @@ img { max-width: 100%; }
 .tab { position: relative; z-index: 0; display: inline-block; padding: 8px 14px; color: var(--mute); text-decoration: none; font-weight: 500; transition: transform .3s cubic-bezier(.3,1.7,.5,1), color .15s; }
 .tab::before { content: ""; position: absolute; inset: var(--in); z-index: -1; background: var(--c); clip-path: var(--s); transform: scale(0) rotate(-40deg); transition: transform .35s cubic-bezier(.3,1.8,.5,1); }
 .tw:hover .tab, .tw:focus-within .tab, .tab.on { color: #0E0E10; }
-.tw:hover .tab, .tw:focus-within .tab { transform: scale(1.1); }
+.tw:hover .tab, .tw:focus-within .tab { transform: scale(1.06); }
 .tw:hover .tab::before, .tw:focus-within .tab::before, .tab.on::before { transform: scale(1) rotate(var(--r)); }
 .dd { position: absolute; left: 0; top: 100%; min-width: 270px; padding: 8px; background: var(--panel); border: 1px solid #2A2A30; border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.6); opacity: 0; visibility: hidden; transform: translateY(-8px) scale(.97); transform-origin: top left; transition: opacity .2s, transform .25s, visibility .2s; }
 .dd-r, .tw:nth-last-child(-n+2) .dd { left: auto; right: 0; transform-origin: top right; }

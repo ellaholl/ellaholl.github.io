@@ -125,8 +125,10 @@ const SHAPES = {
   diamond: 'polygon(50% 0,100% 50%,50% 100%,0 50%)',
   arrow: 'polygon(0 0,84% 0,100% 50%,84% 100%,0 100%,12% 50%)'
 };
-const INSET = { hexagon: '-6px -14px', burst: '-20px -22px', slant: '-6px -16px', diamond: '-22px -26px', arrow: '-6px -18px' };
-const TILT = { hexagon: '-3deg', burst: '8deg', slant: '-2deg', diamond: '0deg', arrow: '3deg' };
+// How far each hover shape reaches past its tab. Kept small vertically so the shape stays inside the
+// 72px top bar (it sits at the top of the window, so anything taller would be cut off).
+const INSET = { hexagon: '-6px -14px', burst: '-10px -24px', slant: '-6px -16px', diamond: '-12px -30px', arrow: '-6px -18px' };
+const TILT = { hexagon: '-3deg', burst: '4deg', slant: '-2deg', diamond: '0deg', arrow: '3deg' };
 const tw = (shape, color) => `--c:${color};--s:${SHAPES[shape]};--in:${INSET[shape]};--r:${TILT[shape]}`;
 
 function head(title, base, extra = '') {
