@@ -7,7 +7,7 @@
 // Edit mode only exists here, on your computer. Saving writes content/collages/<name>.json
 // and dropped images into images/collage/, then rebuilds the HTML. Publish by committing and pushing.
 import http from 'node:http';
-import { readFile, writeFile, mkdir, stat, unlink } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, stat, unlink, readdir } from 'node:fs/promises';
 import { watch, existsSync } from 'node:fs';
 import { join, extname, normalize, basename } from 'node:path';
 import { execFile, execFileSync } from 'node:child_process';
@@ -38,12 +38,77 @@ function rebuildSoon() {
 const EDIT_TAGS = '<link rel="stylesheet" href="/assets/editor.css">\n<script type="module" src="/assets/editor.js"></script>\n';
 const RELOAD_TAG = '<script>new EventSource("/__dev/events").onmessage = () => location.reload();</script>\n';
 
-async function body(req, limit = 60e6) {
+async function body(req, limit = 60e6) { return body_(req, limit); }
+async function body_(req, limit = 60e6) {
   const chunks = []; let n = 0;
   for await (const c of req) { n += c.length; if (n > limit) throw new Error('too large'); chunks.push(c); }
   return Buffer.concat(chunks);
 }
 const send = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
+
+
+// ---- pages: list, read and write the markdown files behind work/<slug>.html ----
+const slugify = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const KEYS = ['title', 'date', 'tags', 'role', 'tools', 'cover', 'summary', 'label', 'labelcolor', 'draft'];
+function parseMd(text) {
+  const m = text.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  if (!m) return { meta: {}, body: text };
+  const meta = {};
+  for (const line of m[1].split('\n')) { const k = line.match(/^([A-Za-z_]+):\s*(.*)$/); if (k) meta[k[1].toLowerCase()] = k[2].trim(); }
+  return { meta, body: m[2].replace(/^\n+/, '') };
+}
+const oneLine = v => String(v ?? '').replace(/[\r\n]+/g, ' ').trim();
+function writeMd(meta, body) {
+  const lines = KEYS.filter(k => oneLine(meta[k])).map(k => `${k}: ${oneLine(meta[k])}`);
+  return `---\n${lines.join('\n')}\n---\n\n${String(body || '').trim()}\n`;
+}
+async function allPosts() {
+  const sections = JSON.parse(await readFile(join(root, 'content/sections.json'), 'utf8'));
+  const posts = [];
+  for (const s of sections) {
+    const dir = join(root, 'content', s.id);
+    if (!existsSync(dir)) continue;
+    for (const f of await readdir(dir)) {
+      if (!f.endsWith('.md') || f.startsWith('_')) continue;
+      const { meta } = parseMd(await readFile(join(dir, f), 'utf8'));
+      posts.push({ slug: slugify(f.slice(0, -3)), file: `content/${s.id}/${f}`, section: s.id, title: meta.title || f, hidden: !!s.hidden, draft: /^(true|yes)$/i.test(meta.draft || '') });
+    }
+  }
+  return { sections: sections.map(s => ({ id: s.id, label: s.label || s.id, group: s.group, hidden: !!s.hidden })), posts };
+}
+async function getPost(req, res, url) {
+  const { posts } = await allPosts();
+  const p = posts.find(x => x.slug === url.searchParams.get('slug'));
+  if (!p) return send(res, 404, { error: 'no such page' });
+  const { meta, body } = parseMd(await readFile(join(root, p.file), 'utf8'));
+  send(res, 200, { ...p, meta, body });
+}
+async function savePost(req, res) {
+  const { slug, section, meta = {}, body = '' } = JSON.parse((await body_(req)).toString('utf8'));
+  const { sections, posts } = await allPosts();
+  if (!sections.some(s => s.id === section)) return send(res, 400, { error: 'unknown section' });
+  if (!oneLine(meta.title)) return send(res, 400, { error: 'a page needs a title' });
+  let post = slug && posts.find(x => x.slug === slug);
+  let file;
+  if (post) {
+    file = post.file;
+    if (post.section !== section) { // moved to another section
+      const next = `content/${section}/${file.split('/').pop()}`;
+      await mkdir(join(root, 'content', section), { recursive: true });
+      await writeFile(join(root, next), writeMd(meta, body)); await unlink(join(root, file)); file = next;
+    }
+  } else {
+    let s = slugify(meta.title) || 'page', n = 2;
+    while (posts.some(x => x.slug === s)) s = `${slugify(meta.title)}-${n++}`;
+    await mkdir(join(root, 'content', section), { recursive: true });
+    file = `content/${section}/${s}.md`; post = { slug: s };
+  }
+  quietUntil = Date.now() + 1500;
+  await writeFile(join(root, file), writeMd(meta, body));
+  const ok = build();
+  console.log(`Saved ${file}`);
+  send(res, ok ? 200 : 500, { ok, slug: post.slug, file, href: `work/${post.slug}.html` });
+}
 
 async function save(req, res) {
   const { name, data } = JSON.parse((await body(req, 5e6)).toString('utf8'));
@@ -95,6 +160,9 @@ const server = http.createServer(async (req, res) => {
   try {
     if (!PREVIEW && req.method === 'POST' && url.pathname === '/__edit/save') return await save(req, res);
     if (!PREVIEW && req.method === 'POST' && url.pathname === '/__edit/upload') return await upload(req, res, url);
+    if (!PREVIEW && url.pathname === '/__edit/posts') return send(res, 200, await allPosts());
+    if (!PREVIEW && req.method === 'GET' && url.pathname === '/__edit/post') return await getPost(req, res, url);
+    if (!PREVIEW && req.method === 'POST' && url.pathname === '/__edit/post') return await savePost(req, res);
     if (!PREVIEW && url.pathname === '/__dev/events') {
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
       res.write(': hi\n\n'); clients.add(res); req.on('close', () => clients.delete(res)); return;

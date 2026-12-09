@@ -290,6 +290,7 @@ function fillPanel() {
   if (p.type === 'shape') box.append(field(p, 'shape', 'Shape', 'select', [['circle', 'Circle'], ['square', 'Square'], ['outline', 'Outline'], ['burst', 'Starburst'], ['planet', 'Planet']]), field(p, 'bg', 'Colour', 'color'), ...(p.shape === 'planet' ? [field(p, 'color', 'Core colour', 'color'), field(p, 'ring', 'Ring colour', 'color')] : []), field(p, 'radius', 'Corner rounding', 'number'));
   if (p.type === 'tile') box.append(field(p, 'text', 'Letters'), field(p, 'label', 'Name under it'), field(p, 'bg', 'Tile colour', 'color'), field(p, 'color', 'Letter colour', 'color'));
   if (p.type === 'badge') box.append(field(p, 'text', 'Text around the edge'), field(p, 'bg', 'Colour', 'color'));
+  box.append(pageBlock(p));
   box.append(
     field(p, 'href', 'Link (e.g. work/montserrat.html)'),
     field(p, 'caption', 'Caption on hover'),
@@ -429,4 +430,89 @@ async function openCutter(p) {
   document.body.append(modal, cursor);
   pick('lasso');
   redraw();
+}
+
+// ---- pages: give a piece its own page (work/<slug>.html), edit it, or unlink it ----
+let POSTS = null;
+async function posts(refresh) { if (!POSTS || refresh) POSTS = await (await fetch('/__edit/posts')).json(); return POSTS; }
+const slugOf = href => (String(href || '').match(/^(?:\.\.\/)?work\/([a-z0-9-]+)\.html$/) || [])[1];
+
+function pageBlock(p) {
+  const box = h('div', { class: 'ed-page' }, h('p', { class: 'ed-kind' }, 'Page'));
+  const slug = slugOf(p.href);
+  posts().then(({ posts: list, sections }) => {
+    const linked = slug && list.find(x => x.slug === slug);
+    if (linked) {
+      const note = linked.hidden ? ' (its section is hidden, so the page is not built)' : linked.draft ? ' (draft, so the page is not built)' : '';
+      box.append(
+        h('p', { class: 'ed-tip' }, 'Opens its own page: ', h('b', {}, linked.title), note),
+        h('div', { class: 'ed-acts' },
+          h('button', { type: 'button', class: 'ed-cutbtn', onclick: () => openPage(p, linked.slug) }, 'Edit page…'),
+          h('a', { class: 'ed-btnlink', href: `/work/${linked.slug}.html`, target: '_blank' }, 'View page ↗'),
+          h('button', { type: 'button', onclick: () => { snapshot(); delete p.href; changed(); render(); } }, 'Unlink'),
+        ));
+    } else {
+      if (p.href) box.append(h('p', { class: 'ed-tip' }, `Links to ${p.href}.`));
+      else box.append(h('p', { class: 'ed-tip' }, 'No page: clicking this piece does nothing.'));
+      const pick = h('select', { onchange: e => { if (!e.target.value) return; snapshot(); p.href = `work/${e.target.value}.html`; changed(); render(); } },
+        h('option', { value: '' }, 'Link to an existing page…'),
+        list.filter(x => !x.hidden && !x.draft).map(x => h('option', { value: x.slug }, `${x.title}  ·  ${x.section}`)));
+      box.append(h('div', { class: 'ed-acts ed-acts-1' },
+        h('button', { type: 'button', class: 'ed-cutbtn', onclick: () => openPage(p, null) }, '+ Make a page for this'),
+        pick));
+    }
+  });
+  return box;
+}
+
+async function openPage(piece, slug) {
+  const { sections } = await posts(true);
+  const usable = sections.filter(s => !s.hidden);
+  let data;
+  if (slug) data = await (await fetch(`/__edit/post?slug=${slug}`)).json();
+  else {
+    const img = piece.type === 'image' ? (piece.cutFrom || piece.src) : '';
+    const guess = (piece.caption || piece.alt || (img.split('/').pop() || '').replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ')).replace(/^\([a-z]\)\s*/i, '').split('·')[0].trim();
+    const onScrapbook = S.name === 'creative';
+    data = { section: onScrapbook ? (usable.find(s => s.group === 'creative') || usable[0]).id : usable[0].id,
+      meta: { title: guess ? guess[0].toUpperCase() + guess.slice(1) : '', date: new Date().toISOString().slice(0, 10), cover: img, tags: '' },
+      body: 'Write about this here. Markdown works: **bold**, *italic*, [links](https://example.com), lists, and images like ![a photo](images/collage/your-photo.jpg).' };
+  }
+  const m = data.meta || {};
+  const inp = (key, label, attrs = {}) => h('label', { class: 'ed-row' }, h('span', {}, label), h('input', { type: 'text', value: m[key] || '', 'data-k': key, ...attrs }));
+  const sec = h('select', { 'data-sec': '' }, usable.map(s => h('option', { value: s.id, selected: s.id === data.section }, `${s.label}${s.group === 'creative' ? ' (scrapbook)' : ''}`)));
+  const bodyIn = h('textarea', { class: 'ed-page-body', rows: 18 }, data.body || '');
+  const draft = h('input', { type: 'checkbox', checked: /^(true|yes)$/i.test(m.draft || '') });
+  const msg = h('span', { class: 'ed-tip' });
+  const close = () => modal.remove();
+  async function savePage() {
+    const meta = {};
+    modal.querySelectorAll('[data-k]').forEach(i => { meta[i.dataset.k] = i.value; });
+    if (draft.checked) meta.draft = 'true';
+    if (!meta.title?.trim()) { msg.textContent = 'Give the page a title first.'; return; }
+    msg.textContent = 'Saving…';
+    const r = await fetch('/__edit/post', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug, section: sec.value, meta, body: bodyIn.value }) });
+    const out = await r.json();
+    if (!r.ok) { msg.textContent = out.error || 'Could not save the page.'; return; }
+    if (piece.href !== out.href) { snapshot(); piece.href = out.href; changed(); }
+    await posts(true);
+    close(); render();
+    if (S.dirty) await save();
+    status.textContent = `Saved ${out.file}. This piece now opens /${out.href}.`;
+  }
+  const modal = h('div', { class: 'ed-cut ed-pagemodal', role: 'dialog', 'aria-label': 'Page' },
+    h('div', { class: 'ed-cut-bar' }, h('b', {}, slug ? 'Edit page' : 'New page'), msg, h('span', { class: 'ed-cut-gap' }),
+      slug ? h('a', { class: 'ed-btnlink', href: `/work/${slug}.html`, target: '_blank' }, 'View page ↗') : null,
+      h('button', { type: 'button', onclick: close }, 'Cancel'), h('button', { type: 'button', class: 'ed-cut-use', onclick: savePage }, 'Save page')),
+    h('div', { class: 'ed-page-grid' },
+      h('div', { class: 'ed-page-fields' },
+        inp('title', 'Title'), h('label', { class: 'ed-row' }, h('span', {}, 'Section'), sec),
+        inp('date', 'Date (YYYY-MM-DD)'), inp('tags', 'Tags (comma separated)'),
+        inp('summary', 'One-line summary'), inp('role', 'Role'), inp('tools', 'Tools or camera (e.g. 35mm film)'),
+        inp('cover', 'Cover image'),
+        m.cover ? h('img', { class: 'ed-page-cover', src: '/' + m.cover, alt: '' }) : null,
+        h('label', { class: 'ed-row ed-check' }, h('span', {}, 'Draft (hide the page for now)'), draft)),
+      h('label', { class: 'ed-row ed-page-text' }, h('span', {}, 'Page text (markdown)'), bodyIn)));
+  document.body.append(modal);
+  modal.querySelector('[data-k=title]').focus();
 }

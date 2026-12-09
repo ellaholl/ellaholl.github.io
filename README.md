@@ -31,7 +31,12 @@ Press `Ctrl+C` in the terminal to stop the server.
 4. Drag a piece to move it, the corner dot to resize (hold Shift to keep its proportions), the top dot to rotate (Shift snaps to 15°).
    Click a piece to change its colours, text, caption, link, frame and how fast it drifts when you scroll.
 5. To cut something out of a photo, click it and press **✂ Cut out…**. Draw a loop around what you want to keep, tidy the edges with **Erase** and **Restore**, then **Use cutout**. It is saved as a transparent PNG in `images/collage/` and gets the white sticker outline (frame: *Sticker cutout*). Transparent PNGs you drop in become stickers automatically.
-6. Press **Save** (or Cmd+S). That writes `content/collages/<name>.json`, copies the photo into `images/collage/` and rebuilds the site.
+6. To give a photo (or any piece) its own page, click it and use the **Page** box in the panel:
+   - **+ Make a page for this** opens a page editor (title, section, date, tags, summary, cover, and the page text in markdown). **Save page** writes `content/<section>/<slug>.md`, builds `work/<slug>.html`, and links the piece to it.
+   - **Link to an existing page…** points the piece at a page you already have.
+   - On a linked piece: **Edit page…**, **View page ↗**, or **Unlink** (the page stays; the piece just stops linking to it).
+   Pieces with no page are not clickable. A page in a hidden section, or marked as a draft, is not built.
+7. Press **Save** (or Cmd+S). That writes `content/collages/<name>.json`, copies the photo into `images/collage/` and rebuilds the site.
 
 Keys: arrows nudge (Shift = 10px) · Delete removes · Cmd+D duplicates · `[` `]` change layer order · Cmd+Z undo.
 
