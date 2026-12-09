@@ -164,7 +164,7 @@ ${nav(base, current)}
 </header>`;
 }
 
-const thumb = (p, base) => /^(linear|radial|repeating)-gradient|^#|^rgb|^hsl/.test(p.cover)
+const thumb = (p, base) => /gradient\(|^#|^rgb|^hsl/.test(p.cover)
   ? `<div class="thumb" style="background:${esc(p.cover)}">${p.label ? `<span class="thumb-label" style="color:${esc(p.labelColor)}">${esc(p.label)}</span>` : ''}</div>`
   : `<div class="thumb"><img src="${base}${esc(p.cover)}" alt="" loading="lazy"></div>`;
 
