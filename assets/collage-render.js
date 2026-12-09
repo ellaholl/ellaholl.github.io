@@ -25,7 +25,7 @@ function burst(n, inner) {
   return `polygon(${pts.join(',')})`;
 }
 
-function inner(p, base) {
+function inner(p, base, i) {
   switch (p.type) {
     case 'image':
       return `<img src="${esc(url(p.src, base))}" alt="${esc(p.alt || p.caption || '')}" loading="lazy" draggable="false" style="object-position:${esc(p.pos || '50% 50%')}">`;
@@ -39,7 +39,7 @@ function inner(p, base) {
       if (p.shape === 'planet') return `<span class="planet-core" style="background:${esc(p.color || '#F4B06A')};box-shadow:0 0 0 ${Math.round(p.w * 0.06)}px ${esc(p.bg)},0 0 0 ${Math.round(p.w * 0.09)}px ${esc(p.ring || '#D63A68')}"></span>`;
       return '';
     case 'badge': {
-      const id = 'ring' + Math.random().toString(36).slice(2, 8);
+      const id = `ring-${p._uid || i}`;
       return `<svg class="pc-spin" aria-hidden="true" viewBox="0 0 176 176"><path fill="${esc(p.bg)}" d="${burstPath()}"/><defs><path id="${id}" d="M88,88 m-56,0 a56,56 0 1,1 112,0 a56,56 0 1,1 -112,0"/></defs><text fill="#161412" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="500" letter-spacing="2.2"><textPath href="#${id}">${esc(p.text)}</textPath></text></svg><span class="pc-arrow">→</span>`;
     }
   }
@@ -84,7 +84,7 @@ export function renderPiece(raw, i = 0, base = '') {
   const href = p.href ? ` href="${esc(url(p.href, base))}"` : '';
   const label = p.type === 'badge' ? ` aria-label="${esc(p.label || 'See my creative side')}"` : '';
   const hidden = !p.href && !p.caption && !['image', 'sticky', 'text', 'tile'].includes(p.type) ? ' aria-hidden="true"' : '';
-  return `<${tag} class="${cls.join(' ')}" data-i="${i}"${href}${label}${hidden} style="${st.join(';')}">${inner(p, base)}${cap}</${tag}>`;
+  return `<${tag} class="${cls.join(' ')}" data-i="${i}"${href}${label}${hidden} style="${st.join(';')}">${inner(p, base, i)}${cap}</${tag}>`;
 }
 
 export function renderStage(collage, base = '') {
