@@ -12,23 +12,47 @@
       if (c.classList.contains('stack-mobile') && matchMedia('(max-width: 700px)').matches) { stage.style.transform = ''; return; }
       const W = +c.dataset.w, H = +c.dataset.h;
       const r = c.getBoundingClientRect();
-      // Home page collages (cover and section backgrounds) are scaled to fit the screen both ways,
-      // never cropped: as wide as the window allows, but never taller than the space under the top bar.
-      // Edit mode uses this same rule, so what you arrange is exactly what visitors see.
-      // Scrapbook collages are long scrolling pages, so they only fit the width.
-      const screenH = innerHeight - (document.querySelector('.bar')?.offsetHeight || 0);
+      // Home page collages (cover and section backgrounds) fill their whole box, edge to edge, without
+      // cropping anything: pieces keep their size relative to each other (scale k), and their positions
+      // spread out to the box. A piece touching an edge of the canvas stays on that edge; the others keep
+      // their relative place. Edit mode uses this same rule, so you see what visitors see.
+      // Scrapbook collages are long scrolling pages: they simply fit the width.
+      const bar = document.querySelector('.bar')?.offsetHeight || 0;
+      const screenH = innerHeight - bar;
       const home = c.classList.contains('fill') || c.classList.contains('bg');
-      const k = home ? Math.min(r.width / W, screenH / H) : r.width / W;
-      const dx = (r.width - W * k) / 2, dy = 0;
-      if (c.classList.contains('bg')) {
-        c.parentElement.style.minHeight = `max(${Math.ceil(H * k)}px, var(--sec-min))`;
-      } else if (home) {
-        c.style.aspectRatio = '';
-        c.style.height = Math.ceil(H * k) + 'px';
-      } else {
+      if (!home) {
+        const k = r.width / W;
         c.style.aspectRatio = `${W} / ${H}`;
+        stage.style.transform = `scale(${k})`;
+        c.style.setProperty('--k', k);
+        return;
       }
-      stage.style.transform = `translate(${dx}px,${dy}px) scale(${k})`;
+      let boxH;
+      if (c.classList.contains('bg')) boxH = c.parentElement.getBoundingClientRect().height;
+      else {
+        boxH = innerWidth < 700 ? Math.min(screenH, Math.max(r.width * H / W, r.width * 1.25)) : screenH;
+        c.style.aspectRatio = ''; c.style.height = Math.round(boxH) + 'px';
+      }
+      const k = Math.min(r.width / W, Math.min(boxH, screenH) / H);
+      const EW = r.width / k, EH = boxH / k; // the canvas stretched to the box, in canvas units
+      stage.style.width = EW + 'px'; stage.style.height = EH + 'px';
+      stage.style.transform = `scale(${k})`;
+      stage.dataset.ew = EW; stage.dataset.eh = EH;
+      const place = (pos, size, full, ext) => {
+        const lo = pos <= 8, hi = pos + size >= full - 8;
+        if (lo && hi) return [pos, size + ext - full, 1];          // spans the canvas: stretch with it
+        if (lo) return [pos, size, 1];                             // pinned to the start edge
+        if (hi) return [pos + ext - full, size, 1];                // pinned to the end edge
+        return [(pos + size / 2) * ext / full - size / 2, size, ext / full]; // keeps its relative place
+      };
+      for (const pc of stage.querySelectorAll('.pc[data-b]')) {
+        const [x, y, w, h] = pc.dataset.b.split(',').map(Number);
+        const [nx, nw, fx] = place(x, w, W, EW), [ny, nh, fy] = place(y, h, H, EH);
+        Object.assign(pc.style, { left: nx + 'px', top: ny + 'px', width: nw + 'px', height: nh + 'px' });
+        pc.dataset.fx = fx; pc.dataset.fy = fy;
+      }
+      c.style.setProperty('--k', k);
+      return;
       c.style.setProperty('--k', k);
     });
     const cover = document.querySelector('.cover');

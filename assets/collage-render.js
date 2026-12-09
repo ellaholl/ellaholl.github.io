@@ -84,7 +84,7 @@ export function renderPiece(raw, i = 0, base = '') {
   const href = p.href ? ` href="${esc(url(p.href, base))}"` : '';
   const label = p.type === 'badge' ? ` aria-label="${esc(p.label || 'Open my scrapbook')}"` : '';
   const hidden = !p.href && !p.caption && !['image', 'sticky', 'text', 'tile'].includes(p.type) ? ' aria-hidden="true"' : '';
-  return `<${tag} class="${cls.join(' ')}" data-i="${i}"${href}${label}${hidden} style="${st.join(';')}">${inner(p, base, i)}${cap}</${tag}>`;
+  return `<${tag} class="${cls.join(' ')}" data-i="${i}" data-b="${p.x | 0},${p.y | 0},${p.w | 0},${p.h | 0}"${href}${label}${hidden} style="${st.join(';')}">${inner(p, base, i)}${cap}</${tag}>`;
 }
 
 export function renderStage(collage, base = '') {

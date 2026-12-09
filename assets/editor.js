@@ -70,7 +70,9 @@ async function close() {
 
 // ---- drawing ----
 const stage = () => $('.stage', S.el);
-const scale = () => stage().getBoundingClientRect().width / (S.data.width || 1344) || 1;
+const scale = () => parseFloat(getComputedStyle(S.el).getPropertyValue('--k')) || stage().getBoundingClientRect().width / (S.data.width || 1344) || 1;
+// Home collages stretch to fill the screen; convert a point on the stretched canvas back to the saved canvas.
+const toBase = (x, y) => { const st = stage(); const ew = +st.dataset.ew || S.data.width || 1344, eh = +st.dataset.eh || S.data.height || 900; return { x: x * (S.data.width || 1344) / ew, y: y * (S.data.height || 900) / eh }; };
 
 function render() {
   const st = stage();
@@ -78,14 +80,15 @@ function render() {
   st.style.height = (S.data.height || 900) + 'px';
   S.el.dataset.h = S.data.height;
   st.innerHTML = S.data.pieces.map((p, i) => renderPiece(p, i, '')).join('');
-  if (S.sel != null && S.data.pieces[S.sel]) {
-    const p = { ...DEFAULTS[S.data.pieces[S.sel].type], ...S.data.pieces[S.sel] };
-    const box = h('div', { class: 'ed-sel', style: `left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px;rotate:${p.rotate || 0}deg` },
+  window.__fitCollages?.();
+  const el = S.sel != null && st.querySelector(`.pc[data-i="${S.sel}"]`);
+  if (el) {
+    const p = S.data.pieces[S.sel];
+    const box = h('div', { class: 'ed-sel', style: `left:${el.style.left};top:${el.style.top};width:${el.style.width};height:${el.style.height};rotate:${p.rotate || 0}deg` },
       h('span', { class: 'ed-h ed-rot', 'data-act': 'rotate', title: 'Rotate' }),
       h('span', { class: 'ed-h ed-size', 'data-act': 'resize', title: 'Resize (Shift keeps proportions)' }));
     st.append(box);
   }
-  window.__fitCollages?.();
   fillPanel();
 }
 
@@ -109,13 +112,15 @@ document.addEventListener('pointerdown', e => {
   const act = handle ? handle.dataset.act : 'move';
   const k = scale(), x0 = e.clientX, y0 = e.clientY;
   const start = { x: d.x, y: d.y, w: d.w, h: d.h, r: d.rotate || 0 };
-  const rect = stage().getBoundingClientRect();
-  const cx = rect.left + (start.x + start.w / 2) * k, cy = rect.top + (start.y + start.h / 2) * k;
+  const pel = stage().querySelector(`.pc[data-i="${S.sel}"]`);
+  const fx = +pel?.dataset.fx || 1, fy = +pel?.dataset.fy || 1; // how far it moves on screen per canvas unit
+  const pr = pel ? pel.getBoundingClientRect() : null;
+  const cx = pr ? pr.left + pr.width / 2 : x0, cy = pr ? pr.top + pr.height / 2 : y0;
   let moved = false;
   snapshot();
   render();
   const onMove = ev => {
-    const dx = (ev.clientX - x0) / k, dy = (ev.clientY - y0) / k;
+    const dx = (ev.clientX - x0) / k / (act === 'move' ? fx : 1), dy = (ev.clientY - y0) / k / (act === 'move' ? fy : 1);
     if (Math.abs(dx) + Math.abs(dy) > 1) moved = true;
     if (act === 'move') { p.x = Math.round(start.x + dx); p.y = Math.round(start.y + dy); }
     if (act === 'resize') {
@@ -180,7 +185,8 @@ function visibleCenter(w, hh) {
   const r = stage().getBoundingClientRect(), k = scale();
   const top = Math.max(r.top, 80), bottom = Math.min(r.bottom, innerHeight - 60);
   const cy = ((top + bottom) / 2 - r.top) / k, cx = ((Math.max(r.left, 0) + Math.min(r.right, innerWidth - 320)) / 2 - r.left) / k;
-  return { x: Math.round(cx - w / 2), y: Math.round(cy - hh / 2) };
+  const b = toBase(cx, cy);
+  return { x: Math.round(b.x - w / 2), y: Math.round(b.y - hh / 2) };
 }
 function add(type, extra = {}) {
   const base = { ...DEFAULTS[type] };
@@ -222,7 +228,7 @@ document.addEventListener('drop', e => {
   e.preventDefault(); S.el.classList.remove('ed-drop');
   const r = stage().getBoundingClientRect(), k = scale();
   const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-  addFiles(e.dataTransfer.files, inside ? { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k } : null);
+  addFiles(e.dataTransfer.files, inside ? toBase((e.clientX - r.left) / k, (e.clientY - r.top) / k) : null);
 });
 
 // ---- saving ----

@@ -36,7 +36,7 @@ img { max-width: 100%; }
 
 /* ---------- collages ---------- */
 .collage { position: relative; overflow: hidden; }
-.collage.bg { position: absolute; top: 0; bottom: 0; left: 50%; width: min(100%, 1344px); translate: -50% 0; z-index: 0; pointer-events: none; overflow: visible; }
+.collage.bg { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; z-index: 0; pointer-events: none; overflow: visible; }
 .sec { overflow: hidden; }
 .collage.bg .pc { pointer-events: auto; }
 .stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
