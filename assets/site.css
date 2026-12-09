@@ -90,7 +90,7 @@ a.pc-badge:hover { scale: 1.12; box-shadow: none; }
 @supports (animation-timeline: scroll()) {
   .js .has-big .big-name { display: block; position: fixed; left: 0; top: 0; z-index: 70; margin: 0; transform-origin: 0 0; font-size: 24px; line-height: 1.2; letter-spacing: -.025em; font-weight: 500; color: #FFFFFF; mix-blend-mode: difference; white-space: nowrap; pointer-events: none;
     animation: shrink linear both; animation-timeline: scroll(root); animation-range: 0px var(--coverH, 900px); }
-  @keyframes shrink { from { transform: translate(var(--nx, 40px), var(--ny, 600px)) scale(var(--ns, 7)); } to { transform: translate(var(--nx, 40px), 21px) scale(1); } }
+  @keyframes shrink { from { transform: translate(var(--nx0, 40px), var(--ny, 600px)) scale(var(--ns, 7)); } to { transform: translate(var(--nx, 40px), 21px) scale(1); } }
   .js .has-big .bar .eh-name { color: transparent; }
   @media (max-width: 700px) { .js .has-big .big-name { font-size: 20px; } }
 }

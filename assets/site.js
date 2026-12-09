@@ -12,12 +12,19 @@
       if (c.classList.contains('stack-mobile') && matchMedia('(max-width: 700px)').matches) { stage.style.transform = ''; return; }
       const W = +c.dataset.w, H = +c.dataset.h;
       const r = c.getBoundingClientRect();
-      // Every collage is scaled by width only, exactly as in edit mode, so what you arrange
-      // is what visitors see on any screen: nothing is cropped, the box grows to fit.
-      const k = r.width / W, dx = 0, dy = 0;
+      // Home page collages (cover and section backgrounds) are scaled to fit the screen both ways,
+      // never cropped: as wide as the window allows, but never taller than the space under the top bar.
+      // Edit mode uses this same rule, so what you arrange is exactly what visitors see.
+      // Scrapbook collages are long scrolling pages, so they only fit the width.
+      const screenH = innerHeight - (document.querySelector('.bar')?.offsetHeight || 0);
+      const home = c.classList.contains('fill') || c.classList.contains('bg');
+      const k = home ? Math.min(r.width / W, screenH / H) : r.width / W;
+      const dx = (r.width - W * k) / 2, dy = 0;
       if (c.classList.contains('bg')) {
-        // Section backgrounds: the section is at least one screen tall, and tall enough for the whole collage.
         c.parentElement.style.minHeight = `max(${Math.ceil(H * k)}px, var(--sec-min))`;
+      } else if (home) {
+        c.style.aspectRatio = '';
+        c.style.height = Math.ceil(H * k) + 'px';
       } else {
         c.style.aspectRatio = `${W} / ${H}`;
       }
@@ -32,6 +39,9 @@
       doc.style.setProperty('--coverH', h + 'px');
       doc.style.setProperty('--ns', ns);
       doc.style.setProperty('--nx', (small ? 16 : 40) + 'px');
+      // On the cover the name starts inside the collage, which may sit centred with margins on wide screens.
+      const st = cover.querySelector('.stage')?.getBoundingClientRect();
+      doc.style.setProperty('--nx0', Math.max(small ? 16 : 40, (st ? st.left : 0) + 40 * (st ? st.width / 1440 : 1)) + 'px');
       // Start the big name at the bottom of the cover, or of the screen if the cover is taller than it.
       const bottom = Math.min(cover.offsetTop + h, innerHeight);
       doc.style.setProperty('--ny', Math.max(bottom - 24 * 1.2 * ns - 40, 90) + 'px');
