@@ -12,8 +12,7 @@
       "h": 540,
       "frame": "none",
       "depth": 1,
-      "caption": "(a) Oregon Coast",
-      "href": "work/oregon-coast.html"
+      "caption": "(a) Oregon Coast"
     },
     {
       "type": "image",
@@ -24,8 +23,7 @@
       "h": 900,
       "frame": "none",
       "depth": 0,
-      "caption": "(b) Montserrat",
-      "href": "work/montserrat.html"
+      "caption": "(b) Montserrat"
     },
     {
       "type": "image",
@@ -42,10 +40,10 @@
     {
       "type": "shape",
       "shape": "planet",
-      "x": 778,
-      "y": 90,
-      "w": 280,
-      "h": 280,
+      "x": 560,
+      "y": 70,
+      "w": 260,
+      "h": 260,
       "bg": "#3A1A6B",
       "color": "#F4B06A",
       "ring": "#D63A68",
@@ -53,24 +51,9 @@
       "shadow": true
     },
     {
-      "type": "image",
-      "src": "images/collage/mindbody.jpg",
-      "x": 662,
-      "y": 420,
-      "w": 440,
-      "h": 216,
-      "rotate": -4,
-      "frame": "none",
-      "radius": 10,
-      "shadow": true,
-      "depth": 2,
-      "caption": "(c) Mindbody redesign",
-      "href": "work/mindbody-redesign.html"
-    },
-    {
       "type": "sticky",
-      "x": 1123,
-      "y": 600,
+      "x": 1230,
+      "y": 110,
       "w": 200,
       "h": 200,
       "rotate": 6,
@@ -79,31 +62,25 @@
       "shadow": true
     },
     {
-      "type": "text",
-      "font": "mono",
-      "size": 14,
-      "x": 432,
-      "y": 720,
-      "w": 340,
-      "h": 130,
-      "rotate": 2,
-      "bg": "#101418",
-      "color": "#7EE0C3",
-      "radius": 12,
-      "border": "1px solid #2A2F38",
-      "text": "$ git push origin main\n✓ ellaholl.github.io updated",
-      "depth": 2,
-      "shadow": true
-    },
-    {
       "type": "badge",
-      "x": 547,
-      "y": 250,
+      "x": 600,
+      "y": 420,
       "w": 176,
       "h": 176,
-      "href": "creative.html",
       "depth": 2,
-      "z": 5
+      "z": 7
+    },
+    {
+      "type": "image",
+      "src": "images/collage/ella-cutout.png",
+      "x": 740,
+      "y": 329,
+      "w": 556,
+      "h": 571,
+      "frame": "none",
+      "depth": 0,
+      "z": 6,
+      "alt": "Ella in sunglasses on a boat at sunset"
     }
   ]
 }
