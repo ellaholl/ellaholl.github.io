@@ -12,20 +12,13 @@
       if (c.classList.contains('stack-mobile') && matchMedia('(max-width: 700px)').matches) { stage.style.transform = ''; return; }
       const W = +c.dataset.w, H = +c.dataset.h;
       const r = c.getBoundingClientRect();
-      let k, dx = 0, dy = 0;
-      const editing = document.body.classList.contains('edit-on');
-      if (c.classList.contains('fill') && !editing) {
-        c.style.aspectRatio = '';
-        // Cover: fill the screen-sized box, cropping the overflow evenly (like a background photo).
-        k = Math.max(r.width / W, r.height / H);
-        dx = (r.width - W * k) / 2; dy = (r.height - H * k) / 2;
-      } else if (c.classList.contains('bg')) {
-        // Section backgrounds: fit inside the section, which is at least one screen tall.
-        const sec = c.parentElement.getBoundingClientRect();
-        k = Math.min(r.width / W, sec.height / H, 1.25);
-        dx = (r.width - W * k) / 2;
+      // Every collage is scaled by width only, exactly as in edit mode, so what you arrange
+      // is what visitors see on any screen: nothing is cropped, the box grows to fit.
+      const k = r.width / W, dx = 0, dy = 0;
+      if (c.classList.contains('bg')) {
+        // Section backgrounds: the section is at least one screen tall, and tall enough for the whole collage.
+        c.parentElement.style.minHeight = `max(${Math.ceil(H * k)}px, var(--sec-min))`;
       } else {
-        k = r.width / W;
         c.style.aspectRatio = `${W} / ${H}`;
       }
       stage.style.transform = `translate(${dx}px,${dy}px) scale(${k})`;
@@ -39,7 +32,9 @@
       doc.style.setProperty('--coverH', h + 'px');
       doc.style.setProperty('--ns', ns);
       doc.style.setProperty('--nx', (small ? 16 : 40) + 'px');
-      doc.style.setProperty('--ny', Math.max(cover.offsetTop + h - 24 * 1.2 * ns - 40, 90) + 'px');
+      // Start the big name at the bottom of the cover, or of the screen if the cover is taller than it.
+      const bottom = Math.min(cover.offsetTop + h, innerHeight);
+      doc.style.setProperty('--ny', Math.max(bottom - 24 * 1.2 * ns - 40, 90) + 'px');
     }
   }
   fit();

@@ -1,8 +1,6 @@
 /* Local collage editor (only loaded by `npm run dev` with ?edit). */
 .edit-on .pc, .edit-on .pc-spin, .edit-on .ltr { animation: none !important; translate: none !important; }
 .edit-on .big-name { display: none !important; }
-.edit-on .cover { height: auto; min-height: 0; }
-.edit-on .collage.fill { position: relative; inset: auto; }
 .edit-on .bar .eh-name { color: inherit !important; }
 .ed-editing { padding-right: 320px; }
 .ed-editing .bar { right: 0; }
