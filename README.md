@@ -52,7 +52,7 @@ ellaholl.github.io/
 
 | Page | Address | Edit these files |
 | --- | --- | --- |
-| **Landing**: cover collage, then About me over its own collage (bio, top skills, a block for each section) | `index.html` | `content/site.json`, `content/collages/cover.json`, `content/collages/about.json` |
+| **Landing**: cover collage, then About me, Career and Hobbies (each on its own collage), then a preview of each page | `index.html` | `content/site.json`, `content/collages/cover.json`, `about.json`, `career.json`, `hobbies.json` |
 | **Skills**: the skill map, each skill listing the work behind it | `skills.html` | `content/skills.json` |
 | **Notes**: notes and diagrams, filterable by topic | `notes.html`, `notes/<name>.html` | `content/notes/*.md` |
 | **Projects**: grouped by category, each with a collage behind it | `projects.html`, `projects/<name>.html` | `content/projects/*.md`, `categories.json`, `content/collages/<category>.json` |
@@ -114,10 +114,12 @@ Edit `content/site.json`:
 | --- | --- |
 | `name`, `bio`, `availability` | the About me text |
 | `email`, `links` | contact link and the list of profile links (`label` + `href`) |
-| `topSkills` | skill ids shown as "Top skills" (up to 8) |
+| `topSkills` | skill ids shown first in the Skills preview (the first 3 appear as links) |
+| `career` | the career timeline: a list of `{ org, place, roles: [{ title, from, to }] }`, newest first. Dates are `YYYY-MM` or `YYYY`; leave `to` empty for "Present" |
+| `hobbies` | a list of `{ name, text }` shown under Hobbies |
 
-The Notes, Projects and Creative blocks in About me fill themselves in from your content. The cover collage and the collage behind
-About (`about.json`) are changed in edit mode.
+The Skills, Notes, Projects and Creative previews at the bottom fill themselves in from your content. The cover
+collage and the collages behind About me, Career and Hobbies are changed in edit mode.
 
 **Light and dark mode.** The round button at the right of the top bar switches every page between light and dark,
 and the browser remembers the choice. Without a choice, work pages are dark and the Creative pages are warm paper.

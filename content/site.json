@@ -1,7 +1,7 @@
 {
   "name": "Ella Holl",
   "bio": "I'm a developer, researcher and designer. I build interfaces, run small studies, and make photography and art on the side.",
-  "availability": "Open to [ROLE TYPE] · Based in [CITY]",
+  "availability": "Open to [ROLE TYPE] · Based in Boston, MA",
   "email": "hello@example.com",
   "links": [
     {
@@ -29,5 +29,85 @@
     "market-comparison",
     "review-analysis",
     "javascript"
+  ],
+  "career": [
+    {
+      "org": "MORSE Corp.",
+      "place": "Cambridge, MA",
+      "roles": [
+        {
+          "title": "Lead Software Engineer",
+          "from": "2025-11",
+          "to": ""
+        },
+        {
+          "title": "Software Engineer",
+          "from": "2024-07",
+          "to": "2025-11"
+        },
+        {
+          "title": "Software Engineer Co-op",
+          "from": "2023-07",
+          "to": "2023-12"
+        }
+      ]
+    },
+    {
+      "org": "Suffolk Construction",
+      "place": "Boston, MA",
+      "roles": [
+        {
+          "title": "Data Engineer Co-op",
+          "from": "2022-07",
+          "to": "2022-12"
+        }
+      ]
+    },
+    {
+      "org": "Bain Capital, Capital Markets IT",
+      "place": "Boston, MA",
+      "roles": [
+        {
+          "title": "Applications Developer Co-op",
+          "from": "2021-07",
+          "to": "2021-12"
+        }
+      ]
+    },
+    {
+      "org": "Northeastern University",
+      "place": "Boston, MA",
+      "roles": [
+        {
+          "title": "B.S. Computer Engineering & Computer Science, Minor in Mathematics",
+          "from": "",
+          "to": "2024-05"
+        },
+        {
+          "title": "President, IEEE Eta Kappa Nu honor society (Gamma Beta Chapter)",
+          "from": "2021-04",
+          "to": "2024-05"
+        },
+        {
+          "title": "Teaching Assistant & Tutor",
+          "from": "2020",
+          "to": "2024"
+        }
+      ]
+    }
+  ],
+  "hobbies": [
+    {
+      "name": "Film photography",
+      "text": "Mostly landscapes and the places I travel to."
+    },
+    {
+      "name": "Art",
+      "text": "[What you make: drawing, painting, design…]"
+    },
+    {
+      "name": "Travel",
+      "text": "Recent trips: Montserrat in Spain and the Oregon coast."
+    }
   ]
 }

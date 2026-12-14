@@ -213,19 +213,32 @@ ${scripts}</body>
 `;
 
 // ---------- index.html: the cover, then About me with the three sections ----------
+// "2025-11" → "Nov 2025"; "" → "Present" (for an end date) or nothing.
+const ym = (d, end) => { if (!d) return end ? 'Present' : ''; const [y, m] = String(d).split('-'); return m ? `${MONTHS[+m - 1].slice(0, 3)} ${y}` : y; };
 function indexPage() {
-  const cover = collage('cover'), ab = collage('about');
-  // Below the bio: a short text block per section, each ending in a link to the full page (like Top skills).
-  const block = (id, blurb, items, more) => { const sec = SECTIONS[id];
-    return `<div class="about-block" style="--c:${sec.color}"><p class="eyebrow">${sec.label}</p><p class="ab-text">${blurb}</p>${items.length ? `<div class="chips">${items.map(([href, text]) => `<a class="chip" href="${href}" style="--dot:${sec.color}">${esc(text)}</a>`).join('')}</div>` : ''}<a class="ab-all" href="${sec.href}">${esc(more)} →</a></div>`; };
-  const diagramsTotal = notes.reduce((n, x) => n + x.diagrams, 0);
+  const cover = collage('cover');
+  const sub = (name, id, label, inner) => { const cl = collage(name);
+    return `<section class="sec about-sub" id="${id}" aria-labelledby="${id}-t">
+<div class="collage bg" data-collage="${name}" data-w="${cl.width || 1440}" data-h="${cl.height || 900}">${renderStage(cl)}</div>
+<div class="sec-in about-in about-sub-in"><p class="eyebrow">${label}</p>${inner}</div>
+</section>`; };
+  // Career timeline (content/site.json "career"): one entry per organisation, its roles newest first.
+  const career = (site.career || []).map(c => `<li class="tl-org"><div class="tl-head"><h3>${esc(c.org)}</h3><span>${esc(c.place || '')}</span></div><ol class="tl-roles">${(c.roles || []).map(r =>
+    `<li><span class="tl-when">${esc([ym(r.from), ym(r.to, true)].filter(Boolean).join(' – '))}</span><span class="tl-title">${esc(r.title)}</span></li>`).join('')}</ol></li>`).join('');
+  const hobbies = (site.hobbies || []).map(h => `<li><h3>${esc(h.name)}</h3><p>${esc(h.text || '')}</p></li>`).join('');
+  // Previews of the four pages, all built the same way: label and count, one line, a few links, then "see all".
+  const block = (id, count, blurb, items, more, chipCls = '') => { const sec = SECTIONS[id];
+    return `<div class="about-block" style="--c:${sec.color}"><p class="eyebrow">${sec.label}<span>${count}</span></p><p class="ab-text">${blurb}</p>${items.length ? `<div class="chips">${items.join('')}</div>` : ''}<a class="ab-all" href="${sec.href}">${esc(more)} →</a></div>`; };
+  const chip = (href, text, color) => `<a class="chip" href="${href}" style="--dot:${color}">${esc(text)}</a>`;
   const blocks = [
-    block('notes', `What I'm learning, drawn out as big diagrams${notes.length ? `: ${notes.length} note${notes.length === 1 ? '' : 's'} and ${diagramsTotal} diagram${diagramsTotal === 1 ? '' : 's'} so far` : ''}.`,
-      notes.slice(0, 4).map(n => [`notes/${n.slug}.html`, n.title]), 'See all notes and diagrams'),
-    block('projects', `${projects.length} project${projects.length === 1 ? '' : 's'} in ${categories.map(c => c.label.toLowerCase()).join(' and ')}, each with the skills it used.`,
-      projects.slice(0, 4).map(p => [`projects/${p.slug}.html`, p.title]), 'See all projects'),
-    block('creative', `Film photography, art and life, in a gallery by year${works.length ? ` (${works.length} work${works.length === 1 ? '' : 's'})` : ''}.`,
-      works.slice(0, 4).map(w => [`creative/${w.slug}.html`, w.title]), 'See the full creative portfolio')
+    block('skills', skillById.size, 'The tools and methods I use most. Each skill links to the work that shows it.',
+      topSkills().slice(0, 3).map(id => { const s = skillById.get(id); return chip(`skills.html#skill-${id}`, s.name, s.group.color); }), 'See the full skill map'),
+    block('notes', notes.length, 'Explainers on what I\'m learning, each one built around diagrams.',
+      notes.slice(0, 3).map(n => chip(`notes/${n.slug}.html`, n.title, SECTIONS.notes.color)), 'See all notes'),
+    block('projects', projects.length, `Independent work in ${categories.map(c => c.label.toLowerCase()).join(' and ')}, with the code, data and method behind each.`,
+      projects.slice(0, 3).map(p => chip(`projects/${p.slug}.html`, p.title, SECTIONS.projects.color)), 'See all projects'),
+    block('creative', works.length, 'Film photography, art and everyday life, in a gallery by year.',
+      works.slice(0, 3).map(w => chip(`creative/${w.slug}.html`, w.title, SECTIONS.creative.color)), 'See the full portfolio')
   ].join('');
   return page(site.name, '', 'dark home', `${topbar('', '')}
 <section class="cover" aria-label="Cover">
@@ -234,24 +247,25 @@ function indexPage() {
 </section>
 <p class="big-name" aria-hidden="true">${esc(site.name)}</p>
 <main>
-<section id="about" class="sec about" aria-labelledby="about-t">
-<div class="collage bg" data-collage="about" data-w="${ab.width || 1440}" data-h="${ab.height || 900}">${renderStage(ab)}</div>
-<div class="sec-in about-in">
+<div class="about" id="about">
+${sub('about', 'about-me', 'About me', `<div class="about-intro">
 <div class="about-l">
-<p class="eyebrow">About me</p>
-<h2 class="hi" id="about-t">Hi, I'm ${esc(site.name.split(' ')[0])}.</h2>
+<h2 class="hi" id="about-me-t">Hi, I'm ${esc(site.name.split(' ')[0])}.</h2>
 <p class="bio">${esc(site.bio)}</p>
 <p class="avail"><span></span>${esc(site.availability)}</p>
-<div class="top-skills"><p class="eyebrow">Top skills</p><div class="chips">${skillChips(topSkills(), '', ' chip-lg')}</div><a class="top-skills-all" href="skills.html">See the complete skill map, with the work behind each skill →</a></div>
 </div>
 <div class="about-r">
 <a class="mail" href="mailto:${esc(site.email)}">${esc(site.email)}</a>
 <div class="links">${site.links.map(l => `<a href="${esc(l.href)}">${esc(l.label)} ↗</a>`).join('')}</div>
 </div>
-<nav class="about-blocks" aria-label="More about my work">${blocks}</nav>
+</div>`)}
+${career ? sub('career', 'career', 'Career', `<h2 class="sub-h" id="career-t">Where I've worked</h2><ol class="tl">${career}</ol>`) : ''}
+${hobbies ? sub('hobbies', 'hobbies', 'Hobbies', `<h2 class="sub-h" id="hobbies-t">Off the clock</h2><ul class="hobbies">${hobbies}</ul>`) : ''}
+<section class="about-more" aria-label="More about my work">
+<div class="about-blocks">${blocks}</div>
 ${footer('')}
-</div>
 </section>
+</div>
 </main>`);
 }
 
