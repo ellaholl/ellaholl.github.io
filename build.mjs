@@ -213,18 +213,19 @@ ${scripts}</body>
 function indexPage() {
   const cover = collage('cover');
   const letters = [...site.name].map((ch, i) => ch === ' ' ? '<span class="sp"></span>' : `<span class="ltr" style="--i:${i};color:${['#7EE0C3', '#FFE27A', '#7FC8D1', '#F4B06A', '#FFB3C7', '#B9A2FF'][i % 6]}">${esc(ch)}</span>`).join('');
-  const skillsCount = skillMap.groups.reduce((n, g) => n + g.skills.length, 0);
-  const explore = [
-    ['skills', `${skillsCount} skills`, 'A map of what I can do, linked to the projects and notes that show it.',
-      `<span class="ex-chips">${skillMap.groups.slice(0, 5).map(g => `<i style="background:${g.color}">${esc(g.label)}</i>`).join('')}</span>`],
-    ['notes', `${notes.length} note${notes.length === 1 ? '' : 's'} · ${notes.reduce((n, x) => n + x.diagrams, 0)} diagrams`, 'What I\'m learning, drawn out as big diagrams.',
-      `<span class="ex-chips">${[...new Set(notes.map(n => n.topic).filter(Boolean))].slice(0, 4).map(t => `<i style="background:#B9A2FF">${esc(t)}</i>`).join('')}</span>`],
-    ['projects', `${projects.length} project${projects.length === 1 ? '' : 's'}`, categories.map(c => c.label).join(', ') + '.',
-      `<span class="ex-pics">${projects.slice(0, 3).map(p => isImage(p.cover) ? `<img src="${esc(p.cover)}" alt="">` : `<i style="background:${esc(p.cover)}"></i>`).join('')}</span>`],
-    ['creative', `${works.length} work${works.length === 1 ? '' : 's'}`, 'Film photography, art and life, in a gallery by year.',
-      `<span class="ex-pics">${works.slice(0, 3).map(w => `<img src="${esc(w.cover)}" alt="">`).join('')}</span>`]
-  ].map(([id, count, text, preview]) => { const s = SECTIONS[id];
-    return `<a class="ex" href="${s.href}" style="--c:${s.color};--s:${SHAPES[s.shape]}"><span class="ex-shape"></span><span class="ex-top"><b>${s.label}</b><span class="ex-count">${count}</span></span><span class="ex-text">${esc(text)}</span>${preview}<span class="ex-go">Open ${s.label.toLowerCase()} →</span></a>`; }).join('');
+  // Below the bio: a short text block per section, each ending in a link to the full page (like Top skills).
+  const link = (href, text) => `<a href="${href}">${esc(text)}</a>`;
+  const block = (id, blurb, items, more) => { const sec = SECTIONS[id];
+    return `<div class="about-block" style="--c:${sec.color}"><p class="eyebrow">${sec.label}</p><p class="ab-text">${blurb}</p>${items.length ? `<div class="chips">${items.map(([href, text]) => `<a class="chip" href="${href}" style="--dot:${sec.color}">${esc(text)}</a>`).join('')}</div>` : ''}<a class="ab-all" href="${sec.href}">${esc(more)} →</a></div>`; };
+  const diagramsTotal = notes.reduce((n, x) => n + x.diagrams, 0);
+  const blocks = [
+    block('notes', `What I'm learning, drawn out as big diagrams${notes.length ? `: ${notes.length} note${notes.length === 1 ? '' : 's'} and ${diagramsTotal} diagram${diagramsTotal === 1 ? '' : 's'} so far` : ''}.`,
+      notes.slice(0, 4).map(n => [`notes/${n.slug}.html`, n.title]), 'See all notes and diagrams'),
+    block('projects', `${projects.length} project${projects.length === 1 ? '' : 's'} in ${categories.map(c => c.label.toLowerCase()).join(' and ')}, each with the skills it used.`,
+      projects.slice(0, 4).map(p => [`projects/${p.slug}.html`, p.title]), 'See all projects'),
+    block('creative', `Film photography, art and life, in a gallery by year${works.length ? ` (${works.length} work${works.length === 1 ? '' : 's'})` : ''}.`,
+      works.slice(0, 4).map(w => [`creative/${w.slug}.html`, w.title]), 'See the full creative portfolio')
+  ].join('');
   return page(site.name, '', 'dark', `${topbar('', '')}
 <section class="cover" aria-label="Cover">
 <div class="collage flow fill" data-collage="cover" data-w="${cover.width}" data-h="${cover.height}">${renderStage(cover)}</div>
@@ -240,14 +241,14 @@ function indexPage() {
 <p class="hi">Hi, I'm ${esc(site.name.split(' ')[0])}.</p>
 <p class="bio">${esc(site.bio)}</p>
 <p class="avail"><span></span>${esc(site.availability)}</p>
-<div class="top-skills"><p class="eyebrow">Top skills</p><div class="chips">${skillChips(topSkills(), '', ' chip-lg')}</div><a class="top-skills-all" href="skills.html">See the full skill map, with the work behind each skill →</a></div>
+<div class="top-skills"><p class="eyebrow">Top skills</p><div class="chips">${skillChips(topSkills(), '', ' chip-lg')}</div><a class="top-skills-all" href="skills.html">See the complete skill map, with the work behind each skill →</a></div>
 </div>
 <div class="about-r">
 <img src="images/collage/montserrat.jpg" alt="" class="about-photo">
 <a class="mail" href="mailto:${esc(site.email)}">${esc(site.email)}</a>
 <div class="links">${site.links.map(l => `<a href="${esc(l.href)}">${esc(l.label)} ↗</a>`).join('')}</div>
 </div>
-<nav class="explore" aria-label="Explore">${explore}</nav>
+<nav class="about-blocks" aria-label="More about my work">${blocks}</nav>
 ${footer('')}
 </div>
 </section>
