@@ -62,15 +62,6 @@
       "shadow": true
     },
     {
-      "type": "badge",
-      "x": 600,
-      "y": 420,
-      "w": 176,
-      "h": 176,
-      "depth": 2,
-      "z": 7
-    },
-    {
       "type": "image",
       "src": "images/collage/ella-cutout.png",
       "x": 800,

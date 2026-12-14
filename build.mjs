@@ -253,7 +253,6 @@ ${sub('about', 'about-me', 'About me', `<div class="about-intro">
 <div class="about-l">
 <h2 class="hi" id="about-me-t">Hi, I'm ${esc(site.name.split(' ')[0])}.</h2>
 <p class="bio">${esc(site.bio)}</p>
-<p class="avail"><span></span>${esc(site.availability)}</p>
 </div>
 <div class="about-r">
 <a class="mail" href="mailto:${esc(site.email)}">${esc(site.email)}</a>

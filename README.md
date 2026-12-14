@@ -14,7 +14,7 @@ content/  ──►  build.mjs  ──►  index.html, projects.html, notes/…h
 ellaholl.github.io/
 │
 ├── content/                    ← EVERYTHING YOU WRITE LIVES HERE
-│   ├── site.json               name, bio, availability line, email, links, top skills
+│   ├── site.json               name, bio, email, links, top skills, career, hobbies
 │   ├── skills.json             the skill map: groups of skills, each with an id
 │   ├── projects/
 │   │   ├── categories.json     project categories (coding, research, design) and their colours
@@ -112,7 +112,7 @@ Edit `content/site.json`:
 
 | field | what it does |
 | --- | --- |
-| `name`, `bio`, `availability` | the About me text |
+| `name`, `bio` | the About me text |
 | `email`, `links` | contact link and the list of profile links (`label` + `href`) |
 | `topSkills` | skill ids shown first in the Skills preview (the first 3 appear as links) |
 | `career` | the career timeline: a list of `{ org, place, roles: [{ title, from, to }] }`, newest first. Dates are `YYYY-MM` or `YYYY`; leave `to` empty for "Present" |
