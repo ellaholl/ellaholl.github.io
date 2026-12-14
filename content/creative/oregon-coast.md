@@ -1,6 +1,5 @@
 ---
 title: Oregon Coast
-skills: film-photography
 medium: photography
 place: Oregon, USA
 images: images/collage/oregon.jpg

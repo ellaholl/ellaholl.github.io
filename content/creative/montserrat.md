@@ -1,6 +1,5 @@
 ---
 title: Montserrat, Spain
-skills: film-photography
 medium: photography
 place: Montserrat, Spain
 images: images/collage/montserrat.jpg, images/collage/dsc04053.jpg

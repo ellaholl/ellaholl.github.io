@@ -88,17 +88,6 @@
           "name": "After Effects"
         }
       ]
-    },
-    {
-      "id": "creative",
-      "label": "Creative",
-      "color": "#F4B06A",
-      "skills": [
-        {
-          "id": "film-photography",
-          "name": "35mm film photography"
-        }
-      ]
     }
   ]
 }

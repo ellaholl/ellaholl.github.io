@@ -107,14 +107,14 @@
   }
 })();
 
-// ---------- creative gallery: filter by medium (also from #photography / #art / #life in the address) ----------
+// ---------- filters: creative by medium, notes by topic (also from #photography, #data, … in the address) ----------
 (function () {
   const chips = document.querySelectorAll('.f-chip');
   if (!chips.length) return;
   const apply = f => {
     chips.forEach(c => c.classList.toggle('on', c.dataset.f === f));
-    document.querySelectorAll('.work').forEach(w => { w.hidden = f !== 'all' && w.dataset.medium !== f; });
-    document.querySelectorAll('.cr-year').forEach(y => { y.hidden = !y.querySelector('.work:not([hidden])'); });
+    document.querySelectorAll('[data-medium]').forEach(w => { w.hidden = f !== 'all' && w.dataset.medium !== f; });
+    document.querySelectorAll('.cr-year').forEach(y => { y.hidden = !y.querySelector('[data-medium]:not([hidden])'); });
   };
   chips.forEach(c => c.addEventListener('click', () => { apply(c.dataset.f); history.replaceState(null, '', c.dataset.f === 'all' ? location.pathname : '#' + c.dataset.f); }));
   const fromHash = () => { const h = location.hash.slice(1); apply([...chips].some(c => c.dataset.f === h) ? h : 'all'); };

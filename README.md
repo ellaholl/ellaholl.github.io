@@ -7,9 +7,10 @@ Collages are edited visually in a local edit mode that only runs on your compute
 
 | Page | Address | Built from |
 | --- | --- | --- |
-| Landing: the cover collage, then About me with links to the three sections | `index.html` | `content/site.json`, `content/collages/cover.json` |
+| Landing: the cover collage, then About me with links to the four sections | `index.html` | `content/site.json`, `content/collages/cover.json` |
 | Projects, grouped by category | `projects.html`, `projects/<name>.html` | `content/projects/*.md`, `content/projects/categories.json` |
-| Skills: the skill map, and the notes library | `skills.html`, `notes/<name>.html` | `content/skills.json`, `content/notes/*.md` |
+| Skills: the skill map | `skills.html` | `content/skills.json` |
+| Notes: the notes and diagrams library, filterable by topic | `notes.html`, `notes/<name>.html` | `content/notes/*.md` |
 | Creative: the art portfolio, by year | `creative.html`, `creative/<name>.html` | `content/creative/*.md` |
 
 The file name of a markdown file becomes its page's address: `content/projects/coffee-rewards-comparison.md`
@@ -52,9 +53,9 @@ Each category's section on `projects.html` has its own collage behind the cards 
 
 **The skill map** is `content/skills.json`: groups (with a colour), each with a list of skills (`id`, `name`, optional `blurb`).
 You don't list a skill's projects there: any project, note or creative work that names a skill id in its `skills:` field
-is shown under that skill automatically, and the map shows how many things back each skill.
+is shown under that skill automatically (creative work is not part of the skill map), and the map shows how many things back each skill.
 
-**Notes** are for explaining things with big diagrams. Copy `content/notes/_template.md` into `content/notes/`. Two ways to draw:
+**Notes** have their own page, `notes.html`, filterable by each note's `topic:`. Copy `content/notes/_template.md` into `content/notes/`. Two ways to draw:
 
 - **Diagrams as text** (best for architecture, flows and mind maps): a ```` ```mermaid ```` block is drawn on the page as a
   diagram that matches the site. Flowcharts, sequence diagrams, mind maps, timelines, class and entity diagrams, pie charts
@@ -74,7 +75,6 @@ Copy `content/creative/_template.md` into `content/creative/`. One file is one w
 | `images` | every image in the work, comma separated; the first is the cover unless `cover:` says otherwise |
 | `place`, `tools`, `date` | shown with the work; the gallery is grouped by the year of `date` |
 | `summary`, text below | optional words on the work's page |
-| `skills` | optional, e.g. `film-photography` |
 
 ## Edit mode
 

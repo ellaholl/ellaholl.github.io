@@ -69,7 +69,7 @@ async function places() {
   return [
     ...cats.map(c => ({ id: `projects:${c.id}`, label: `Project · ${c.label}`, folder: 'projects', key: 'category', value: c.id, hidden: !!c.hidden })),
     ...[['photography', 'Photography'], ['art', 'Art'], ['life', 'Life']].map(([v, l]) => ({ id: `creative:${v}`, label: `Creative · ${l}`, folder: 'creative', key: 'medium', value: v })),
-    { id: 'notes', label: 'Note (skills page)', folder: 'notes' }];
+    { id: 'notes', label: 'Note', folder: 'notes' }];
 }
 async function allPosts() {
   const where = await places();

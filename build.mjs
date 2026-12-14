@@ -4,6 +4,7 @@
 //   projects.html              all projects, grouped by category (content/projects/categories.json)
 //   projects/<slug>.html       one page per content/projects/*.md
 //   skills.html                the skill map (content/skills.json) with the projects and notes behind each skill
+//   notes.html                 the notes library, filterable by topic
 //   notes/<slug>.html          one page per content/notes/*.md (```mermaid blocks become diagrams)
 //   creative.html              the art portfolio: a filterable gallery of content/creative/*.md, by year
 //   creative/<slug>.html       one page per work or series
@@ -133,7 +134,7 @@ const works = collection('creative', (w, meta) => {
   return { ...w, medium: MEDIA.some(m => m.id === meta.medium) ? meta.medium : 'art', place: meta.place || '', cover, images: images.length ? images : (cover ? [cover] : []) };
 });
 const inCat = id => projects.filter(p => p.category === id);
-const evidence = id => ({ projects: projects.filter(p => p.skills.includes(id)), notes: notes.filter(n => n.skills.includes(id)), works: works.filter(w => w.skills.includes(id)) });
+const evidence = id => ({ projects: projects.filter(p => p.skills.includes(id)), notes: notes.filter(n => n.skills.includes(id)) });
 
 // ---------- shared bits ----------
 const SHAPES = {
@@ -148,9 +149,10 @@ const SHAPES = {
 const INSET = { hexagon: '-6px -14px', burst: '-10px -24px', slant: '-6px -16px', diamond: '-12px -20px', arrow: '-6px -18px' };
 const TILT = { hexagon: '-3deg', burst: '4deg', slant: '-2deg', diamond: '0deg', arrow: '3deg' };
 const tw = (shape, color) => `--c:${color};--s:${SHAPES[shape]};--in:${INSET[shape]};--r:${TILT[shape]}`;
-// The three sections, plus About me, in the top bar.
+// The four sections in the top bar, each its own page.
 const SECTIONS = {
-  skills: { label: 'Skills', href: 'skills.html', color: '#B9A2FF', shape: 'diamond' },
+  skills: { label: 'Skills', href: 'skills.html', color: '#FFB3C7', shape: 'arrow' },
+  notes: { label: 'Notes', href: 'notes.html', color: '#B9A2FF', shape: 'diamond' },
   projects: { label: 'Projects', href: 'projects.html', color: '#7EE0C3', shape: 'hexagon' },
   creative: { label: 'Creative', href: 'creative.html', color: '#F4B06A', shape: 'burst' }
 };
@@ -171,15 +173,15 @@ ${extra}</head>`;
 }
 function nav(base, current) {
   const ddLinks = {
-    skills: skillMap.groups.map(g => `<a href="${base}skills.html#group-${g.id}">${esc(g.label)}<span>${g.skills.length}</span></a>`).join('') + `<a href="${base}skills.html#notes">Notes<span>${notes.length}</span></a>`,
+    skills: skillMap.groups.map(g => `<a href="${base}skills.html#group-${g.id}">${esc(g.label)}<span>${g.skills.length}</span></a>`).join(''),
+    notes: notes.map(n => `<a href="${base}notes/${n.slug}.html">${esc(n.title)}<span>${n.diagrams ? n.diagrams + ' ◇' : ''}</span></a>`).join('') || '<p class="dd-empty">Coming soon</p>',
     projects: projects.map(p => `<a href="${base}projects/${p.slug}.html">${esc(p.title)}<span>${esc(p.year)}</span></a>`).join('') || '<p class="dd-empty">Coming soon</p>',
     creative: MEDIA.map(m => `<a href="${base}creative.html#${m.id}">${m.label}<span>${works.filter(w => w.medium === m.id).length}</span></a>`).join('')
   };
-  const allLabel = { skills: 'The whole skill map →', projects: 'All projects →', creative: 'All creative work →' };
+  const allLabel = { skills: 'The whole skill map →', notes: 'All notes →', projects: 'All projects →', creative: 'All creative work →' };
   const tabs = Object.entries(SECTIONS).map(([id, s]) =>
     `<div class="tw" style="${tw(s.shape, s.color)}"><a class="tab${current === id ? ' on' : ''}" href="${base}${s.href}"${current === id ? ' aria-current="page"' : ''}>${s.label}</a><div class="dd">${ddLinks[id]}<a class="dd-all" href="${base}${s.href}">${allLabel[id]}</a></div></div>`).join('\n');
-  const about = `<div class="tw" style="${tw('arrow', '#FFB3C7')}"><a class="tab" href="${base}index.html#about">About me</a><div class="dd dd-r"><a href="${base}index.html#about">Bio</a><a href="mailto:${esc(site.email)}">Email me</a>${site.links.filter(l => /résumé|resume|linkedin/i.test(l.label)).map(l => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}</div></div>`;
-  return `<nav class="tabs" aria-label="Sections">${tabs}\n${about}</nav>`;
+  return `<nav class="tabs" aria-label="Sections">${tabs}</nav>`;
 }
 function topbar(base, current, backHref, paper) {
   const back = backHref ? `<a class="back" href="${backHref}" aria-label="Go back" title="Back"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>` : '';
@@ -210,8 +212,10 @@ function indexPage() {
   const letters = [...site.name].map((ch, i) => ch === ' ' ? '<span class="sp"></span>' : `<span class="ltr" style="--i:${i};color:${['#7EE0C3', '#FFE27A', '#7FC8D1', '#F4B06A', '#FFB3C7', '#B9A2FF'][i % 6]}">${esc(ch)}</span>`).join('');
   const skillsCount = skillMap.groups.reduce((n, g) => n + g.skills.length, 0);
   const explore = [
-    ['skills', `${skillsCount} skills · ${notes.length} note${notes.length === 1 ? '' : 's'}`, 'A map of what I can do, linked to the projects and notes that show it.',
+    ['skills', `${skillsCount} skills`, 'A map of what I can do, linked to the projects and notes that show it.',
       `<span class="ex-chips">${skillMap.groups.slice(0, 5).map(g => `<i style="background:${g.color}">${esc(g.label)}</i>`).join('')}</span>`],
+    ['notes', `${notes.length} note${notes.length === 1 ? '' : 's'} · ${notes.reduce((n, x) => n + x.diagrams, 0)} diagrams`, 'What I\'m learning, drawn out as big diagrams.',
+      `<span class="ex-chips">${[...new Set(notes.map(n => n.topic).filter(Boolean))].slice(0, 4).map(t => `<i style="background:#B9A2FF">${esc(t)}</i>`).join('')}</span>`],
     ['projects', `${projects.length} project${projects.length === 1 ? '' : 's'}`, categories.map(c => c.label).join(', ') + '.',
       `<span class="ex-pics">${projects.slice(0, 3).map(p => isImage(p.cover) ? `<img src="${esc(p.cover)}" alt="">` : `<i style="background:${esc(p.cover)}"></i>`).join('')}</span>`],
     ['creative', `${works.length} work${works.length === 1 ? '' : 's'}`, 'Film photography, art and life, in a gallery by year.',
@@ -316,35 +320,45 @@ mermaid.initialize({ startOnLoad: true, theme: 'base', securityLevel: 'strict', 
 function skillsPage() {
   const cl = collage('skills');
   const map = skillMap.groups.map(g => `<div class="sk-group" id="group-${g.id}" style="--c:${g.color}"><h3><i></i>${esc(g.label)}</h3><div class="sk-chips">${g.skills.map(s => {
-    const ev = evidence(s.id), n = ev.projects.length + ev.notes.length + ev.works.length;
+    const ev = evidence(s.id), n = ev.projects.length + ev.notes.length;
     return `<a class="sk-chip${n ? '' : ' sk-none'}" href="#skill-${s.id}" style="--w:${Math.min(n, 4)}">${esc(s.name)}${n ? `<span>${n}</span>` : ''}</a>`; }).join('')}</div></div>`).join('');
   const details = skillMap.groups.map(g => `<section class="sk-detail-group" style="--c:${g.color}" aria-label="${esc(g.label)}"><h3 class="sk-gh"><i></i>${esc(g.label)}</h3><div class="sk-cards">${g.skills.map(s => {
     const ev = evidence(s.id);
     const items = [
       ...ev.projects.map(p => `<a class="ev" href="projects/${p.slug}.html">${isImage(p.cover) ? `<img src="${esc(p.cover)}" alt="">` : `<i style="background:${esc(p.cover)}"></i>`}<span><small>Project</small>${esc(p.title)}</span></a>`),
-      ...ev.notes.map(n => `<a class="ev" href="notes/${n.slug}.html"><i class="ev-note">${n.diagrams ? '◇' : '¶'}</i><span><small>Note${n.diagrams ? ` · ${n.diagrams} diagram${n.diagrams > 1 ? 's' : ''}` : ''}</small>${esc(n.title)}</span></a>`),
-      ...ev.works.map(w => `<a class="ev" href="creative/${w.slug}.html"><img src="${esc(w.cover)}" alt=""><span><small>Creative</small>${esc(w.title)}</span></a>`)];
+      ...ev.notes.map(n => `<a class="ev" href="notes/${n.slug}.html"><i class="ev-note">${n.diagrams ? '◇' : '¶'}</i><span><small>Note${n.diagrams ? ` · ${n.diagrams} diagram${n.diagrams > 1 ? 's' : ''}` : ''}</small>${esc(n.title)}</span></a>`)];
     return `<article class="sk-card" id="skill-${s.id}"><h4>${esc(s.name)}</h4>${s.blurb ? `<p>${esc(s.blurb)}</p>` : ''}${items.length ? `<div class="evs">${items.join('')}</div>` : '<p class="sk-empty">Nothing linked yet.</p>'}</article>`; }).join('')}</div></section>`).join('');
   return page(`Skills — ${site.name}`, '', 'dark', `${topbar('', 'skills', 'index.html#about')}
 <main>
 <section class="sec sec-hero-only">
 <div class="collage bg" data-collage="skills" data-w="${cl.width || 1344}" data-h="${cl.height || 800}">${renderStage(cl)}</div>
-<div class="sec-in"><div class="sec-hero"><p class="eyebrow">Skills</p><h2>Skill map</h2><p class="blurb">${esc(skillMap.intro || '')}</p></div></div>
+<div class="sec-in"><div class="sec-hero"><p class="eyebrow" style="color:${SECTIONS.skills.color}">Skills</p><h2>Skill map</h2><p class="blurb">${esc(skillMap.intro || '')}</p></div></div>
 </section>
 <section class="sk-map" aria-label="Skill map">${map}</section>
 <div class="sk-details">${details}</div>
-<section id="notes" class="notes-lib" aria-labelledby="notes-t"><div class="notes-head"><p class="eyebrow">Notes</p><h2 id="notes-t">Notes and diagrams</h2><p class="blurb">What I'm learning, drawn out as diagrams. Free to read and share.</p></div>
-${notes.length ? `<div class="notes-grid">${notes.map(n => noteCard(n, '')).join('')}</div>` : '<div class="empty">No notes yet. Add a markdown file to <code>content/notes/</code>.</div>'}</section>
+
+<div class="page-foot">${footer('')}</div>
+</main>`);
+}
+function notesPage() {
+  const topics = [...new Set(notes.map(n => n.topic).filter(Boolean))];
+  const chips = [`<button type="button" class="f-chip on" data-f="all">All <span>${notes.length}</span></button>`, ...topics.map(t => `<button type="button" class="f-chip" data-f="${slugify(t)}">${esc(t)} <span>${notes.filter(n => n.topic === t).length}</span></button>`)].join('');
+  return page(`Notes — ${site.name}`, '', 'dark', `${topbar('', 'notes', 'index.html#about')}
+<main>
+<header class="page-hero notes-hero"><p class="eyebrow" style="color:${SECTIONS.notes.color}">Notes</p><h1>Notes and diagrams</h1><p class="blurb">What I'm learning, drawn out as big diagrams. Open any diagram full screen to zoom in. Free to read and share.</p>${topics.length ? `<div class="f-chips f-dark" role="group" aria-label="Filter by topic">${chips}</div>` : ''}</header>
+<section class="notes-lib" aria-label="All notes">
+${notes.length ? `<div class="notes-grid">${notes.map(n => noteCard(n, '').replace('<a class="note-card"', `<a class="note-card" data-medium="${slugify(n.topic || 'other')}"`)).join('')}</div>` : '<div class="empty">No notes yet. Add a markdown file to <code>content/notes/</code>.</div>'}
+</section>
 <div class="page-foot">${footer('')}</div>
 </main>`);
 }
 function notePage(n) {
   const i = notes.indexOf(n), prev = notes[i + 1], next = notes[i - 1];
   const pn = (q, dir) => q ? `<a class="nx${dir === 'next' ? ' nx-r' : ''}" href="${q.slug}.html"><span>${dir === 'next' ? 'Newer →' : '← Older'}</span><b>${esc(q.title)}</b></a>` : '<span></span>';
-  return page(`${n.title} — ${site.name}`, '../', 'dark', `${topbar('../', 'skills', '../skills.html#notes')}
+  return page(`${n.title} — ${site.name}`, '../', 'dark', `${topbar('../', 'notes', '../notes.html')}
 <main class="pj note" style="--c:#B9A2FF">
 <header class="pj-hero">
-<div class="pj-tags"><a class="pj-tag" href="../skills.html#notes" style="clip-path:${SHAPES.diamond};padding:8px 30px">Note</a><span class="pj-meta">${esc([n.topic, when(n.date)].filter(Boolean).join(' · '))}</span></div>
+<div class="pj-tags"><a class="pj-tag" href="../notes.html" style="clip-path:${SHAPES.diamond};padding:8px 30px">Note</a><span class="pj-meta">${esc([n.topic, when(n.date)].filter(Boolean).join(' · '))}</span></div>
 <h1>${esc(n.title)}</h1>
 ${n.summary ? `<p class="pj-sum">${esc(n.summary)}</p>` : ''}
 ${n.skills.length ? `<div class="chips" style="margin-top:24px">${skillChips(n.skills, '../')}</div>` : ''}
@@ -396,10 +410,11 @@ function writeFolder(dir, items, render) {
 writeFileSync(join(root, 'index.html'), indexPage());
 writeFileSync(join(root, 'projects.html'), projectsPage());
 writeFileSync(join(root, 'skills.html'), skillsPage());
+writeFileSync(join(root, 'notes.html'), notesPage());
 writeFileSync(join(root, 'creative.html'), creativePage());
 writeFolder('projects', projects, projectPage);
 writeFolder('notes', notes, notePage);
 writeFolder('creative', works, workPage);
 for (const old of ['scrapbook.html']) if (existsSync(join(root, old))) rmSync(join(root, old)); // replaced by creative.html
 if (existsSync(join(root, 'work'))) rmSync(join(root, 'work'), { recursive: true }); // project pages moved to projects/
-console.log(`Built index, projects (${projects.length}), skills (${notes.length} notes), creative (${works.length} works).`);
+console.log(`Built index, projects (${projects.length}), skills, notes (${notes.length}), creative (${works.length} works).`);

@@ -291,15 +291,15 @@ a.pc-badge:hover { scale: 1.12; box-shadow: none; }
 .sec.sec-hero-only { min-height: 0; }
 
 /* ---------- landing: About me links to the three sections ---------- */
-.explore { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.explore { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
 .ex { position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 280px; padding: 26px 26px 22px; border-radius: 20px; background: var(--panel); border: 1px solid #2A2A30; text-decoration: none; overflow: hidden; transition: transform .35s cubic-bezier(.3,1.7,.5,1), border-color .2s; }
-.ex-shape { position: absolute; right: -30px; top: -30px; width: 150px; height: 150px; background: var(--c); clip-path: var(--s); opacity: .9; transition: transform .45s cubic-bezier(.3,1.7,.5,1); }
+.ex-shape { position: absolute; right: -24px; top: -24px; width: 104px; height: 104px; background: var(--c); clip-path: var(--s); opacity: .9; transition: transform .45s cubic-bezier(.3,1.7,.5,1); }
 .ex:hover, .ex:focus-visible { transform: translateY(-6px) rotate(-.8deg); border-color: var(--c); }
 .ex:hover .ex-shape { transform: rotate(25deg) scale(1.15); }
-.ex-top { position: relative; display: flex; flex-direction: column; gap: 4px; }
+.ex-top { position: relative; display: flex; flex-direction: column; gap: 4px; padding-right: 64px; }
 .ex-top b { font-size: 40px; font-weight: 600; letter-spacing: -.04em; line-height: 1; }
 .ex-count { font: 12px 'JetBrains Mono', monospace; color: var(--c); letter-spacing: .04em; text-transform: uppercase; }
-.ex-text { color: var(--mute); font-size: 15px; line-height: 1.5; max-width: 300px; }
+.ex-text { position: relative; color: var(--mute); font-size: 15px; line-height: 1.5; max-width: 300px; }
 .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
 .ex-chips i { font-style: normal; padding: 4px 10px; border-radius: 999px; color: #0E0E10; font-size: 12px; font-weight: 500; }
 .ex-pics { display: flex; gap: 8px; margin-top: auto; }
@@ -401,6 +401,7 @@ img[data-zoom] { cursor: zoom-in; }
 .cr-nx small { font: 12px 'JetBrains Mono', monospace; color: #6B645A; text-transform: uppercase; }
 .cr-nx b { font-size: 18px; font-weight: 500; }
 .paper-empty { background: #E4DCCB; border-color: #B9B0A0; color: #4A443B; }
+@media (max-width: 1100px) { .explore { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) {
   .explore { grid-template-columns: 1fr; }
   .cr-year { grid-template-columns: 1fr; gap: 8px; }
@@ -411,3 +412,9 @@ img[data-zoom] { cursor: zoom-in; }
   .diagram { margin: 24px -8px; padding: 44px 8px 12px; }
   .cr-pn { grid-template-columns: 1fr; }
 }
+.notes-hero .blurb { color: var(--mute); max-width: 560px; margin: 0 0 24px; font-size: 18px; line-height: 1.5; }
+.notes-lib { padding-top: 0; }
+.f-dark .f-chip { border-color: #34343C; color: var(--ink); }
+.f-dark .f-chip:hover { border-color: #B9A2FF; }
+.f-dark .f-chip.on { background: #B9A2FF; border-color: #B9A2FF; color: #0E0E10; }
+.note-card[hidden] { display: none; }
