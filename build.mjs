@@ -234,16 +234,16 @@ function indexPage() {
   const block = (id, count, blurb, items, more, chipCls = '') => { const sec = SECTIONS[id];
     return `<div class="about-block" style="--c:${sec.color}"><p class="eyebrow">${sec.label}<span>${count}</span></p><p class="ab-text">${blurb}</p>${items.length ? `<div class="chips">${items.join('')}</div>` : ''}<a class="ab-all" href="${sec.href}">${esc(more)} →</a></div>`; };
   const chip = (href, text, color) => `<a class="chip" href="${href}" style="--dot:${color}">${esc(text)}</a>`;
-  const blocks = [
-    block('skills', skillById.size, 'The tools and methods I use most. Each skill links to the work that shows it.',
+  const B = {
+    skills: block('skills', skillById.size, 'The tools and methods I use most. Each skill links to the work that shows it.',
       topSkills().slice(0, 3).map(id => { const s = skillById.get(id); return chip(`skills.html#skill-${id}`, s.name, s.group.color); }), 'See the full skill map'),
-    block('notes', notes.length, 'Explainers on what I\'m learning, each one built around diagrams.',
+    notes: block('notes', notes.length, 'Explainers on what I\'m learning, each one built around diagrams.',
       notes.slice(0, 3).map(n => chip(`notes/${n.slug}.html`, n.title, SECTIONS.notes.color)), 'See all notes'),
-    block('projects', projects.length, `Independent work in ${categories.map(c => c.label.toLowerCase()).join(' and ')}, with the code, data and method behind each.`,
+    projects: block('projects', projects.length, `Independent work in ${categories.map(c => c.label.toLowerCase()).join(' and ')}, with the code, data and method behind each.`,
       projects.slice(0, 3).map(p => chip(`projects/${p.slug}.html`, p.title, SECTIONS.projects.color)), 'See all projects'),
-    block('creative', works.length, 'Film photography, art and everyday life, in a gallery by year.',
+    creative: block('creative', works.length, 'Film photography, art and everyday life, in a gallery by year.',
       works.slice(0, 3).map(w => chip(`creative/${w.slug}.html`, w.title, SECTIONS.creative.color)), 'See the full portfolio')
-  ].join('');
+  };
   return page(site.name, '', 'dark home', `${topbar('', '')}
 <section class="cover" aria-label="Cover">
 <div class="collage flow fill" data-collage="cover" data-w="${cover.width}" data-h="${cover.height}">${renderStage(cover)}</div>
@@ -265,12 +265,10 @@ ${sub('about', 'about-me', 'About me', `<div class="about-intro">
 ${career || education ? sub('career', 'career', 'Career', `<div class="tl-cols">
 <div class="tl-col"><h2 class="sub-h" id="career-t">Where I've worked</h2><ol class="tl">${career}</ol></div>
 ${education ? `<div class="tl-col"><h2 class="sub-h">Education</h2><ol class="tl">${education}</ol></div>` : ''}
-</div>`) : ''}
-${hobbies ? sub('hobbies', 'hobbies', 'Hobbies', `<h2 class="sub-h" id="hobbies-t">Off the clock</h2><ul class="hobbies">${hobbies}</ul>`) : ''}
-<section class="about-more" aria-label="More about my work">
-<div class="about-blocks">${blocks}</div>
-${footer('')}
-</section>
+</div>
+<nav class="ab-previews" aria-label="My work"><p class="ab-lead">What I know, what I've built, and what I'm learning</p><div class="ab-stagger">${B.skills}${B.projects}${B.notes}</div></nav>`) : ''}
+${hobbies ? sub('hobbies', 'hobbies', 'Hobbies', `<div class="hob-grid"><div><h2 class="sub-h" id="hobbies-t">Off the clock</h2><ul class="hobbies">${hobbies}</ul></div><aside class="hob-side" aria-label="Creative work">${B.creative}</aside></div>`) : ''}
+<div class="about-more">${footer('')}</div>
 </div>
 </main>`);
 }

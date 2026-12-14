@@ -119,7 +119,7 @@ Edit `content/site.json`:
 | `education` | same shape as `career`, shown beside it; an entry can add `leadership: [{ title, from, to }]` |
 | `hobbies` | a list of `{ name, text }` shown under Hobbies |
 
-The Skills, Notes, Projects and Creative previews at the bottom fill themselves in from your content. The cover
+The Skills, Projects and Notes previews under Career, and the Creative preview beside Hobbies, fill themselves in from your content. The cover
 collage and the collages behind About me, Career and Hobbies are changed in edit mode.
 
 **Light and dark mode.** The round button at the right of the top bar switches every page between light and dark,
