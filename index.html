@@ -4,237 +4,59 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ella Holl</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#fff;--fg:#0a0a0a;--mute:#8a8a8f;--pill:#0a0a0a;--pillfg:#fff;--dock:rgba(200,200,208,.55);--dockon:#fff;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0d;--fg:#f4f4f5;--mute:#8b8b92;--pill:#f4f4f5;--pillfg:#0b0b0d;--dock:rgba(60,60,68,.6);--dockon:#2a2a30}}
-:root[data-theme="dark"]{--bg:#0b0b0d;--fg:#f4f4f5;--mute:#8b8b92;--pill:#f4f4f5;--pillfg:#0b0b0d;--dock:rgba(60,60,68,.6);--dockon:#2a2a30}
-html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased}
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;flex-wrap:wrap}
-.logo{padding:8px 20px;margin-left:-20px;border-radius:999px;transition:background .2s,color .2s;font-size:22px;font-weight:500;letter-spacing:-.02em}
-nav.filters{order:2;display:flex;gap:4px;flex-wrap:wrap}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
-.filters button{padding:10px 20px;border-radius:999px;color:var(--mute);font-size:18px;transition:background .2s,color .2s}
-.filters button:hover{color:var(--fg)}
-.filters button[aria-pressed="true"]{background:var(--pill);color:var(--pillfg)}
-#theme,#mode,#about{width:40px;height:40px;display:grid;place-items:center;border-radius:50%}
-#detail{display:none;padding:8px 24px 80px;max-width:1100px;margin:0 auto}
-body[data-view="detail"] #detail{display:block}
-body[data-view="detail"] main,body[data-view="detail"] #filters{display:none}
-.back{display:inline-flex;gap:8px;align-items:center;padding:10px 18px 10px 14px;margin:0 0 24px -14px;border-radius:999px;font-size:17px;color:var(--mute)}
-.back:hover{color:var(--fg)}
-#detail h1{font-size:clamp(36px,6vw,72px);font-weight:500;letter-spacing:-.035em;line-height:1.05;margin:0 0 10px;outline:none}
-#detail .tags{margin:0 0 32px;color:var(--mute);font-size:18px}
-#detail .art{height:min(64vh,560px)}
-.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:24px;margin:40px 0 32px;padding-top:24px;border-top:1px solid color-mix(in srgb,var(--mute) 35%,transparent)}
-.meta h4{margin:0 0 6px;font-size:13px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.meta p{margin:0;font-size:18px}
-#detail .desc{font-size:22px;line-height:1.5;max-width:720px;margin:0 0 56px}
-.pn{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.pn a{display:block;padding:18px 24px;border-radius:24px;border:1px solid color-mix(in srgb,var(--mute) 30%,transparent);color:var(--fg);text-decoration:none;min-width:200px}
-.pn a:hover{background:color-mix(in srgb,var(--mute) 12%,transparent)}
-.pn small{display:block;color:var(--mute);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
-.pn .nx{margin-left:auto;text-align:right}
-.art img{display:block;width:100%;height:auto}
-#detail .art.im{height:auto}#detail .art img{max-height:70vh;object-fit:cover}
-.prose p{margin:0 0 1em}.prose h2{font-size:28px;font-weight:500;letter-spacing:-.02em;margin:1.6em 0 .5em}.prose h3,.prose h4{font-size:22px;font-weight:500;margin:1.4em 0 .4em}
-.prose ul,.prose ol{padding-left:1.2em;margin:0 0 1em}.prose a{color:var(--fg)}
-.prose img{display:block;max-width:100%;height:auto;border-radius:24px;margin:1.2em 0}
-.prose pre{background:color-mix(in srgb,var(--mute) 14%,transparent);padding:16px;border-radius:16px;overflow-x:auto;font-size:15px;line-height:1.5}
-.prose code{font-family:ui-monospace,Menlo,monospace;font-size:.9em}
-.prose blockquote{margin:1em 0;padding-left:16px;border-left:3px solid var(--mute);color:var(--mute)}
-canvas#spark{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
-.tools{order:3;display:flex;gap:8px;margin-left:auto}
-.logo{order:1}
-.logo[aria-pressed="true"]{background:var(--pill);color:var(--pillfg)}
-@media (max-width:900px){.tools{order:2}nav.filters{order:3;flex-basis:100%}}
-.to-work{display:none}
-body[data-mode="personal"] .to-work{display:block}body[data-mode="personal"] .to-personal{display:none}
-#about[aria-pressed="true"],#mode:hover,#theme:hover,#about:hover{background:color-mix(in srgb,var(--mute) 18%,transparent)}
-main{padding:32px 24px 80px}
-.grid{columns:3 320px;column-gap:24px}
-.card{break-inside:avoid;margin:0 0 40px;display:block;width:100%;text-align:left}
-.art{border-radius:32px;overflow:hidden;position:relative;width:100%}
-.card h3{margin:16px 0 4px;font-size:20px;font-weight:500;letter-spacing:-.01em}
-.card p{margin:0;color:var(--mute);font-size:16px}
-.card.hide{display:none}
-.code{font:11px/1.6 ui-monospace,Menlo,monospace;color:#7ee0c3;padding:22px;white-space:pre;overflow:hidden}
-.code i{color:#ff9a6c;font-style:normal}.code b{color:#8aa4ff;font-weight:400}
-.big{position:absolute;left:24px;bottom:20px;font-size:44px;font-weight:600;letter-spacing:-.04em;color:#fff;line-height:1}
-section.info{padding:60px 24px;max-width:720px}
-section.info h2{font-size:32px;font-weight:500;letter-spacing:-.02em;margin:0 0 16px}
-section.info p{color:var(--mute);font-size:19px;line-height:1.55;margin:0 0 12px}
-section.info a{color:var(--fg)}
-.sun{display:none}
-:root[data-theme="dark"] .sun{display:block}:root[data-theme="dark"] .moon{display:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sun{display:block}:root:not([data-theme="light"]) .moon{display:none}}
-.pop{position:fixed;right:24px;top:calc(72px + env(safe-area-inset-top,0px));width:min(360px,calc(100% - 32px));padding:24px;border-radius:24px;background:var(--bg);border:1px solid color-mix(in srgb,var(--mute) 25%,transparent);box-shadow:0 18px 50px rgba(0,0,0,.18);z-index:6}
-.pop[hidden]{display:none}
-.pop h4{margin:0 0 10px;font-size:13px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.pop .bio{margin:0 0 24px;font-size:17px;line-height:1.5}
-.pop a.mail{display:block;color:var(--fg);text-decoration:none;font-size:18px;margin-bottom:24px}
-.pop .socials{margin-top:0}
-.socials{display:flex;gap:12px;margin-top:20px}
-.socials a{width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb,var(--mute) 35%,transparent);display:grid;place-items:center;color:var(--fg)}
-.socials a:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
-
-@media (max-width:640px){.pop{right:16px}header{padding:16px}main{padding:16px 16px 60px}.filters button{font-size:16px;padding:8px 14px}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-</style>
+<meta name="description" content="I'm a developer, researcher and designer. I build interfaces, run small studies, and make photography and art on the side.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script>try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
-<body data-view="work" data-mode="work">
-<header>
-  <button class="logo" id="home" aria-pressed="true" title="Show everything">Ella Holl</button>
-  <nav class="filters" id="filters" aria-label="Filter work">
-    
-    <button aria-pressed="false" data-f="coding">coding</button>
-    <button aria-pressed="false" data-f="research">research</button>
-    <button aria-pressed="false" data-f="design">design</button>
-    <button aria-pressed="false" data-f="personal">personal</button>
-  </nav>
-  <div class="tools"><button id="mode" aria-label="Switch to personal work" title="Switch to personal work"><svg class="to-personal" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-1.2-1-1.6-1-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg><svg class="to-work" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M2.5 19h19M9 19l.5-4h5l.5 4"/></svg></button><button id="about" aria-label="About and contact" title="About and contact" aria-pressed="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/></svg></button><button id="theme" aria-label="Toggle light or dark mode"><svg class="moon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div>
+<body class="dark home">
+<div id="top"></div>
+<header class="bar">
+<div class="bar-l"><a href="index.html#top" class="eh-name">Ella Holl</a></div>
+<div class="bar-r"><nav class="tabs" aria-label="Sections"><div class="tw" style="--c:#FFB3C7;--s:polygon(0 0,84% 0,100% 50%,84% 100%,0 100%,12% 50%);--in:-6px -18px;--r:3deg"><a class="tab" href="skills.html">Skills</a><div class="dd"><a href="skills.html#group-code">Code<span>6</span></a><a href="skills.html#group-data">Data &amp; analysis<span>7</span></a><a href="skills.html#group-cloud">Cloud &amp; infrastructure<span>5</span></a><a href="skills.html#group-practice">Ways of working<span>2</span></a><a href="skills.html#group-research">Research<span>3</span></a><a href="skills.html#group-design">Design<span>4</span></a><a class="dd-all" href="skills.html">The whole skill map →</a></div></div>
+<div class="tw" style="--c:#B9A2FF;--s:polygon(50% 0,100% 50%,50% 100%,0 50%);--in:-12px -20px;--r:0deg"><a class="tab" href="notes.html">Notes</a><div class="dd"><a href="notes/cloudflare-feature-map.html">A map of Cloudflare's developer platform<span>2 ◇</span></a><a href="notes/how-this-site-is-built.html">How this site is built<span>5 ◇</span></a><a href="notes/coffee-rewards-pipeline.html">The coffee rewards pipeline<span>2 ◇</span></a><a class="dd-all" href="notes.html">All notes →</a></div></div>
+<div class="tw" style="--c:#7EE0C3;--s:polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%);--in:-6px -14px;--r:-3deg"><a class="tab" href="projects.html">Projects</a><div class="dd"><a href="projects/coffee-rewards-comparison.html">Coffee rewards, compared<span>2026</span></a><a href="projects/rental-brands-sentiment-analysis.html">Nuuly vs BNTO vs Rent the Runway: A Review Sentiment Comparison<span>2026</span></a><a class="dd-all" href="projects.html">All projects →</a></div></div>
+<div class="tw" style="--c:#F4B06A;--s:polygon(50.0% 0.0%,58.9% 11.0%,71.7% 5.0%,74.9% 18.7%,89.1% 18.8%,86.0% 32.6%,98.7% 38.9%,90.0% 50.0%,98.7% 61.1%,86.0% 67.4%,89.1% 81.2%,74.9% 81.3%,71.7% 95.0%,58.9% 89.0%,50.0% 100.0%,41.1% 89.0%,28.3% 95.0%,25.1% 81.3%,10.9% 81.2%,14.0% 67.4%,1.3% 61.1%,10.0% 50.0%,1.3% 38.9%,14.0% 32.6%,10.9% 18.8%,25.1% 18.7%,28.3% 5.0%,41.1% 11.0%);--in:-10px -24px;--r:4deg"><a class="tab" href="creative.html">Creative</a><div class="dd"><a href="creative.html#photography">Photography<span>2</span></a><a href="creative.html#art">Art<span>0</span></a><a href="creative.html#life">Life<span>0</span></a><a class="dd-all" href="creative.html">All creative work →</a></div></div></nav><button class="theme-t" type="button" aria-label="Switch between light and dark mode" title="Light or dark mode"><svg class="i-sun" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button></div>
 </header>
-
-<main id="work"><div class="grid" id="grid"></div></main>
-
-<div class="pop" id="pop" role="dialog" aria-label="About and contact" hidden>
-  <h4>About me</h4>
-  <p class="bio">I'm Ella, a developer, researcher and designer. I build interfaces, run small studies, and make photography and art on the side.</p>
-  <h4>Say hi</h4>
-  <a class="mail" href="mailto:hello@example.com">hello@example.com</a>
-  <h4>Follow me</h4>
-  <div class="socials"><a href="#" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg></a><a href="#" aria-label="LinkedIn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 10v8M6 6.5v.01M11 18v-8M11 13c0-2 1.5-3 3-3s3 1 3 3v5"/></svg></a><a href="#" aria-label="Dribbble"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M5 7c5 1 9 0 13-3M3.5 12.5c5-1 10 0 14 6M8.5 3.5c3 3 5 8 6 17"/></svg></a></div>
+<section class="cover" aria-label="Cover">
+<div class="collage flow fill" data-collage="cover" data-w="1440" data-h="900"><div class="stage" style="width:1440px;height:900px"><div class="pc pc-image d1 fr-none" data-i="0" data-b="-21,509,771,397" style="left:-21px;top:509px;width:771px;height:397px;--ar:1.942"><img src="images/collage/oregon.jpg" alt="" loading="lazy" draggable="false" style="object-position:85% 60%"></div><div class="pc pc-image d0 fr-sticker" data-i="1" data-b="-22,306,365,590" style="left:-22px;top:306px;width:365px;height:590px;--ar:0.619;z-index:6"><img src="images/collage/ella-cutout-3.png" alt="Ella in sunglasses on a boat at sunset" loading="lazy" draggable="false" style="object-position:50% 50%"></div><div class="pc pc-image d2 fr-none" data-i="2" data-b="380,3,1066,894" style="left:380px;top:3px;width:1066px;height:894px;--ar:1.192"><img src="images/collage/dsc04053.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 50%"></div><div class="pc pc-image d1 fr-none" data-i="3" data-b="0,0,1077,566" style="left:0px;top:0px;width:1077px;height:566px;--ar:1.903"><img src="images/collage/oregon.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 50%"></div></div></div>
+<a class="scroll-cue" href="#about">Scroll ↓</a>
+</section>
+<p class="big-name" aria-hidden="true">Ella Holl</p>
+<main>
+<div class="about" id="about">
+<section class="sec about-sub" id="about-me" aria-labelledby="about-me-t">
+<div class="collage bg" data-collage="about" data-w="1440" data-h="900"><div class="stage" style="width:1440px;height:900px"></div></div>
+<div class="sec-in about-in about-sub-in"><p class="eyebrow">About me</p><div class="about-intro">
+<div class="about-l">
+<h2 class="hi" id="about-me-t">Hi, I'm Ella.</h2>
+<p class="bio">I'm a developer, researcher and designer. I build interfaces, run small studies, and make photography and art on the side.</p>
+<p class="ab-edu"><span>Education</span>B.S. Computer Engineering &amp; Computer Science, Minor in Mathematics<br>Northeastern University · May 2024</p>
 </div>
-<script id="posts" type="application/json">{"sections":[{"id":"coding","group":"work"},{"id":"research","group":"work"},{"id":"design","group":"work"},{"id":"photography","group":"personal"},{"id":"art","group":"personal"},{"id":"personal","group":"personal"}],"posts":[{"slug":"mindbody-redesign","section":"design","title":"Mindbody Phone App Redesign","date":"2026-10-03","year":"2026","tags":["ux","usability","mobile-app","wellness","case-study"],"role":"Product designer (concept project)","tools":"Illustrator, Photoshop, After Effects, Figma","cover":"images/mindbody_1.png","label":"Book in 3 taps","labelColor":"#0d2f3a","height":420,"html":"\u003cp>\u003cem>Draft: delete the italic prompts as you fill each section in, then remove the line \u003ccode>draft: true\u003c/code> from the top of this file and run \u003ccode>node build.mjs\u003c/code>. This is an independent concept project and is not affiliated with Mindbody.\u003c/em>\u003c/p>\n\u003ch3>Overview\u003c/h3>\n\u003cp>\u003cem>One short paragraph: what the app is, that you redesigned the phone app, and the headline result. Example: &quot;I redesigned the Mindbody class-booking experience so first-time users can find and book a class in three taps instead of six.&quot;\u003c/em>\u003c/p>\n\u003cul>\u003cli>\u003cstrong>Role:\u003c/strong> product designer, solo concept project\u003c/li>\u003cli>\u003cstrong>Platform:\u003c/strong> phone app (mobile only)\u003c/li>\u003cli>\u003cstrong>Timeline:\u003c/strong> \u003cem>add weeks\u003c/em>\u003c/li>\u003cli>\u003cstrong>Focus:\u003c/strong> usability of booking, login and membership management on a phone\u003c/li>\u003cli>\u003cstrong>Tools:\u003c/strong> Illustrator, Photoshop, After Effects, Figma\u003c/li>\u003c/ul>\n\u003cp>\u003cstrong>Scope:\u003c/strong> this project covers the Mindbody phone app for class-goers. It does not cover the website, tablet layouts or the studio-owner software.\u003c/p>\n\u003cp>\u003cstrong>User focus:\u003c/strong> I designed only from the class-goer's point of view. I did not have access to the studio-owner side, so I did not design or make claims about it. Business needs appear only as constraints.\u003c/p>\n\u003ch3>The problem\u003c/h3>\n\u003cp>\u003cem>Describe what is hard for users today, in plain language. Keep it to three or four sentences.\u003c/em>\u003c/p>\n\u003cp>Public reviews repeatedly mention confusing navigation, slow screens, login failures that interrupt booking, and trouble managing memberships and multiple accounts. For an app people use before a workout, every extra step or error is a reason to give up.\u003c/p>\n\u003cp>\u003cstrong>Problem statement:\u003c/strong> \u003cem>Write one sentence in the form &quot;People who want to ___ struggle to ___ because ___.&quot;\u003c/em>\u003c/p>\n\u003ch3>Goals\u003c/h3>\n\u003cul>\u003cli>Make the core task, finding and booking a class, fast and obvious.\u003c/li>\u003cli>Make sign-up and login reliable and forgiving.\u003c/li>\u003cli>Give people clear control over bookings and memberships.\u003c/li>\u003cli>Meet accessibility basics, including readable type and good contrast.\u003c/li>\u003c/ul>\n\u003cp>\u003cem>Add one measurable target for each goal, such as number of taps, time to complete, or task success rate.\u003c/em>\u003c/p>\n\u003ch3>Constraints and business context\u003c/h3>\n\u003cp>I designed for class-goers, but a real redesign has to work within business limits. These are the ones I kept in mind:\u003c/p>\n\u003cul>\u003cli>Studios set class capacity, pricing, waitlists and cancellation rules, so the app must display them clearly and cannot change them.\u003c/li>\u003cli>Reviews and a third-party summary report that Mindbody charges studios a commission on bookings made through its consumer marketplace, which affects how the app presents studio discovery. \u003ca href=\"https://vibefam.com/mindbody-review-pricing-features-pros-cons-2026/\">Source: Vibefam review\u003c/a> \u003cem>(verify against Mindbody's own pricing page before publishing)\u003c/em>\u003c/li>\u003cli>Payments, waivers and memberships involve legal and billing rules that I cannot see or change, so my designs show clarity and confirmation, not new policies.\u003c/li>\u003c/ul>\n\u003ch3>Research\u003c/h3>\n\u003ch4>What public reviews say\u003c/h4>\n\u003cp>I read recent public reviews of Mindbody on software-review sites and complaint boards (collected October 2026). Many reviewers are studio owners and staff, so I treated owner-written reviews as secondary evidence and used them only where the problem also affects class-goers, such as booking and login. I give more weight to consumer sources, and I label each source below. Reviews lean negative because unhappy people are more likely to write them, and some reviewers are very happy, so I treated these as leads to test in interviews and not as facts.\u003c/p>\n\u003cp>\u003cstrong>Theme 1: Booking feels complicated.\u003c/strong> Reviewers describe confusing scheduling and navigation, with one saying the app creates &quot;more friction than it solves&quot; for simple bookings like massages and sauna sessions. Others mention slow load times and a mobile experience that lacks the one-tap simplicity people expect today. Sources: Capterra, G2, Software Finder.\u003c/p>\n\u003cp>\u003cstrong>Theme 2: Login and app reliability.\u003c/strong> Users report being unable to log in, the app not recognizing their credentials during booking, and sign-up starting over each time. Operators also say clients struggle to log in, purchase and schedule. Source: Trustpilot reviews summarized by CheckThat.ai.\u003c/p>\n\u003cp>\u003cstrong>Theme 3: Missing features on mobile.\u003c/strong> Some reviewers say essential tasks still require a laptop, and one wishes the desktop experience matched the app. A software-review roundup also notes frequent glitches and slow, error-filled experiences in app store ratings. Sources: Software Advice, Capterra, The Salon Business.\u003c/p>\n\u003cp>\u003cstrong>Theme 4: Accounts and families.\u003c/strong> One consumer reported multiple accounts under their name, one meant for their child, and found the app hard to navigate with no help available. Source: Pissed Consumer.\u003c/p>\n\u003cp>\u003cstrong>Theme 5: Memberships, billing and cancellation.\u003c/strong> Reviewers report charges continuing after a failed cancellation, free classes leading to a paid membership, and rules that stop members from booking a class after a pause ends. Sources: Pissed Consumer, Software Finder.\u003c/p>\n\u003cp>\u003cstrong>Theme 6: Support is hard to reach.\u003c/strong> Several reviewers describe long waits, unresolved issues and phone numbers that do not work. This is outside the app's interface, but it raises the importance of clear in-app help and self-service. Sources: Pissed Consumer, Software Advice, Software Finder.\u003c/p>\n\u003cp>\u003cstrong>What people like.\u003c/strong> Reviewers praise the practitioner bios, the ratings shown before choosing a class, and an easy booking system with integrated payments. These strengths are worth keeping. Sources: Capterra.\u003c/p>\n\u003cp>\u003cstrong>What this means for the redesign:\u003c/strong> simplify the booking path, make login forgiving, give clear control over memberships and cancellation, and support booking for family members without a second account.\u003c/p>\n\u003cp>\u003cstrong>Sources\u003c/strong>\u003c/p>\n\u003cul>\u003cli>\u003ca href=\"https://www.capterra.com/p/40229/MINDBODY/reviews/\">Mindbody reviews, Capterra\u003c/a> (mostly studio owners and staff, some members; early 2026)\u003c/li>\u003cli>\u003ca href=\"https://capterra.com/p/40229/MINDBODY/reviews/?page=3\">Mindbody reviews, Capterra page 3\u003c/a> (mostly studio owners and staff, some members; February 2026)\u003c/li>\u003cli>\u003ca href=\"https://www.g2.com/products/mindbody/reviews?qs=pros-and-cons\">Mindbody pros and cons, G2\u003c/a> (mostly business users; reviews through April 2026)\u003c/li>\u003cli>\u003ca href=\"https://www.softwareadvice.com/gymnastics/mindbody-profile/\">Mindbody reviews, Software Advice\u003c/a> (mostly business users)\u003c/li>\u003cli>\u003ca href=\"https://softwarefinder.com/retail/mindbody/reviews\">Mindbody reviews, Software Finder\u003c/a> (business users)\u003c/li>\u003cli>\u003ca href=\"https://thesalonbusiness.com/mindbody-software-review/\">The Ultimate Mindbody Software Review, The Salon Business\u003c/a> (industry reviewer, business-focused)\u003c/li>\u003cli>\u003ca href=\"https://mindbody.pissedconsumer.com/review.html\">Mindbody reviews, Pissed Consumer\u003c/a> (class-goers and consumers; 2026)\u003c/li>\u003cli>\u003ca href=\"https://checkthat.ai/brands/mindbody/reviews\">Mindbody reviews, CheckThat.ai\u003c/a> (summary of Trustpilot, G2 and Capterra; mixed owners and consumers)\u003c/li>\u003c/ul>\n\u003cp>\u003cem>Add the app store reviews and member threads you read yourself (for example from the App Store, Google Play or fitness communities), since consumer evidence matters most for this project.\u003c/em>\u003c/p>\n\u003cp>\u003cem>Add the date you checked each source, and re-check before publishing because reviews and the app change.\u003c/em>\u003c/p>\n\u003ch4>Audit of the current app\u003c/h4>\n\u003cp>\u003cem>Add annotated screenshots of the existing flows (images/mindbody-audit-1.jpg). Mark each usability problem with a number and list them below.\u003c/em>\u003c/p>\n\u003col>\u003cli>\u003cem>Problem you found, where it happens, and which heuristic it breaks\u003c/em>\u003c/li>\u003cli>\u003cem>...\u003c/em>\u003c/li>\u003cli>\u003cem>...\u003c/em>\u003c/li>\u003c/ol>\n\u003ch4>Heuristic review\u003c/h4>\n\u003cp>\u003cem>Score the app against the 10 usability heuristics (visibility of system status, error prevention, recognition over recall, and so on). Note the three weakest.\u003c/em>\u003c/p>\n\u003ch4>User interviews\u003c/h4>\n\u003cp>\u003cem>Number of participants, how you found them, and the tasks you asked them to attempt. Keep notes anonymous.\u003c/em>\u003c/p>\n\u003cblockquote>\u003cem>Add one short, powerful quote from a participant here.\u003c/em>\u003c/blockquote>\n\u003ch3>Insights\u003c/h3>\n\u003cp>\u003cem>Turn your research into three to five insights. Each one should lead to a design decision.\u003c/em>\u003c/p>\n\u003cul>\u003cli>\u003cstrong>Insight 1:\u003c/strong> \u003cem>what you learned\u003c/em>\u003c/li>\u003cli>\u003cstrong>Insight 2:\u003c/strong> \u003cem>what you learned\u003c/em>\u003c/li>\u003cli>\u003cstrong>Insight 3:\u003c/strong> \u003cem>what you learned\u003c/em>\u003c/li>\u003c/ul>\n\u003ch3>Design principles\u003c/h3>\n\u003cp>\u003cem>Choose three principles that guided every decision.\u003c/em>\u003c/p>\n\u003cul>\u003cli>\u003cstrong>Calm:\u003c/strong> \u003cem>what this means in the interface\u003c/em>\u003c/li>\u003cli>\u003cstrong>Clear:\u003c/strong> \u003cem>what this means in the interface\u003c/em>\u003c/li>\u003cli>\u003cstrong>Forgiving:\u003c/strong> \u003cem>what this means in the interface\u003c/em>\u003c/li>\u003c/ul>\n\u003ch3>Process\u003c/h3>\n\u003ch4>Sketches and flows\u003c/h4>\n\u003cp>\u003cem>Add photos or scans of your early sketches (images/mindbody-sketches.jpg) and a simple flow diagram of the new booking path.\u003c/em>\u003c/p>\n\u003ch4>Wireframes\u003c/h4>\n\u003cp>\u003cem>Add low-fidelity phone wireframes for each flow (use a standard phone frame such as 390 x 844 px) and explain the main decisions you made and what you rejected.\u003c/em>\u003c/p>\n\u003ch4>Visual system\u003c/h4>\n\u003cp>\u003cem>Show your color palette, type choices, spacing and key components such as buttons, class cards and form fields. Explain why they suit a wellness product.\u003c/em>\u003c/p>\n\u003ch3>The solution\u003c/h3>\n\u003ch4>1. Discover and book a class\u003c/h4>\n\u003cp>\u003cem>Before and after screens (images/mindbody-booking-before.jpg, images/mindbody-booking-after.jpg).\u003c/em>\u003c/p>\n\u003cp>\u003cem>What changed, why it is easier, and how many taps or steps you removed.\u003c/em>\u003c/p>\n\u003ch4>2. Sign up and log in\u003c/h4>\n\u003cp>\u003cem>Show clear error messages, easy password recovery and social sign-in options.\u003c/em>\u003c/p>\n\u003cp>\u003cem>Explain how the new flow prevents users from losing progress when something goes wrong.\u003c/em>\u003c/p>\n\u003ch4>3. Manage bookings and memberships\u003c/h4>\n\u003cp>\u003cem>Show upcoming classes, cancelling, rescheduling and pausing a membership, with clear confirmation of fees and dates before the user commits.\u003c/em>\u003c/p>\n\u003ch4>4. Family and multiple accounts\u003c/h4>\n\u003cp>\u003cem>Show how someone books for a child or partner without creating a second login.\u003c/em>\u003c/p>\n\u003ch4>Motion and feedback\u003c/h4>\n\u003cp>\u003cem>Describe the animated booking confirmation made in After Effects and what it communicates. Add a short video or GIF if you can.\u003c/em>\u003c/p>\n\u003ch3>Usability testing\u003c/h3>\n\u003cp>\u003cem>Test your prototype with five people. Describe the tasks, what you measured and what you changed afterward.\u003c/em>\u003c/p>\n\u003cul>\u003cli>\u003cstrong>Task 1:\u003c/strong> book a class for tomorrow morning. \u003cem>Result:\u003c/em> \u003cem>completion rate and time\u003c/em>\u003c/li>\u003cli>\u003cstrong>Task 2:\u003c/strong> cancel a booking. \u003cem>Result:\u003c/em> \u003cem>completion rate and time\u003c/em>\u003c/li>\u003cli>\u003cstrong>Task 3:\u003c/strong> pause a membership. \u003cem>Result:\u003c/em> \u003cem>completion rate and time\u003c/em>\u003c/li>\u003c/ul>\n\u003cp>\u003cstrong>What I changed after testing:\u003c/strong> \u003cem>list two or three improvements.\u003c/em>\u003c/p>\n\u003ch3>Accessibility\u003c/h3>\n\u003cp>\u003cem>Note contrast ratios, minimum text size, tap target size for thumbs, screen reader labels and support for larger system text.\u003c/em>\u003c/p>\n\u003ch3>Results\u003c/h3>\n\u003cp>\u003cem>Compare old and new using your own numbers.\u003c/em>\u003c/p>\n\u003cul>\u003cli>Booking steps: \u003cem>before\u003c/em> to \u003cem>after\u003c/em>\u003c/li>\u003cli>Task success rate: \u003cem>before\u003c/em> to \u003cem>after\u003c/em>\u003c/li>\u003cli>Average time to book: \u003cem>before\u003c/em> to \u003cem>after\u003c/em>\u003c/li>\u003c/ul>\n\u003ch3>Reflection\u003c/h3>\n\u003cp>\u003cem>What went well, what you would do differently, and what you learned about designing for usability. Two or three honest sentences are enough.\u003c/em>\u003c/p>\n\u003ch3>Next steps\u003c/h3>\n\u003cul>\u003cli>\u003cem>Test with a larger group.\u003c/em>\u003c/li>\u003cli>\u003cem>Adapt the design to other platforms: the other phone OS, tablet and a desktop browser.\u003c/em>\u003c/li>\u003cli>\u003cem>Design a version for first-time users.\u003c/em>\u003c/li>\u003c/ul>"},{"slug":"rental-brands-sentiment-analysis","section":"research","title":"Nuuly vs BNTO vs Rent the Runway: A Review Sentiment Comparison","date":"2026-10-03","year":"2026","tags":["nlp","sentiment-analysis","python","data-science","marketplace","fashion-rental"],"role":"Researcher and engineer (independent project)","tools":"Python, pandas, VADER, matplotlib, HTML/SVG dashboard","cover":"linear-gradient(135deg,#17324d,#2f6f8f 55%,#7fd1c7)","label":"NLP","labelColor":"","height":380,"html":"\u003ch3>Summary\u003c/h3>\n\u003cp>\u003cem>Two or three sentences with the headline result. Example: &quot;Across N public reviews, Brand X had the most positive sentiment overall, but all three brands struggled with the same theme, and the BNTO sample was too small for firm conclusions.&quot;\u003c/em>\u003c/p>\n\u003cul>\u003cli>\u003cstrong>Question:\u003c/strong> how do customers feel about Nuuly, BNTO and Rent the Runway, and which experiences drive the difference?\u003c/li>\u003cli>\u003cstrong>Data:\u003c/strong> \u003cem>N public reviews per brand, collected between dates from named sources\u003c/em>\u003c/li>\u003cli>\u003cstrong>Method:\u003c/strong> sentence-level sentiment, theme tagging, bootstrap intervals and significance tests\u003c/li>\u003cli>\u003cstrong>Code and dashboard:\u003c/strong> \u003ca href=\"https://github.com/ellaholl/rental-brand-comparison\">GitHub repository\u003c/a> · \u003ca href=\"https://ellaholl.github.io/rental-brand-comparison/\">Open the live dashboard\u003c/a>\u003c/li>\u003c/ul>\n\u003ch3>Interactive dashboard\u003c/h3>\n\u003cp>Explore the results below: brand cards, a theme heatmap, head-to-head tests, trends over time, model validation and a sentence explorer. Toggle light and dark mode with the button in the header. \u003ca href=\"https://ellaholl.github.io/rental-brand-comparison/\">Open it full screen\u003c/a> for the best view, especially on a phone.\u003c/p>\n\u003cp>&lt;div style=&quot;margin:24px 0&quot;&gt;   &lt;iframe     src=&quot;https://ellaholl.github.io/rental-brand-comparison/&quot;     title=&quot;Rental review sentiment dashboard&quot;     loading=&quot;lazy&quot;     style=&quot;width:100%;height:1500px;border:1px solid rgba(128,128,128,.25);border-radius:14px&quot;&gt;&lt;/iframe&gt; &lt;/div&gt;\u003c/p>\n\u003cp>&lt;noscript&gt;   &lt;a href=&quot;https://ellaholl.github.io/rental-brand-comparison/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Open the dashboard&lt;/a&gt; (the embedded view needs JavaScript). &lt;/noscript&gt;\u003c/p>\n\u003cp>\u003cem>If the embed does not render on your site, replace it with a clickable screenshot:\u003c/em> \u003ccode>\u003ca href=\"https://ellaholl.github.io/rental-brand-comparison/\">\u003cimg src=\"images/rental-dashboard.png\" alt=\"Dashboard screenshot\" loading=\"lazy\">\u003c/a>\u003c/code>\u003c/p>\n\u003ch3>Why these three brands\u003c/h3>\n\u003cp>All three are clothing rental subscriptions. Nuuly and Rent the Runway are established, while BNTO is a newer, smaller entrant that describes itself as AI-powered. They compete for the same customers, which makes them a natural comparison for a two-sided marketplace: customers want choice, quality and fair prices, and the platform has to deliver clean inventory on time.\u003c/p>\n\u003cp>\u003cem>Add one paragraph on what you hoped to learn and how it connects to your design and product thinking.\u003c/em>\u003c/p>\n\u003ch3>Research questions\u003c/h3>\n\u003col>\u003cli>Which brand has the most positive overall sentiment, and is the gap larger than chance?\u003c/li>\u003cli>Which themes (fit, condition, delivery, selection, pricing, subscription handling, service, app) drive the differences?\u003c/li>\u003cli>Do the brands have different weak points, or the same ones?\u003c/li>\u003cli>How much can I trust each comparison, given the sample sizes?\u003c/li>\u003c/ol>\n\u003ch3>Data\u003c/h3>\n\u003cul>\u003cli>\u003cstrong>Sources:\u003c/strong> Apple App Store customer reviews, Reddit posts, and \u003cem>any manual exports you added\u003c/em>. \u003cem>List the date collected and the count per brand and source. The dashboard's review-count panel shows these.\u003c/em>\u003c/li>\u003cli>\u003cstrong>Collection method:\u003c/strong> a script (\u003ccode>collect_reviews.py\u003c/code>, in the \u003ca href=\"https://github.com/ellaholl/rental-brand-comparison\">GitHub repository\u003c/a>) that uses Apple's public customer-reviews feed and Reddit's official API, plus an importer for manual or official exports. I avoided scraping sites whose terms restrict automated collection. \u003cem>State that you checked each site's terms.\u003c/em>\u003c/li>\u003cli>\u003cstrong>Fields kept:\u003c/strong> the columns in the data format below. No names or personal details.\u003c/li>\u003cli>\u003cstrong>Cleaning:\u003c/strong> removed blanks and duplicates within each brand, \u003cem>plus anything else you did\u003c/em>.\u003c/li>\u003c/ul>\n\u003ch4>Data format\u003c/h4>\n\u003cp>Each review is one row in a CSV file, using the same columns as the original sample data with a \u003ccode>brand\u003c/code> column added at the front:\u003c/p>\n\u003cpre>\u003ccode>brand,source,date,rating,reviewer_type,label,text\nBrand A,synthetic-example,2026-01-05,5,consumer,positive,&quot;The selection is huge and I found the perfect dress. Shipping arrived two days early.&quot;\nBrand B,synthetic-example,2026-02-08,3,consumer,neutral,&quot;Prices are fair but the selection feels limited. Few options in my size.&quot;\nBrand C,synthetic-example,2026-03-11,1,consumer,negative,&quot;Dress arrived dirty and smelled like perfume. Terrible quality.&quot;\u003c/code>\u003c/pre>\n\u003cul>\u003cli>\u003cstrong>brand:\u003c/strong> Nuuly, BNTO or Rent the Runway (required)\u003c/li>\u003cli>\u003cstrong>source:\u003c/strong> the site the review came from\u003c/li>\u003cli>\u003cstrong>date:\u003c/strong> \u003ccode>YYYY-MM-DD\u003c/code>\u003c/li>\u003cli>\u003cstrong>rating:\u003c/strong> star rating from 1 to 5 (blank for sources without stars, such as Reddit)\u003c/li>\u003cli>\u003cstrong>reviewer_type:\u003c/strong> consumer or owner\u003c/li>\u003cli>\u003cstrong>label:\u003c/strong> my own positive, neutral or negative label, used to check the model\u003c/li>\u003cli>\u003cstrong>text:\u003c/strong> the review text (required)\u003c/li>\u003c/ul>\n\u003cp>The example rows above are synthetic, written to test the code. They are not real reviews.\u003c/p>\n\u003cp>\u003cstrong>Sample size note:\u003c/strong> BNTO is newer and has far fewer public reviews than the other two. \u003cem>State your actual counts here.\u003c/em> I set a minimum of 30 reviews per brand before the analysis reports a conclusion, and I did not add reviews from unrelated sources just to reach that number. In the dashboard, brands below the minimum are marked &quot;too few&quot; and get no verdict.\u003c/p>\n\u003cp>\u003cstrong>Bias to note:\u003c/strong> unhappy customers write more reviews, and each site attracts different people, so a gap between brands can reflect where reviews were collected as well as the brands themselves. App Store reviews come from app users, and Reddit posts are discussion rather than formal reviews.\u003c/p>\n\u003ch3>Method\u003c/h3>\n\u003ch4>1. Sentence-level sentiment\u003c/h4>\n\u003cp>Each review is split into sentences, and each sentence gets a score from -1 (negative) to 1 (positive) using VADER. A review's score is the score of its full text. Reviews are labeled positive, negative or neutral with standard thresholds.\u003c/p>\n\u003ch4>2. Theme tagging\u003c/h4>\n\u003cp>A keyword dictionary assigns sentences to eight rental-specific themes: fit and sizing, condition and quality, delivery and returns, selection and style, pricing and value, subscription handling, customer service, and app or website. One sentence can belong to several themes. Theme results with fewer than five mentions are flagged as unreliable.\u003c/p>\n\u003ch4>3. Metrics per brand\u003c/h4>\n\u003cul>\u003cli>Review count\u003c/li>\u003cli>Average sentiment with a 95% bootstrap interval\u003c/li>\u003cli>Percent positive, neutral and negative, and net sentiment (positive minus negative)\u003c/li>\u003cli>Average star rating, and how well sentiment agrees with stars\u003c/li>\u003c/ul>\n\u003ch4>4. Head-to-head tests\u003c/h4>\n\u003cp>For each pair of brands I report the difference in average sentiment with an interval, a permutation-test p-value corrected for multiple comparisons with the Holm method, and the Cliff's delta effect size. Brands below the minimum sample size get no verdict.\u003c/p>\n\u003ch4>5. Dashboard\u003c/h4>\n\u003cp>The analysis writes a single self-contained HTML file with no external scripts or fonts, so it loads offline and can be hosted anywhere as a static page.\u003c/p>\n\u003cpre>\u003ccode>python collect_reviews.py appstore --out data/appstore.csv\npython collect_reviews.py reddit --out data/reddit.csv\npython collect_reviews.py merge data/appstore.csv data/reddit.csv --out data/rental_reviews.csv\npython compare.py --input data/rental_reviews.csv --out outputs\npytest\u003c/code>\u003c/pre>\n\u003ch3>Validation\u003c/h3>\n\u003cp>I hand-labeled \u003cem>N\u003c/em> reviews as positive, neutral or negative and compared them with the model. The dashboard's validation panel shows the confusion matrix.\u003c/p>\n\u003cul>\u003cli>\u003cstrong>Agreement with my labels:\u003c/strong> \u003cem>accuracy and macro F1\u003c/em>\u003c/li>\u003cli>\u003cstrong>Agreement with star ratings:\u003c/strong> \u003cem>Spearman value for each brand\u003c/em>\u003c/li>\u003cli>\u003cstrong>Where it fails:\u003c/strong> \u003cem>examples of sarcasm, mixed reviews or missed themes. The dashboard's sentence explorer is a good place to find these.\u003c/em>\u003c/li>\u003c/ul>\n\u003ch3>Findings\u003c/h3>\n\u003cp>\u003cem>Add a screenshot of the dashboard (images/rental-dashboard.png) and describe the three most important results in plain language.\u003c/em>\u003c/p>\n\u003col>\u003cli>\u003cstrong>Overall sentiment:\u003c/strong> \u003cem>which brand leads, by how much, and whether the interval and test support it\u003c/em>\u003c/li>\u003cli>\u003cstrong>Theme gaps:\u003c/strong> \u003cem>where one brand clearly beats or trails the others\u003c/em>\u003c/li>\u003cli>\u003cstrong>Shared problems:\u003c/strong> \u003cem>themes that are weak for every brand\u003c/em>\u003c/li>\u003c/ol>\n\u003cp>\u003cem>Add a short paraphrased example for each finding. Do not copy long review text.\u003c/em>\u003c/p>\n\u003ch3>What this means for the product\u003c/h3>\n\u003cul>\u003cli>\u003cem>What a fashion rental platform should fix first\u003c/em>\u003c/li>\u003cli>\u003cem>Where a newer brand like BNTO could differentiate\u003c/em>\u003c/li>\u003cli>\u003cem>Which metric you would track each month\u003c/em>\u003c/li>\u003c/ul>\n\u003ch3>Limitations\u003c/h3>\n\u003cul>\u003cli>Keyword tagging misses indirect wording, and a keyword can match an unrelated sentence.\u003c/li>\u003cli>VADER can misread sarcasm and mixed sentiment.\u003c/li>\u003cli>Public reviews are not a random sample of customers.\u003c/li>\u003cli>BNTO's sample is small, so its results are less certain.\u003c/li>\u003cli>\u003cem>Add any limits specific to your data.\u003c/em>\u003c/li>\u003c/ul>\n\u003ch3>Engineering notes\u003c/h3>\n\u003cp>The project is built as a small pipeline rather than a notebook: a collection script that writes a fixed CSV format, an analysis module that holds all the statistics, and a comparison script that packages the results into the dashboard. Keeping the statistics in one module means the command-line output, the CSVs and the dashboard always agree. The full source is in the \u003ca href=\"https://github.com/ellaholl/rental-brand-comparison\">GitHub repository\u003c/a>, and the dashboard is published from it with GitHub Pages at \u003ca href=\"https://ellaholl.github.io/rental-brand-comparison/\">https://ellaholl.github.io/rental-brand-comparison/\u003c/a>.\u003c/p>\n\u003cp>\u003cem>Add the rest: tests, a pinned requirements file, a README, and how you would run it on new reviews each month.\u003c/em>\u003c/p>\n\u003ch3>Next steps\u003c/h3>\n\u003cul>\u003cli>\u003cem>Replace keyword tagging with a zero-shot or fine-tuned classifier.\u003c/em>\u003c/li>\u003cli>\u003cem>Add topic discovery for themes I did not anticipate.\u003c/em>\u003c/li>\u003cli>\u003cem>Track sentiment over time and alert on sudden changes.\u003c/em>\u003c/li>\u003c/ul>"},{"slug":"montserrat","section":"photography","title":"Montserrat, Spain","date":"2026-08-24","year":"2026","tags":["camera","hike"],"role":"Photographer","tools":"35mm film","cover":"images/montserrat_1.jpg","label":"","labelColor":"","height":300,"html":"\u003cp>Trip to Spain\u003c/p>"},{"slug":"oregon-coast","section":"photography","title":"Oregon Coast","date":"2026-07-22","year":"2026","tags":["camera","coast"],"role":"Photographer","tools":"35mm film","cover":"images/oregon_1.JPG","label":"","labelColor":"","height":300,"html":"\u003cp>Road trip along oregon coast\u003c/p>"}]}</script>
-<article id="detail" aria-live="polite"></article>
-<canvas id="spark" aria-hidden="true"></canvas>
-<script>
-var DATA=JSON.parse(document.getElementById('posts').textContent);
-var items=DATA.posts.map(function(p){return {t:p.title,c:p.section,tags:p.tags.map(function(x){return '#'+x}).join(' '),h:p.height,cover:p.cover,big:p.label,lc:p.labelColor,s:p.slug,html:p.html,year:p.year,role:p.role,tools:p.tools}});
-var groups={work:[],personal:[]};
-DATA.sections.forEach(function(x){if(DATA.posts.some(function(p){return p.section===x.id}))groups[x.group].push(x.id)});
-var grid=document.getElementById('grid'),mode='work',f='all';
-function slug(t){return t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
-function grp(it){return groups.personal.indexOf(it.c)>-1?'personal':'work'}
-function qa(v){return String(v).replace(/"/g,'&quot;')}
-function art(it,h){
-  if(/\.(jpe?g|png|webp|gif|avif|svg)(\?.*)?$/i.test(it.cover))return '<div class="art im"><img src="'+qa(it.cover)+'" alt="" loading="lazy"></div>';
-  var inner=it.big?'<div class="big" style="color:'+qa(it.lc||'#fff')+'"></div>':'';
-  return '<div class="art" style="'+(h?'height:'+h+'px;':'')+'background:'+qa(it.cover)+'">'+inner+'</div>';
-}
-items.forEach(function(it){
-  it.s=slug(it.t);
-  var a=document.createElement('a');a.className='card';a.dataset.c=it.c;a.dataset.g=grp(it);a.href='#/'+it.s;
-  a.innerHTML=art(it,it.h)+'<h3></h3><p></p>';
-  a.querySelector('h3').textContent=it.t;a.querySelector('p').textContent=it.tags;
-  var bg=a.querySelector('.big');if(bg)bg.textContent=it.big;
-  grid.appendChild(a);
-});
-var fbox=document.getElementById('filters'),home=document.getElementById('home');
-home.addEventListener('click',function(){f='all';apply()});
-function apply(){
-  fbox.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.f===f)});
-  home.setAttribute('aria-pressed',f==='all');
-  document.querySelectorAll('.card').forEach(function(c){c.classList.toggle('hide',c.dataset.g!==mode||(f!=='all'&&c.dataset.c!==f))});
-}
-function buildFilters(){
-  fbox.innerHTML='';
-  groups[mode].forEach(function(k){
-    var b=document.createElement('button');b.dataset.f=k;b.textContent=k;b.setAttribute('aria-pressed',k===f);
-    b.addEventListener('click',function(){f=(f===k?'all':k);apply()});
-    fbox.appendChild(b);
-  });
-}
-var mb=document.getElementById('mode');
-function setMode(m){
-  mode=m;f='all';document.body.dataset.mode=m;
-  var l=m==='work'?'Switch to personal work':'Switch to professional work';
-  mb.setAttribute('aria-label',l);mb.title=l;
-  buildFilters();apply();
-  try{localStorage.setItem('mode',m)}catch(e){}
-}
-mb.addEventListener('click',function(){setMode(mode==='work'?'personal':'work')});
-var root=document.documentElement;
-document.getElementById('theme').addEventListener('click',function(){
-  var dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
-  root.dataset.theme=dark?'light':'dark';
-  try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}
-});
-try{var s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}
-var ab=document.getElementById('about'),pop=document.getElementById('pop');
-function setPop(o){pop.hidden=!o;ab.setAttribute('aria-pressed',o);ab.setAttribute('aria-expanded',o)}
-ab.addEventListener('click',function(){setPop(pop.hidden)});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')setPop(false)});
-document.addEventListener('click',function(e){if(!pop.hidden&&!pop.contains(e.target)&&!ab.contains(e.target))setPop(false)});
-var sm='work';try{sm=localStorage.getItem('mode')||'work'}catch(e){}
-setMode(sm==='personal'?'personal':'work');
-
-
-var det=document.getElementById('detail'),saveY=0,wasDetail=false;
-function route(){
-  var m=location.hash.match(/^#\/(.+)/),it=null;
-  if(m)items.forEach(function(x){if(x.s===m[1])it=x});
-  if(!it){
-    document.body.dataset.view='work';document.title='Ella Holl';
-    if(wasDetail){scrollTo(0,saveY)}
-    wasDetail=false;return;
-  }
-  if(!wasDetail)saveY=scrollY;
-  wasDetail=true;
-  if(grp(it)!==mode)setMode(grp(it));
-  var list=items.filter(function(x){return grp(x)===grp(it)}),i=list.indexOf(it);
-  var pv=list[(i+list.length-1)%list.length],nx=list[(i+1)%list.length];
-  var meta='';[['Year',it.year],['Role',it.role],['Tools',it.tools]].forEach(function(m){if(m[1])meta+='<div><h4>'+m[0]+'</h4><p class="mv"></p></div>'});
-  if(meta)meta='<div class="meta">'+meta+'</div>';
-  det.innerHTML='<a class="back" href="#/"><span aria-hidden="true">←</span> Back</a><h1 tabindex="-1"></h1><p class="tags"></p>'+art(it,0)+
-   meta+'<div class="desc prose">'+it.html+'</div>'+
-   '<div class="pn"><a href="#/'+pv.s+'"><small>Previous</small><span class="pt"></span></a><a class="nx" href="#/'+nx.s+'"><small>Next</small><span class="nt"></span></a></div>';
-  det.querySelector('h1').textContent=it.t;det.querySelector('.tags').textContent=it.tags;
-  var vals=[it.year,it.role,it.tools].filter(Boolean);det.querySelectorAll('.mv').forEach(function(e,n){e.textContent=vals[n]});det.querySelector('.pt').textContent=pv.t;det.querySelector('.nt').textContent=nx.t;
-  document.title=it.t+' – Ella Holl';
-  document.body.dataset.view='detail';
-  scrollTo(0,0);det.querySelector('h1').focus({preventScroll:true});
-}
-addEventListener('hashchange',route);
-function leaveDetail(){if(location.hash.length>2)location.hash='#/'}
-document.getElementById('home').addEventListener('click',leaveDetail);
-document.getElementById('mode').addEventListener('click',leaveDetail);
-route();
-
-(function(){
-  var rm=matchMedia('(prefers-reduced-motion:reduce)');
-  var cv=document.getElementById('spark'),cx=cv.getContext('2d'),ps=[],run=false,hue=0,lx=-99,ly=-99,dpr=Math.min(devicePixelRatio||1,2);
-  function size(){cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
-  size();addEventListener('resize',size);
-  function star(x,y,r){cx.beginPath();cx.moveTo(x,y-r);cx.quadraticCurveTo(x,y,x+r,y);cx.quadraticCurveTo(x,y,x,y+r);cx.quadraticCurveTo(x,y,x-r,y);cx.quadraticCurveTo(x,y,x,y-r);cx.fill()}
-  function tick(){
-    cx.clearRect(0,0,innerWidth,innerHeight);
-    ps=ps.filter(function(p){return p.l>0});
-    ps.forEach(function(p){
-      p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.l-=.02;p.a+=.1;
-      cx.globalAlpha=Math.max(p.l,0);cx.fillStyle='hsl('+p.h+',100%,62%)';
-      star(p.x,p.y,p.s*(.6+.4*Math.sin(p.a)));
-    });
-    cx.globalAlpha=1;
-    if(ps.length){requestAnimationFrame(tick)}else{run=false;cx.clearRect(0,0,innerWidth,innerHeight)}
-  }
-  addEventListener('pointermove',function(e){
-    if(document.body.dataset.mode!=='personal'||rm.matches)return;
-    var dx=e.clientX-lx,dy=e.clientY-ly;
-    if(dx*dx+dy*dy<64)return;
-    lx=e.clientX;ly=e.clientY;
-    for(var i=0;i<2;i++){
-      hue=(hue+14)%360;
-      ps.push({x:lx+(Math.random()-.5)*8,y:ly+(Math.random()-.5)*8,vx:(Math.random()-.5)*1.6,vy:Math.random()*-1.2,l:1,h:hue,s:5+Math.random()*7,a:Math.random()*6});
-    }
-    if(ps.length>150)ps.splice(0,ps.length-150);
-    if(!run){run=true;requestAnimationFrame(tick)}
-  },{passive:true});
-})();
-</script>
+<div class="about-r">
+<a class="mail" href="mailto:hello@example.com">hello@example.com</a>
+<div class="links"><a href="#">Résumé ↗</a><a href="https://github.com/ellaholl">GitHub ↗</a><a href="#">LinkedIn ↗</a><a href="#">Instagram ↗</a></div>
+</div>
+</div></div>
+</section>
+<section class="sec about-sub" id="career" aria-labelledby="career-t">
+<div class="collage bg" data-collage="career" data-w="1440" data-h="900"><div class="stage" style="width:1440px;height:900px"></div></div>
+<div class="sec-in about-in about-sub-in"><p class="eyebrow">Career</p><div class="career-grid">
+<div class="tl-cols">
+<div class="tl-col"><h2 class="sub-h" id="career-t">Work experience</h2><ol class="tl"><li class="tl-org"><div class="tl-head"><h3>MORSE Corp.</h3><span>Cambridge, MA</span></div><ol class="tl-roles"><li><span class="tl-when">Nov 2025 – Present</span><span class="tl-title">Lead Software Engineer</span></li><li><span class="tl-when">Jul 2024 – Nov 2025</span><span class="tl-title">Software Engineer</span></li><li><span class="tl-when">Jul 2023 – Dec 2023</span><span class="tl-title">Software Engineer Co-op</span></li></ol></li><li class="tl-org"><div class="tl-head"><h3>Suffolk Construction</h3><span>Boston, MA</span></div><ol class="tl-roles"><li><span class="tl-when">Jul 2022 – Dec 2022</span><span class="tl-title">Data Engineer Co-op</span></li></ol></li><li class="tl-org"><div class="tl-head"><h3>Bain Capital, Capital Markets IT</h3><span>Boston, MA</span></div><ol class="tl-roles"><li><span class="tl-when">Jul 2021 – Dec 2021</span><span class="tl-title">Applications Developer Co-op</span></li></ol></li></ol></div>
+<div class="tl-col"><h2 class="sub-h">Leadership experience</h2><ol class="tl"><li class="tl-org"><div class="tl-head"><h3>Northeastern University</h3><span>Boston, MA</span></div><ol class="tl-roles"><li><span class="tl-when">Apr 2021 – May 2024</span><span class="tl-title">President, IEEE Eta Kappa Nu (HKN) honor society, Gamma Beta Chapter</span></li><li><span class="tl-when">2020 – 2024</span><span class="tl-title">Teaching Assistant &amp; Tutor</span></li></ol></li></ol></div>
+</div>
+<nav class="career-side" aria-label="My work"><div class="about-block" style="--c:#FFB3C7"><p class="eyebrow">Skills<span>27</span></p><div class="chips"><a class="chip" href="skills.html#skill-python" style="--dot:#7EE0C3">Python</a><a class="chip" href="skills.html#skill-data-visualization" style="--dot:#FFE27A">Data visualization</a><a class="chip" href="skills.html#skill-nlp-sentiment" style="--dot:#FFE27A">NLP &amp; sentiment analysis</a></div><a class="ab-all" href="skills.html">See the full skill map →</a></div><div class="about-block" style="--c:#7EE0C3"><p class="eyebrow">Projects<span>2</span></p><div class="chips"><a class="chip" href="projects/coffee-rewards-comparison.html" style="--dot:#7EE0C3">Coffee rewards, compared</a><a class="chip" href="projects/rental-brands-sentiment-analysis.html" style="--dot:#7EE0C3">Nuuly vs BNTO vs Rent the Runway: A Review Sentiment Comparison</a></div><a class="ab-all" href="projects.html">See all projects →</a></div><div class="about-block" style="--c:#B9A2FF"><p class="eyebrow">Notes<span>3</span></p><div class="chips"><a class="chip" href="notes/cloudflare-feature-map.html" style="--dot:#B9A2FF">A map of Cloudflare's developer platform</a><a class="chip" href="notes/how-this-site-is-built.html" style="--dot:#B9A2FF">How this site is built</a><a class="chip" href="notes/coffee-rewards-pipeline.html" style="--dot:#B9A2FF">The coffee rewards pipeline</a></div><a class="ab-all" href="notes.html">See all notes →</a></div></nav>
+</div></div>
+</section>
+<section class="sec about-sub" id="hobbies" aria-labelledby="hobbies-t">
+<div class="collage bg" data-collage="hobbies" data-w="1440" data-h="900"><div class="stage" style="width:1440px;height:900px"></div></div>
+<div class="sec-in about-in about-sub-in"><p class="eyebrow">Hobbies</p><div class="hob-grid"><div><h2 class="sub-h" id="hobbies-t">Off the clock</h2><ul class="hobbies"><li><h3>Film photography</h3><p>Mostly landscapes and the places I travel to.</p></li><li><h3>Art</h3><p>[What you make: drawing, painting, design…]</p></li><li><h3>Travel</h3><p>Recent trips: Montserrat in Spain and the Oregon coast.</p></li></ul></div><aside class="hob-side" aria-label="Creative work"><div class="about-block" style="--c:#F4B06A"><p class="eyebrow">Creative<span>2</span></p><div class="chips"><a class="chip" href="creative/montserrat.html" style="--dot:#F4B06A">Montserrat, Spain</a><a class="chip" href="creative/oregon-coast.html" style="--dot:#F4B06A">Oregon Coast</a></div><a class="ab-all" href="creative.html">See the full portfolio →</a></div></aside></div></div>
+</section>
+<div class="about-more"><p class="legal">© 2026 Ella Holl · <a href="index.html#top">Back to top ↑</a></p></div>
+</div>
+</main>
+<script src="assets/site.js" defer></script>
 </body>
 </html>

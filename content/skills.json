@@ -1,0 +1,203 @@
+{
+  "intro": "A map of what I can do. Each skill links to the projects and notes that show it.",
+  "groups": [
+    {
+      "id": "code",
+      "label": "Code",
+      "color": "#7EE0C3",
+      "skills": [
+        {
+          "id": "python",
+          "name": "Python",
+          "work": [
+            "MORSE Corp.",
+            "Suffolk Construction",
+            "Bain Capital"
+          ]
+        },
+        {
+          "id": "javascript",
+          "name": "JavaScript & Node.js"
+        },
+        {
+          "id": "html-css",
+          "name": "HTML & CSS"
+        },
+        {
+          "id": "git-github",
+          "name": "Git & GitHub",
+          "work": [
+            "MORSE Corp."
+          ]
+        },
+        {
+          "id": "react-typescript",
+          "name": "React & TypeScript",
+          "work": [
+            "MORSE Corp."
+          ]
+        },
+        {
+          "id": "sql",
+          "name": "SQL",
+          "work": [
+            "Suffolk Construction",
+            "MORSE Corp."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "label": "Data & analysis",
+      "color": "#FFE27A",
+      "skills": [
+        {
+          "id": "pandas",
+          "name": "pandas",
+          "work": [
+            "MORSE Corp."
+          ]
+        },
+        {
+          "id": "nlp-sentiment",
+          "name": "NLP & sentiment analysis"
+        },
+        {
+          "id": "statistics",
+          "name": "Statistical testing",
+          "work": [
+            "Suffolk Construction"
+          ]
+        },
+        {
+          "id": "data-visualization",
+          "name": "Data visualization",
+          "work": [
+            "MORSE Corp.",
+            "Bain Capital"
+          ]
+        },
+        {
+          "id": "postgresql",
+          "name": "PostgreSQL",
+          "work": [
+            "MORSE Corp.",
+            "Suffolk Construction"
+          ]
+        },
+        {
+          "id": "big-data",
+          "name": "Large-scale data processing (PySpark, Polars)",
+          "work": [
+            "Suffolk Construction"
+          ]
+        },
+        {
+          "id": "machine-learning",
+          "name": "Machine learning (PyTorch, HuggingFace)",
+          "work": [
+            "MORSE Corp."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cloud",
+      "label": "Cloud & infrastructure",
+      "color": "#9FB4FF",
+      "skills": [
+        {
+          "id": "aws",
+          "name": "AWS (Lambda, Redshift, S3, EC2)",
+          "work": [
+            "Suffolk Construction",
+            "Bain Capital"
+          ]
+        },
+        {
+          "id": "docker",
+          "name": "Docker",
+          "work": [
+            "MORSE Corp."
+          ]
+        },
+        {
+          "id": "ci-cd",
+          "name": "CI/CD (GitLab)",
+          "work": [
+            "MORSE Corp."
+          ]
+        },
+        {
+          "id": "kubernetes",
+          "name": "Kubernetes"
+        },
+        {
+          "id": "azure-aks",
+          "name": "Azure (AKS)"
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "label": "Ways of working",
+      "color": "#F4B06A",
+      "skills": [
+        {
+          "id": "ai-dev",
+          "name": "AI-assisted (agentic) development",
+          "work": [
+            "MORSE Corp."
+          ]
+        },
+        {
+          "id": "jira-confluence",
+          "name": "Jira & Confluence"
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "label": "Research",
+      "color": "#FFB3C7",
+      "skills": [
+        {
+          "id": "market-comparison",
+          "name": "Market & competitor comparison"
+        },
+        {
+          "id": "review-analysis",
+          "name": "Customer review analysis"
+        },
+        {
+          "id": "ux-research",
+          "name": "UX research"
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "label": "Design",
+      "color": "#7FC8D1",
+      "skills": [
+        {
+          "id": "figma",
+          "name": "Figma"
+        },
+        {
+          "id": "illustrator",
+          "name": "Illustrator"
+        },
+        {
+          "id": "photoshop",
+          "name": "Photoshop"
+        },
+        {
+          "id": "after-effects",
+          "name": "After Effects"
+        }
+      ]
+    }
+  ]
+}

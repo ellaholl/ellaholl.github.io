@@ -1,0 +1,53 @@
+{
+  "width": 1440,
+  "height": 900,
+  "minScale": 0.5,
+  "pieces": [
+    {
+      "type": "image",
+      "src": "images/collage/oregon.jpg",
+      "pos": "85% 60%",
+      "x": -21,
+      "y": 509,
+      "w": 771,
+      "h": 397,
+      "frame": "none",
+      "depth": 1,
+      "alt": ""
+    },
+    {
+      "type": "image",
+      "src": "images/collage/ella-cutout-3.png",
+      "x": -22,
+      "y": 306,
+      "w": 365,
+      "h": 590,
+      "frame": "sticker",
+      "depth": 0,
+      "z": 6,
+      "alt": "Ella in sunglasses on a boat at sunset",
+      "cutFrom": "images/collage/ella-cutout.png"
+    },
+    {
+      "type": "image",
+      "src": "images/collage/dsc04053.jpg",
+      "x": 380,
+      "y": 3,
+      "w": 1066,
+      "h": 894,
+      "frame": "none",
+      "rotate": 0,
+      "depth": 2
+    },
+    {
+      "type": "image",
+      "src": "images/collage/oregon.jpg",
+      "x": 0,
+      "y": 0,
+      "w": 1077,
+      "h": 566,
+      "frame": "none",
+      "depth": 1
+    }
+  ]
+}
