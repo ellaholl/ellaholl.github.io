@@ -1,22 +1,67 @@
 # Ella Holl portfolio · ellaholl.github.io
 
-A static site: everything is built from the `content/` folder into plain HTML that GitHub Pages serves.
-Collages, pages and diagrams are edited visually in a local edit mode that only runs on your computer.
+A static website. You write content as small text files in `content/`, and `build.mjs` turns them into the
+plain HTML pages that GitHub Pages serves. You never edit the `.html` files by hand: they are rebuilt every time.
 
-## The site
+```
+content/  ──►  build.mjs  ──►  index.html, projects.html, notes/…html, …  ──►  GitHub Pages
+ (you edit)     (Node script)     (generated, committed so Pages can serve them)
+```
 
-| Page | Address | Built from |
+## How the folders fit together
+
+```
+ellaholl.github.io/
+│
+├── content/                    ← EVERYTHING YOU WRITE LIVES HERE
+│   ├── site.json               name, bio, availability line, email, links, top skills
+│   ├── skills.json             the skill map: groups of skills, each with an id
+│   ├── projects/
+│   │   ├── categories.json     project categories (coding, research, design) and their colours
+│   │   ├── _template.md        copy this to start a project
+│   │   └── *.md                one file = one project page
+│   ├── notes/
+│   │   ├── _template.md        copy this to start a note
+│   │   └── *.md                one file = one note page (with diagrams)
+│   ├── creative/
+│   │   ├── _template.md        copy this to start a creative work
+│   │   └── *.md                one file = one work or photo series
+│   └── collages/
+│       └── *.json              collage layouts (made in edit mode, not by hand)
+│
+├── images/                     every picture the site uses
+│   └── collage/                photos dropped into collages in edit mode land here
+├── projects/<name>/            extra files a project embeds (e.g. projects/coffee-rewards/ = the live dashboard)
+│
+├── assets/                     the site's design and code (rarely needs touching)
+│   ├── site.css, site.js       look and behaviour of the live site
+│   ├── collage-render.js       draws collages (used by the build and the editor)
+│   ├── mermaid-init.js         diagram colours
+│   ├── editor.js, editor.css   edit mode (only loaded on your computer)
+│   └── vendor/mermaid.min.js   the diagram library
+│
+├── build.mjs                   builds every page from content/
+├── dev.mjs                     local server: live view, edit mode, preview
+├── package.json                the npm run commands
+│
+└── index.html, projects.html, skills.html, notes.html, creative.html,
+    projects/*.html, notes/*.html, creative/*.html      ← GENERATED, don't edit
+```
+
+## The pages and where each comes from
+
+| Page | Address | Edit these files |
 | --- | --- | --- |
-| Landing: the cover collage, then About me with links to the four sections | `index.html` | `content/site.json`, `content/collages/cover.json` |
-| Projects, grouped by category | `projects.html`, `projects/<name>.html` | `content/projects/*.md`, `content/projects/categories.json` |
-| Skills: the skill map | `skills.html` | `content/skills.json` |
-| Notes: the notes and diagrams library, filterable by topic | `notes.html`, `notes/<name>.html` | `content/notes/*.md` |
-| Creative: the art portfolio, by year | `creative.html`, `creative/<name>.html` | `content/creative/*.md` |
+| **Landing**: cover collage, then About me (bio, top skills, a block for each section) | `index.html` | `content/site.json`, `content/collages/cover.json` |
+| **Skills**: the skill map, each skill listing the work behind it | `skills.html` | `content/skills.json` |
+| **Notes**: notes and diagrams, filterable by topic | `notes.html`, `notes/<name>.html` | `content/notes/*.md` |
+| **Projects**: grouped by category, each with a collage behind it | `projects.html`, `projects/<name>.html` | `content/projects/*.md`, `categories.json`, `content/collages/<category>.json` |
+| **Creative**: art portfolio gallery, grouped by year | `creative.html`, `creative/<name>.html` | `content/creative/*.md` |
 
-The file name of a markdown file becomes its page's address: `content/projects/coffee-rewards-comparison.md`
-becomes `projects/coffee-rewards-comparison.html`.
+**The file name becomes the address.** `content/notes/coffee-rewards-pipeline.md` becomes
+`notes/coffee-rewards-pipeline.html`. Use lowercase words joined by hyphens.
 
-## Run it
+## Run it on your computer
 
 You need Node 18 or newer (`node -v`). There is nothing to install.
 
@@ -27,79 +72,132 @@ npm run dev
 
 | | |
 | --- | --- |
-| **Live view** | http://localhost:4000 · reloads when you change content |
-| **Edit mode** | http://localhost:4000/?edit · drag and drop collages (add `?edit` to any page) |
-| **Production preview** | `npm run preview`, then http://localhost:4001 · exactly what GitHub Pages will serve |
+| **Live view** | http://localhost:4000 (reloads when you save a file in `content/`) |
+| **Edit mode** | add `?edit` to any page, e.g. http://localhost:4000/?edit |
+| **Production preview** | `npm run preview`, then http://localhost:4001 (exactly what GitHub Pages will serve) |
+| **Just build** | `npm run build` |
 
-## Projects
+## How a content file works
 
-Copy `content/projects/_template.md` into `content/projects/` and rename it. The fields at the top:
+Every page file in `content/projects/`, `content/notes/` and `content/creative/` is a Markdown file with a
+settings block at the top between two `---` lines, then the page text:
 
-| field | meaning |
+```markdown
+---
+title: The coffee rewards pipeline
+date: 2026-12-14
+summary: One line shown under the title and on cards.
+skills: python, data-visualization
+---
+
+The page text, in Markdown: **bold**, *italic*, [a link](https://example.com), lists, `code`.
+
+## A heading (h2 headings make the "On this page" menu)
+
+![Describe the image](images/my-photo.jpg)
+```
+
+Rules that apply everywhere:
+
+- **Images** go in `images/` and are written as `images/…` paths (no leading slash, no `../`).
+- **`skills:`** takes ids from `content/skills.json`. Naming a skill links the page to it on the Skills page automatically.
+- **`draft: true`** hides a page from the site until you remove it.
+- Files starting with `_` (the templates) are never published.
+
+## Adding content, section by section
+
+### About me (landing page)
+
+Edit `content/site.json`:
+
+| field | what it does |
+| --- | --- |
+| `name`, `bio`, `availability` | the About me text |
+| `email`, `links` | contact link and the list of profile links (`label` + `href`) |
+| `topSkills` | skill ids shown as "Top skills" (up to 8) |
+
+The Notes, Projects and Creative blocks in About me fill themselves in from your content. The cover collage is
+changed in edit mode.
+
+### Skills
+
+Edit `content/skills.json`. It holds `groups`, and each group (`id`, `label`, `color`) has a list of `skills`:
+
+```json
+{ "id": "python", "name": "Python", "blurb": "Optional sentence shown on the skill's card." }
+```
+
+You never list a skill's projects here. Any project or note with that id in its `skills:` line shows up under
+the skill by itself. If you rename an `id`, update the `skills:` lines that use it (the build warns about unknown ids).
+
+### Notes and diagrams
+
+1. Copy `content/notes/_template.md` to `content/notes/<new-name>.md`.
+2. Fill in `title`, `date`, `summary`, `topic` (the filter on the Notes page, e.g. `Data`) and `skills`.
+3. Write the note. For a diagram, add a Mermaid block. It is drawn in the site's colours, and readers can open it full screen:
+
+   ````markdown
+   ```mermaid
+   flowchart LR
+     A[Browser] -->|request| B(Server)
+     B --> C[(Database)]
+   ```
+   ````
+
+   Flowcharts, mind maps, sequence diagrams, timelines, pie charts and more: https://mermaid.js.org/intro/.
+   In node labels, write `#lt;` and `#gt;` for `<` and `>`.
+   Hand-drawn diagrams work too: export an SVG or PNG to `images/notes/` and add it as an image.
+
+### Projects
+
+1. Copy `content/projects/_template.md` to `content/projects/<new-name>.md`.
+2. Fill in the settings:
+
+| field | what it does |
 | --- | --- |
 | `title` | required |
-| `category` | `coding`, `research` or `design` (from `content/projects/categories.json`; a category with `"hidden": true` is left off the site) |
-| `date` | `YYYY-MM-DD`, newest first |
-| `summary` | one line under the title, and on the card |
-| `skills` | skill ids from `content/skills.json`; the project then shows up under those skills on the Skills page |
+| `category` | `coding`, `research` or `design`, from `categories.json` (a category with `"hidden": true` is left off the site) |
+| `date` | `YYYY-MM-DD`; newest first |
+| `summary` | one line under the title and on the card |
+| `skills` | skill ids, see above |
 | `cover` | an image path, or a CSS background such as a gradient (`label:` and `labelcolor:` put big text on it) |
-| `repo`, `demo` | optional buttons on the project page |
-| `role`, `tools`, `tags` | shown on the project page |
-| `draft` | `true` hides the page |
+| `repo`, `demo` | optional "Code on GitHub" and "Open the live version" buttons |
+| `role`, `tools` | the facts row on the project page |
 
-Each category's section on `projects.html` has its own collage behind the cards (`content/collages/<category>.json`).
+**A new category:** add it to `content/projects/categories.json` (`id`, `label`, `color`, `blurb`). Its section and
+collage (`content/collages/<id>.json`, created in edit mode) appear on the Projects page.
 
-## Skills and notes
+**A project with its own files** (a dashboard, a demo): put them in `projects/<name>/` and point `demo:` at
+`projects/<name>/index.html`.
 
-**The skill map** is `content/skills.json`: groups (with a colour), each with a list of skills (`id`, `name`, optional `blurb`).
-You don't list a skill's projects there: any project, note or creative work that names a skill id in its `skills:` field
-is shown under that skill automatically (creative work is not part of the skill map), and the map shows how many things back each skill.
+### Creative
 
-**Notes** have their own page, `notes.html`, filterable by each note's `topic:`. Copy `content/notes/_template.md` into `content/notes/`. Two ways to draw:
+1. Copy `content/creative/_template.md` to `content/creative/<new-name>.md`. One file = one work or one series.
+2. Put the photos in `images/` (e.g. `images/creative/`) and fill in the settings:
 
-- **Diagrams as text** (best for architecture, flows and mind maps): a ```` ```mermaid ```` block is drawn on the page as a
-  diagram that matches the site. Flowcharts, sequence diagrams, mind maps, timelines, class and entity diagrams, pie charts
-  and more: see https://mermaid.js.org/intro/. Because they are text, they are easy to edit and stay sharp at any size.
-- **Hand-drawn diagrams** (Excalidraw, Figma, Procreate, paper): export SVG or PNG into `images/notes/` and add it as an image.
-
-Every diagram and image in a note has an **Open full screen** view where readers can zoom (scroll or pinch) and pan (drag),
-so large diagrams stay readable. Mermaid is included in `assets/vendor/` and only loads on pages that have a diagram.
-
-## Creative
-
-Copy `content/creative/_template.md` into `content/creative/`. One file is one work or series:
-
-| field | meaning |
+| field | what it does |
 | --- | --- |
-| `medium` | `photography`, `art` or `life` (the gallery's filters) |
-| `images` | every image in the work, comma separated; the first is the cover unless `cover:` says otherwise |
-| `place`, `tools`, `date` | shown with the work; the gallery is grouped by the year of `date` |
-| `summary`, text below | optional words on the work's page |
+| `medium` | `photography`, `art` or `life` (the gallery filters) |
+| `images` | every image, comma separated; the first is the cover unless `cover:` says otherwise |
+| `date` | the gallery is grouped by its year |
+| `place`, `tools` | shown with the work (e.g. `35mm film`) |
+| `summary`, page text | optional words on the work's page |
 
-## Edit mode
+## Edit mode (on your computer only)
 
-1. Open http://localhost:4000/?edit (any page).
-2. Click **✎ Edit … collage** on the cover, a category on the Projects page, or the Skills header.
-3. Drop photos from Finder onto it, or use the panel to add a photo, sticky note, shape, text, tool tile or badge.
-4. Drag to move, the corner dot to resize (Shift keeps proportions), the top dot to rotate (Shift snaps to 15°).
-5. To cut something out of a photo, click it and press **✂ Cut out…**: draw a loop around what to keep, tidy with
-   **Erase** and **Restore**, then **Use cutout**. Cutouts get a white sticker outline.
-6. To give a piece its own page, use the **Page** box: **+ Make a page for this** (a project, creative work or note),
-   **Link to an existing page…**, or on a linked piece **Edit page…**, **View page ↗** or **Unlink**.
-7. Press **Save** (or Cmd+S).
+Edit mode is a visual editor that saves into the same `content/` files, so you can use it instead of
+editing the files by hand. Open any page with `?edit`:
 
-**Pages and diagrams.** On a project, note or creative page, the edit bar has **✎ Edit this page** (title, fields and
-markdown text). Each diagram gets **✎ Edit diagram**: write Mermaid on the left and see it drawn on the right as you
-type; **Save diagram** writes it back into the page's markdown. **+ Add a diagram** adds one at the end of the page.
-On the Notes, Projects and Creative pages, **+ New page** starts a new page there.
+- **Collages** (cover, project categories, skills header): click **✎ Edit … collage**. Drop photos from Finder,
+  add stickies, shapes, text, tool tiles or badges, then drag, resize and rotate. **✂ Cut out…** turns part of a photo
+  into a sticker. The **Page** box links a piece to a page or makes a new one. Press **Save** (Cmd+S).
+- **Pages**: on a project, note or creative page, **✎ Edit this page** opens its settings and text.
+  On the Notes, Projects and Creative pages, **+ New page** starts a new one.
+- **Diagrams**: **✎ Edit diagram** shows the Mermaid text on the left and the drawing on the right as you type.
+  **+ Add a diagram** adds one to the end of the page.
 
-Keys: arrows nudge (Shift = 10px) · Delete removes · Cmd+D duplicates · `[` `]` change layer order · Cmd+Z undo.
+Keys in the collage editor: arrows nudge (Shift = 10px) · Delete removes · Cmd+D duplicates · `[` `]` layer order · Cmd+Z undo.
 On a Mac, dropped photos are shrunk to at most 2000px and HEIC photos become JPEG.
-
-## Site text
-
-`content/site.json` holds your name, bio, availability line, email and links, plus `topSkills`: the skill ids shown as
-"Top skills" in About me (up to 8; leave it out to show the skills with the most work behind them).
 
 ## Publish
 
@@ -108,7 +206,7 @@ The redesign lives on the `redesign` branch. GitHub Pages serves `main`, so noth
 ```sh
 git add -A
 git commit -m "Update site"
-git push -u origin redesign   # back up the branch on GitHub; this does not publish
+git push -u origin redesign   # backs the branch up on GitHub; this does not publish
 ```
 
 When you are ready to go live:
@@ -120,14 +218,5 @@ git merge redesign
 git push                      # this publishes ellaholl.github.io
 ```
 
-## Files
-
-```
-content/            site.json, skills.json, projects/, notes/, creative/, collages/
-images/             images; images/collage/ holds collage photos, images/notes/ diagram exports
-projects/<name>/    extra files a project page embeds (e.g. projects/coffee-rewards/, the dashboard)
-assets/             site.css, site.js, collage-render.js (shared), mermaid-init.js (diagram colours), editor.js + editor.css (local only), vendor/mermaid
-build.mjs           builds every page
-dev.mjs             local server: live view, edit mode, production preview
-archive/            the older version of the site, kept for reference
-```
+When a push to `main` changes `content/`, `assets/` or `build.mjs`, `.github/workflows/build.yml` rebuilds the pages, so the HTML always matches `content/`.
+The old version of the site stays in the history of `main` if you ever need it.
