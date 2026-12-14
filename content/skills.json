@@ -8,7 +8,12 @@
       "skills": [
         {
           "id": "python",
-          "name": "Python"
+          "name": "Python",
+          "work": [
+            "MORSE Corp.",
+            "Suffolk Construction",
+            "Bain Capital"
+          ]
         },
         {
           "id": "javascript",
@@ -20,7 +25,25 @@
         },
         {
           "id": "git-github",
-          "name": "Git & GitHub"
+          "name": "Git & GitHub",
+          "work": [
+            "MORSE Corp."
+          ]
+        },
+        {
+          "id": "react-typescript",
+          "name": "React & TypeScript",
+          "work": [
+            "MORSE Corp."
+          ]
+        },
+        {
+          "id": "sql",
+          "name": "SQL",
+          "work": [
+            "Suffolk Construction",
+            "MORSE Corp."
+          ]
         }
       ]
     },
@@ -31,7 +54,10 @@
       "skills": [
         {
           "id": "pandas",
-          "name": "pandas"
+          "name": "pandas",
+          "work": [
+            "MORSE Corp."
+          ]
         },
         {
           "id": "nlp-sentiment",
@@ -39,11 +65,95 @@
         },
         {
           "id": "statistics",
-          "name": "Statistical testing"
+          "name": "Statistical testing",
+          "work": [
+            "Suffolk Construction"
+          ]
         },
         {
           "id": "data-visualization",
-          "name": "Data visualization"
+          "name": "Data visualization",
+          "work": [
+            "MORSE Corp.",
+            "Bain Capital"
+          ]
+        },
+        {
+          "id": "postgresql",
+          "name": "PostgreSQL",
+          "work": [
+            "MORSE Corp.",
+            "Suffolk Construction"
+          ]
+        },
+        {
+          "id": "big-data",
+          "name": "Large-scale data processing (PySpark, Polars)",
+          "work": [
+            "Suffolk Construction"
+          ]
+        },
+        {
+          "id": "machine-learning",
+          "name": "Machine learning (PyTorch, HuggingFace)",
+          "work": [
+            "MORSE Corp."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cloud",
+      "label": "Cloud & infrastructure",
+      "color": "#9FB4FF",
+      "skills": [
+        {
+          "id": "aws",
+          "name": "AWS (Lambda, Redshift, S3, EC2)",
+          "work": [
+            "Suffolk Construction",
+            "Bain Capital"
+          ]
+        },
+        {
+          "id": "docker",
+          "name": "Docker",
+          "work": [
+            "MORSE Corp."
+          ]
+        },
+        {
+          "id": "ci-cd",
+          "name": "CI/CD (GitLab)",
+          "work": [
+            "MORSE Corp."
+          ]
+        },
+        {
+          "id": "kubernetes",
+          "name": "Kubernetes"
+        },
+        {
+          "id": "azure-aks",
+          "name": "Azure (AKS)"
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "label": "Ways of working",
+      "color": "#F4B06A",
+      "skills": [
+        {
+          "id": "ai-dev",
+          "name": "AI-assisted (agentic) development",
+          "work": [
+            "MORSE Corp."
+          ]
+        },
+        {
+          "id": "jira-confluence",
+          "name": "Jira & Confluence"
         }
       ]
     },

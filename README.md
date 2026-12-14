@@ -131,8 +131,11 @@ diagram colours for both modes are in `assets/mermaid-init.js`.
 Edit `content/skills.json`. It holds `groups`, and each group (`id`, `label`, `color`) has a list of `skills`:
 
 ```json
-{ "id": "python", "name": "Python", "blurb": "Optional sentence shown on the skill's card." }
+{ "id": "python", "name": "Python", "blurb": "Optional sentence shown on the skill's card.", "work": ["MORSE Corp."] }
 ```
+
+`work` (optional) lists the jobs from the career timeline where you used the skill; they show on the skill's card
+and link to Career on the landing page.
 
 You never list a skill's projects here. Any project or note with that id in its `skills:` line shows up under
 the skill by itself. If you rename an `id`, update the `skills:` lines that use it (the build warns about unknown ids).

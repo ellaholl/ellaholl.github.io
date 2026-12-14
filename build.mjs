@@ -137,7 +137,8 @@ const inCat = id => projects.filter(p => p.category === id);
 // About me's "Top skills": content/site.json topSkills if set, otherwise the skills with the most work behind them.
 const topSkills = () => (site.topSkills?.length ? site.topSkills.filter(id => skillById.has(id))
   : [...skillById.keys()].sort((a, b) => [b, a].map(id => projects.filter(p => p.skills.includes(id)).length + notes.filter(n => n.skills.includes(id)).length).reduce((x, y) => x - y))).slice(0, 8);
-const evidence = id => ({ projects: projects.filter(p => p.skills.includes(id)), notes: notes.filter(n => n.skills.includes(id)) });
+// What backs up a skill: projects and notes that list it, and jobs from the career timeline (skills.json "work").
+const evidence = id => ({ projects: projects.filter(p => p.skills.includes(id)), notes: notes.filter(n => n.skills.includes(id)), work: skillById.get(id)?.work || [] });
 
 // ---------- shared bits ----------
 const SHAPES = {
@@ -326,13 +327,14 @@ function mermaidScripts(base) {
 function skillsPage() {
   const cl = collage('skills');
   const map = skillMap.groups.map(g => `<div class="sk-group" id="group-${g.id}" style="--c:${g.color}"><h3><i></i>${esc(g.label)}</h3><div class="sk-chips">${g.skills.map(s => {
-    const ev = evidence(s.id), n = ev.projects.length + ev.notes.length;
+    const ev = evidence(s.id), n = ev.projects.length + ev.notes.length + ev.work.length;
     return `<a class="sk-chip${n ? '' : ' sk-none'}" href="#skill-${s.id}" style="--w:${Math.min(n, 4)}">${esc(s.name)}${n ? `<span>${n}</span>` : ''}</a>`; }).join('')}</div></div>`).join('');
   const details = skillMap.groups.map(g => `<section class="sk-detail-group" style="--c:${g.color}" aria-label="${esc(g.label)}"><h3 class="sk-gh"><i></i>${esc(g.label)}</h3><div class="sk-cards">${g.skills.map(s => {
     const ev = evidence(s.id);
     const items = [
       ...ev.projects.map(p => `<a class="ev" href="projects/${p.slug}.html">${isImage(p.cover) ? `<img src="${esc(p.cover)}" alt="">` : `<i style="background:${esc(p.cover)}"></i>`}<span><small>Project</small>${esc(p.title)}</span></a>`),
-      ...ev.notes.map(n => `<a class="ev" href="notes/${n.slug}.html"><i class="ev-note">${n.diagrams ? '◇' : '¶'}</i><span><small>Note${n.diagrams ? ` · ${n.diagrams} diagram${n.diagrams > 1 ? 's' : ''}` : ''}</small>${esc(n.title)}</span></a>`)];
+      ...ev.notes.map(n => `<a class="ev" href="notes/${n.slug}.html"><i class="ev-note">${n.diagrams ? '◇' : '¶'}</i><span><small>Note${n.diagrams ? ` · ${n.diagrams} diagram${n.diagrams > 1 ? 's' : ''}` : ''}</small>${esc(n.title)}</span></a>`),
+      ...ev.work.map(org => `<a class="ev" href="index.html#career"><i class="ev-work">◼</i><span><small>Work</small>${esc(org)}</span></a>`)];
     return `<article class="sk-card" id="skill-${s.id}"><h4>${esc(s.name)}</h4>${s.blurb ? `<p>${esc(s.blurb)}</p>` : ''}${items.length ? `<div class="evs">${items.join('')}</div>` : '<p class="sk-empty">Nothing linked yet.</p>'}</article>`; }).join('')}</div></section>`).join('');
   return page(`Skills — ${site.name}`, '', 'dark', `${topbar('', 'skills', 'index.html#about')}
 <main>

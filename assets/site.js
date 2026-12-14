@@ -175,3 +175,34 @@
     dispatchEvent(new CustomEvent('themechange', { detail: next }));
   });
 })();
+
+// ---------- About me: sections are pulled into view as you scroll down ----------
+// Each piece starts slightly off to one side and slides in when it reaches the screen; headings rise word by
+// word, and the career line draws itself as you scroll. Skipped for "reduce motion" (and in edit mode, by CSS).
+(function () {
+  const root = document.querySelector('.home .about');
+  if (!root || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const tag = (els, type, step = 90, extra) => [...els].forEach((el, i) => { el.dataset.in = type; el.style.setProperty('--d', i * step + 'ms'); extra?.(el, i); });
+  // headings: one masked span per word
+  root.querySelectorAll('.hi, .sub-h').forEach(hd => {
+    hd.innerHTML = hd.textContent.trim().split(/\s+/).map((w, i) => `<span class="w"><i style="--d:${i * 70}ms">${w}</i></span>`).join(' ');
+    hd.dataset.in = 'words';
+  });
+  root.querySelectorAll('.about-sub-in > .eyebrow').forEach(e => { e.dataset.in = 'up'; });
+  tag(root.querySelectorAll('.bio, .avail, .about-r'), 'up', 120);
+  root.querySelectorAll('.tl-org').forEach(org => { org.dataset.in = 'left'; tag(org.querySelectorAll('.tl-roles li'), 'left', 90); });
+  tag(root.querySelectorAll('.hobbies li'), 'rise', 140, (el, i) => el.style.setProperty('--r', ['-5deg', '4deg', '-3deg'][i % 3]));
+  tag(root.querySelectorAll('.about-block'), 'rise', 120, (el, i) => el.style.setProperty('--r', i % 2 ? '3deg' : '-3deg'));
+  const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
+    { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
+  root.querySelectorAll('[data-in]').forEach(el => io.observe(el));
+  // the timeline's line fills in as you scroll past it
+  const tl = root.querySelector('.tl');
+  if (tl) {
+    let queued = false;
+    const draw = () => { queued = false; const r = tl.getBoundingClientRect(); tl.style.setProperty('--p', Math.min(1, Math.max(0, (innerHeight * 0.8 - r.top) / r.height)).toFixed(3)); };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true });
+    addEventListener('resize', draw); draw();
+  }
+  root.classList.add('motion');
+})();
