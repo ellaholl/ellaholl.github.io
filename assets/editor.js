@@ -13,7 +13,7 @@ const h = (tag, attrs = {}, ...kids) => {
   return el;
 };
 const NAMES = { cover: 'Cover', skills: 'Skills' };
-const label = n => NAMES[n] || (n.startsWith('scrap-') ? 'Chapter' : n[0].toUpperCase() + n.slice(1));
+const label = n => NAMES[n] || n[0].toUpperCase() + n.slice(1);
 
 document.body.classList.add('edit-on');
 window.__fitCollages?.(); // in edit mode the cover shows its whole canvas, not a screen-sized crop
@@ -196,7 +196,7 @@ function add(type, extra = {}) {
   if (type === 'shape') { p.shape = 'circle'; p.bg = '#F4B06A'; }
   if (type === 'text') { p.text = 'Text'; p.font = 'sans'; p.size = 32; p.color = S.name === 'creative' ? '#161412' : '#F2F2F0'; }
   if (type === 'tile') { p.text = 'Js'; p.label = 'JavaScript'; p.bg = '#232329'; p.color = '#F2F2F0'; p.shadow = true; }
-  if (type === 'badge') { p.text = DEFAULTS.badge.text; p.href = 'scrapbook.html'; }
+  if (type === 'badge') { p.text = DEFAULTS.badge.text; p.href = 'creative.html'; }
   snapshot();
   S.data.pieces.push(p); S.sel = S.data.pieces.length - 1;
   changed(); render();
@@ -299,7 +299,7 @@ function fillPanel() {
   if (p.type === 'badge') box.append(field(p, 'text', 'Text around the edge'), field(p, 'bg', 'Colour', 'color'));
   box.append(pageBlock(p));
   box.append(
-    field(p, 'href', 'Link (e.g. work/montserrat.html)'),
+    field(p, 'href', 'Link (e.g. creative/montserrat.html)'),
     field(p, 'caption', 'Caption on hover'),
     field(p, 'depth', 'Scroll drift', 'select', [[0, 'Still'], [1, 'Slow'], [2, 'Medium'], [3, 'Fast']]),
     field(p, 'rotate', 'Rotation (degrees)', 'number'),
@@ -454,7 +454,7 @@ function pageBlock(p) {
       box.append(
         h('p', { class: 'ed-tip' }, 'Opens its own page: ', h('b', {}, linked.title), ` · ${linked.sectionLabel}`, note),
         h('div', { class: 'ed-acts' },
-          h('button', { type: 'button', class: 'ed-cutbtn', onclick: () => openPage(p, linked.key) }, 'Edit page…'),
+          h('button', { type: 'button', class: 'ed-cutbtn', onclick: () => openPage({ piece: p, key: linked.key }) }, 'Edit page…'),
           h('a', { class: 'ed-btnlink', href: `/${linked.href}`, target: '_blank' }, 'View page ↗'),
           h('button', { type: 'button', onclick: () => { snapshot(); delete p.href; changed(); render(); } }, 'Unlink'),
         ));
@@ -465,110 +465,128 @@ function pageBlock(p) {
         h('option', { value: '' }, 'Link to an existing page…'),
         list.filter(x => !x.hidden && !x.draft).map(x => h('option', { value: x.href }, `${x.title}  ·  ${x.sectionLabel}`)));
       box.append(h('div', { class: 'ed-acts ed-acts-1' },
-        h('button', { type: 'button', class: 'ed-cutbtn', onclick: () => openPage(p, null) }, '+ Make a page for this'),
+        h('button', { type: 'button', class: 'ed-cutbtn', onclick: () => openPage({ piece: p }) }, '+ Make a page for this'),
         pick));
     }
   });
   return box;
 }
 
-async function openPage(piece, key) {
+// The fields each kind of page uses. Fields a page has but this list doesn't show are kept as they are.
+const FIELDS = [
+  ['title', 'Title'], ['date', 'Date (YYYY-MM-DD)'], ['summary', 'One-line summary'],
+  ['topic', 'Topic (groups notes, e.g. Data)', 'notes'],
+  ['skills', 'Skills (ids from content/skills.json, comma separated)', 'projects notes'],
+  ['role', 'Role', 'projects'], ['tools', 'Tools or camera (e.g. 35mm film)', 'projects creative'],
+  ['repo', 'Code link (GitHub)', 'projects'], ['demo', 'Live version link', 'projects'],
+  ['place', 'Place', 'creative'], ['images', 'All images, comma separated', 'creative'],
+  ['cover', 'Cover image', 'projects creative'], ['tags', 'Tags (comma separated)']];
+const NEW_BODY = {
+  notes: 'Explain the idea here. Markdown works: **bold**, [links](https://example.com), lists.\n\n## Diagram\n\n```mermaid\nflowchart LR\n  A[Idea] --> B[Next step]\n```',
+  other: 'Write about this here. Markdown works: **bold**, *italic*, [links](https://example.com), lists, and images like ![a photo](images/collage/your-photo.jpg).' };
+
+// Opens the page form: for a collage piece (piece), an existing page (key), or a new page in a section.
+async function openPage({ piece = null, key = null, section = null } = {}) {
   const { sections } = await posts(true);
   const usable = sections.filter(s => !s.hidden);
   let data;
   if (key) data = await (await fetch(`/__edit/post?key=${encodeURIComponent(key)}`)).json();
   else {
-    const img = piece.type === 'image' ? (piece.cutFrom || piece.src) : '';
-    const guess = (piece.caption || piece.alt || (img.split('/').pop() || '').replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ')).replace(/^\([a-z]\)\s*/i, '').split('·')[0].trim();
+    const img = piece?.type === 'image' ? (piece.cutFrom || piece.src) : '';
+    const guess = piece ? (piece.caption || piece.alt || (img.split('/').pop() || '').replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ')).replace(/^\([a-z]\)\s*/i, '').split('·')[0].trim() : '';
     // a photo on the cover most likely belongs in Creative; anything on a project collage, in Projects
-    const guessPlace = piece.type === 'image' && S.name === 'cover' ? 'creative:photography' : `projects:${S.name}`;
-    data = { section: (usable.find(s => s.id === guessPlace) || usable[0]).id,
-      meta: { title: guess ? guess[0].toUpperCase() + guess.slice(1) : '', date: new Date().toISOString().slice(0, 10), cover: img, tags: '' },
-      body: 'Write about this here. Markdown works: **bold**, *italic*, [links](https://example.com), lists, and images like ![a photo](images/collage/your-photo.jpg).' };
+    section ||= piece?.type === 'image' && S?.name === 'cover' ? 'creative:photography' : `projects:${S?.name}`;
+    section = (usable.find(s => s.id === section) || usable[0]).id;
+    data = { section, meta: { title: guess && guess[0].toUpperCase() + guess.slice(1), date: new Date().toISOString().slice(0, 10), cover: img },
+      body: NEW_BODY[section] || NEW_BODY.other };
   }
   const m = data.meta || {};
-  const inp = (key, label, attrs = {}) => h('label', { class: 'ed-row' }, h('span', {}, label), h('input', { type: 'text', value: m[key] || '', 'data-k': key, ...attrs }));
-  const sec = h('select', { 'data-sec': '' }, usable.map(s => h('option', { value: s.id, selected: s.id === data.section }, s.label)));
+  const sec = h('select', { onchange: show }, usable.map(s => h('option', { value: s.id, selected: s.id === data.section }, s.label)));
+  const rows = FIELDS.map(([k, text, only]) => h('label', { class: 'ed-row', 'data-only': only || false }, h('span', {}, text), h('input', { type: 'text', value: m[k] || '', 'data-k': k })));
+  function show() { const folder = sec.value.split(':')[0]; rows.forEach(r => { r.hidden = !!r.dataset.only && !r.dataset.only.split(' ').includes(folder); }); }
   const bodyIn = h('textarea', { class: 'ed-page-body', rows: 18 }, data.body || '');
   const draft = h('input', { type: 'checkbox', checked: /^(true|yes)$/i.test(m.draft || '') });
   const msg = h('span', { class: 'ed-tip' });
-  const close = () => modal.remove();
   async function savePage() {
-    const meta = {};
-    modal.querySelectorAll('[data-k]').forEach(i => { meta[i.dataset.k] = i.value; });
-    if (draft.checked) meta.draft = 'true';
+    const meta = { ...m, draft: draft.checked ? 'true' : '' };
+    modal.querySelectorAll('label:not([hidden]) [data-k]').forEach(i => { meta[i.dataset.k] = i.value; });
     if (!meta.title?.trim()) { msg.textContent = 'Give the page a title first.'; return; }
     msg.textContent = 'Saving…';
-    const r = await fetch('/__edit/post', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key, section: sec.value, meta: { ...m, ...meta }, body: bodyIn.value }) });
-    const out = await r.json();
-    if (!r.ok) { msg.textContent = out.error || 'Could not save the page.'; return; }
+    const out = await postPage({ key, section: sec.value, meta, body: bodyIn.value });
+    if (!out.ok) { msg.textContent = out.error || 'Could not save the page.'; return; }
+    if (!piece) { location.href = `/${out.href}?edit`; return; }
     if (piece.href !== out.href) { snapshot(); piece.href = out.href; changed(); }
     await posts(true);
-    close(); render();
+    modal.remove(); render();
     if (S.dirty) await save();
     status.textContent = `Saved ${out.file}. This piece now opens /${out.href}.`;
   }
   const modal = h('div', { class: 'ed-cut ed-pagemodal', role: 'dialog', 'aria-label': 'Page' },
     h('div', { class: 'ed-cut-bar' }, h('b', {}, key ? 'Edit page' : 'New page'), msg, h('span', { class: 'ed-cut-gap' }),
       key ? h('a', { class: 'ed-btnlink', href: `/${key}.html`, target: '_blank' }, 'View page ↗') : null,
-      h('button', { type: 'button', onclick: close }, 'Cancel'), h('button', { type: 'button', class: 'ed-cut-use', onclick: savePage }, 'Save page')),
+      h('button', { type: 'button', onclick: () => modal.remove() }, 'Cancel'), h('button', { type: 'button', class: 'ed-cut-use', onclick: savePage }, 'Save page')),
     h('div', { class: 'ed-page-grid' },
-      h('div', { class: 'ed-page-fields' },
-        inp('title', 'Title'), h('label', { class: 'ed-row' }, h('span', {}, 'Section'), sec),
-        inp('date', 'Date (YYYY-MM-DD)'), inp('tags', 'Tags (comma separated)'),
-        inp('summary', 'One-line summary'), inp('skills', 'Skills (ids from content/skills.json, comma separated)'),
-        inp('role', 'Role'), inp('tools', 'Tools or camera (e.g. 35mm film)'), inp('place', 'Place (creative work)'),
-        inp('images', 'All images, comma separated (creative work)'),
-        inp('cover', 'Cover image'),
-        m.cover ? h('img', { class: 'ed-page-cover', src: '/' + m.cover, alt: '' }) : null,
+      h('div', { class: 'ed-page-fields' }, rows[0], h('label', { class: 'ed-row' }, h('span', {}, 'Section'), sec), ...rows.slice(1),
+        m.cover && /\.(jpe?g|png|gif|webp|avif|svg)$/i.test(m.cover) ? h('img', { class: 'ed-page-cover', src: '/' + m.cover, alt: '' }) : null,
         h('label', { class: 'ed-row ed-check' }, h('span', {}, 'Draft (hide the page for now)'), draft)),
       h('label', { class: 'ed-row ed-page-text' }, h('span', {}, 'Page text (markdown)'), bodyIn)));
+  show();
   document.body.append(modal);
-  modal.querySelector('[data-k=title]').focus();
+  rows[0].querySelector('input').focus();
+}
+async function postPage(data) {
+  const r = await fetch('/__edit/post', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+  return { ...(await r.json()), ok: r.ok };
 }
 
-// ---- scrapbook chapters: add, rename, date, reorder, delete ----
-if (document.querySelector('.tl')) {
-  const getT = async () => (await fetch(`/content/timeline.json?ts=${Date.now()}`)).json();
-  const saveT = async t => {
-    const r = await fetch('/__edit/timeline', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(t) });
-    if (r.ok) location.reload(); else status.textContent = 'Could not save the timeline.';
-  };
-  function chapterForm(ev, isNew) {
-    const f = { title: ev.title || '', date: ev.date || new Date().toISOString().slice(0, 7), place: ev.place || '', note: ev.note || '' };
-    const inp = (k, label, ph) => h('label', { class: 'ed-row' }, h('span', {}, label), h('input', { type: 'text', value: f[k], placeholder: ph || '', 'data-k': k }));
-    const close = () => modal.remove();
-    const modal = h('div', { class: 'ed-cut ed-pagemodal ed-chapter', role: 'dialog', 'aria-label': 'Chapter' },
-      h('div', { class: 'ed-cut-bar' }, h('b', {}, isNew ? 'New chapter' : 'Edit chapter'), h('span', { class: 'ed-cut-gap' }),
-        isNew ? null : h('button', { type: 'button', class: 'ed-del', onclick: async () => {
-          if (!confirm(`Remove the chapter “${ev.title}” from the timeline? Its collage file stays in content/collages/.`)) return;
-          const t = await getT(); t.events = t.events.filter(x => x.id !== ev.id); saveT(t);
-        } }, 'Remove chapter'),
-        h('button', { type: 'button', onclick: close }, 'Cancel'),
-        h('button', { type: 'button', class: 'ed-cut-use', onclick: async () => {
-          modal.querySelectorAll('[data-k]').forEach(i => { f[i.dataset.k] = i.value.trim(); });
-          if (!f.title) return;
-          if (!/^\d{4}(-\d{2})?$/.test(f.date)) { alert('Use a date like 2026 or 2026-07.'); return; }
-          const t = await getT();
-          if (isNew) t.events.push({ id: f.title, ...f }); else Object.assign(t.events.find(x => x.id === ev.id), f);
-          saveT(t);
-        } }, 'Save chapter')),
-      h('div', { class: 'ed-chapter-fields' },
-        inp('title', 'Title', 'Summer in Lisbon'), inp('date', 'When (YYYY or YYYY-MM)', '2026-07'),
-        inp('place', 'Place (optional)'), inp('note', 'A line about it (optional)'),
-        h('p', { class: 'ed-tip' }, 'Chapters are sorted by date. Each one gets its own collage: save, then click “Edit … collage” on it to add photos.')));
-    document.body.append(modal);
-    modal.querySelector('[data-k=title]').focus();
+// ---- pages built from markdown (projects/, notes/, creative/): edit the text, and draw diagrams with a live preview ----
+const pageKey = $('main[data-page]')?.dataset.page, newIn = $('main[data-new]')?.dataset.new;
+const barBtn = (text, fn) => h('button', { type: 'button', class: 'ed-barbtn', onclick: fn }, text);
+if (pageKey) {
+  status.before(barBtn('✎ Edit this page', () => openPage({ key: pageKey })));
+  status.textContent = collages.length ? 'Edit the page text, a diagram, or a collage.' : 'Edit the page text, or click ✎ on a diagram to redraw it.';
+  const figs = document.querySelectorAll('.prose .diagram');
+  figs.forEach((f, i) => f.append(h('button', { type: 'button', class: 'ed-open', onclick: () => openDiagram(i) }, '✎ Edit diagram')));
+  $('.prose')?.after(h('button', { type: 'button', class: 'ed-open ed-adddia', onclick: () => openDiagram(figs.length) }, '+ Add a diagram'));
+}
+if (newIn) {
+  status.before(barBtn('+ New page', () => openPage({ section: newIn })));
+  if (!collages.length) status.textContent = 'Add a page here, or open one to edit it.';
+}
+
+// ```mermaid blocks in a page's markdown, in the order they appear on the page.
+const MERMAID = /^```mermaid[^\n]*\n([\s\S]*?)^```[^\n]*$/gm;
+const loadScript = src => new Promise((ok, no) => document.head.append(h('script', { src, onload: ok, onerror: no })));
+let previews = 0;
+
+async function openDiagram(i) {
+  const data = await (await fetch(`/__edit/post?key=${encodeURIComponent(pageKey)}`)).json();
+  const blocks = [...data.body.matchAll(MERMAID)], block = blocks[i];
+  if (!window.mermaid) { await loadScript('/assets/vendor/mermaid.min.js'); await loadScript('/assets/mermaid-init.js'); }
+  const code = h('textarea', { class: 'ed-page-body ed-dia-code', spellcheck: 'false', oninput: () => { clearTimeout(code.t); code.t = setTimeout(draw, 250); } },
+    block ? block[1].replace(/\n$/, '') : 'flowchart LR\n  A[Start] --> B{Decide}\n  B -->|yes| C[Do it]\n  B -->|no| D[Skip]');
+  const view = h('div', { class: 'ed-dia-view' }), msg = h('span', { class: 'ed-tip' });
+  async function draw() {
+    try {
+      await mermaid.parse(code.value);
+      view.innerHTML = (await mermaid.render(`ed-dia-${++previews}`, code.value)).svg;
+      view.classList.remove('ed-stale'); msg.textContent = '';
+    } catch (e) { view.classList.add('ed-stale'); msg.textContent = String(e.message || e).split('\n')[0]; }
   }
-  getT().then(t => {
-    for (const sec of document.querySelectorAll('.tl-ev')) {
-      const ev = t.events.find(x => x.id === sec.dataset.ev);
-      if (ev) sec.querySelector('.tl-head').append(h('button', { type: 'button', class: 'ed-open ed-chapbtn', onclick: () => chapterForm(ev, false) }, '✎ Edit chapter'));
-    }
-    const intro = document.querySelector('.tl-intro');
-    const order = h('select', { class: 'ed-order', onchange: async e => { const t2 = await getT(); t2.order = e.target.value; saveT(t2); } },
-      h('option', { value: 'newest-first', selected: t.order !== 'oldest-first' }, 'Newest first'),
-      h('option', { value: 'oldest-first', selected: t.order === 'oldest-first' }, 'Oldest first'));
-    intro.append(h('div', { class: 'ed-tl-tools' }, h('button', { type: 'button', class: 'ed-open ed-chapbtn', onclick: () => chapterForm({}, true) }, '+ Add a chapter'), order));
-  });
+  async function write(text) {
+    const at = block ? block.index : data.body.length, end = block ? at + block[0].length : at;
+    const piece = text == null ? '' : `${block ? '' : '\n\n'}\`\`\`mermaid\n${text.trim()}\n\`\`\``;
+    msg.textContent = 'Saving…';
+    const out = await postPage({ key: pageKey, section: data.section, meta: data.meta, body: data.body.slice(0, at) + piece + data.body.slice(end) });
+    if (out.ok) location.reload(); else msg.textContent = out.error || 'Could not save.';
+  }
+  const modal = h('div', { class: 'ed-cut ed-pagemodal', role: 'dialog', 'aria-label': 'Diagram' },
+    h('div', { class: 'ed-cut-bar' }, h('b', {}, block ? `Diagram ${i + 1}` : 'New diagram'), msg, h('span', { class: 'ed-cut-gap' }),
+      h('a', { class: 'ed-btnlink', href: 'https://mermaid.js.org/intro/syntax-reference.html', target: '_blank' }, 'Syntax help ↗'),
+      block ? h('button', { type: 'button', class: 'ed-del', onclick: () => confirm('Delete this diagram from the page?') && write(null) }, 'Delete') : null,
+      h('button', { type: 'button', onclick: () => modal.remove() }, 'Cancel'),
+      h('button', { type: 'button', class: 'ed-cut-use', onclick: () => write(code.value) }, 'Save diagram')),
+    h('div', { class: 'ed-page-grid ed-dia-grid' }, code, view));
+  document.body.append(modal);
+  code.focus(); draw();
 }

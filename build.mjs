@@ -269,7 +269,7 @@ ${items.length ? `<div class="cards">${items.map(p => projectCard(p, '')).join('
 </section>`;
   }).join('\n');
   return page(`Projects — ${site.name}`, '', 'dark', `${topbar('', 'projects', 'index.html#about')}
-<main>
+<main data-new="projects:${categories[0]?.id}">
 <header class="page-hero"><p class="eyebrow" style="color:${SECTIONS.projects.color}">Projects</p><h1>Things I've built and studied</h1><div class="chips">${chips}</div></header>
 ${secs}
 <div class="page-foot">${footer('')}</div>
@@ -286,7 +286,7 @@ function projectPage(p) {
   const pn = (q, dir) => q ? `<a class="nx${dir === 'next' ? ' nx-r' : ''}" href="${q.slug}.html"><span>${dir === 'next' ? 'Next →' : '← Previous'}</span><b>${esc(q.title)}</b></a>` : '<span></span>';
   const buttons = [[p.repo, 'Code on GitHub ↗'], [p.demo, 'Open the live version ↗']].filter(b => b[0]).map(([u, t]) => `<a class="btn" href="${esc(fixUrl(u))}">${t}</a>`).join('');
   return page(`${p.title} — ${site.name}`, '../', 'dark', `${topbar('../', 'projects', `../projects.html#${p.category}`)}
-<main class="pj" style="--c:${cat.color}">
+<main class="pj" style="--c:${cat.color}" data-page="projects/${p.slug}">
 <header class="pj-hero">
 <div class="pj-tags"><a class="pj-tag" href="../projects.html#${cat.id}" style="clip-path:${SHAPES.hexagon}">${esc(cat.label)}</a><span class="pj-meta">${esc(when(p.date))}</span></div>
 <h1>${esc(p.title)}</h1>
@@ -307,20 +307,7 @@ ${p.toc.length > 1 ? `<nav class="toc" aria-label="On this page"><p>On this page
 // ---------- skills.html + notes/<slug>.html ----------
 function mermaidScripts(base) {
   // Mermaid draws ```mermaid blocks as SVG. It is a big library, so only pages with diagrams load it.
-  return `<script src="${base}assets/vendor/mermaid.min.js"></script>
-<script>
-mermaid.initialize({ startOnLoad: true, theme: 'base', securityLevel: 'strict', flowchart: { curve: 'basis', htmlLabels: true },
-  themeVariables: { darkMode: true, background: '#16161A', fontFamily: 'Inter, system-ui, sans-serif', fontSize: '15px',
-    primaryColor: '#232329', primaryTextColor: '#F2F2F0', primaryBorderColor: '#B9A2FF', lineColor: '#A9A9B0',
-    secondaryColor: '#1F1A10', secondaryBorderColor: '#FFE27A', secondaryTextColor: '#F2F2F0',
-    tertiaryColor: '#16161A', tertiaryBorderColor: '#7EE0C3', tertiaryTextColor: '#F2F2F0',
-    clusterBkg: '#121216', clusterBorder: '#34343C', titleColor: '#F2F2F0', edgeLabelBackground: '#16161A',
-    actorBkg: '#232329', actorBorder: '#B9A2FF', actorTextColor: '#F2F2F0', signalColor: '#A9A9B0', signalTextColor: '#F2F2F0',
-    noteBkgColor: '#FFE27A', noteTextColor: '#3A2E00', noteBorderColor: '#FFE27A',
-    pie1: '#B9A2FF', pie2: '#7EE0C3', pie3: '#FFE27A', pie4: '#F4B06A', pie5: '#FFB3C7', pie6: '#7FC8D1',
-    pieTitleTextColor: '#F2F2F0', pieSectionTextColor: '#0E0E10', pieLegendTextColor: '#F2F2F0', pieStrokeColor: '#0E0E10' } });
-</script>
-`;
+  return `<script src="${base}assets/vendor/mermaid.min.js"></script>\n<script src="${base}assets/mermaid-init.js"></script>\n`;
 }
 function skillsPage() {
   const cl = collage('skills');
@@ -349,7 +336,7 @@ function notesPage() {
   const topics = [...new Set(notes.map(n => n.topic).filter(Boolean))];
   const chips = [`<button type="button" class="f-chip on" data-f="all">All <span>${notes.length}</span></button>`, ...topics.map(t => `<button type="button" class="f-chip" data-f="${slugify(t)}">${esc(t)} <span>${notes.filter(n => n.topic === t).length}</span></button>`)].join('');
   return page(`Notes — ${site.name}`, '', 'dark', `${topbar('', 'notes', 'index.html#about')}
-<main>
+<main data-new="notes">
 <header class="page-hero notes-hero"><p class="eyebrow" style="color:${SECTIONS.notes.color}">Notes</p><h1>Notes and diagrams</h1><p class="blurb">What I'm learning, drawn out as big diagrams. Open any diagram full screen to zoom in. Free to read and share.</p>${topics.length ? `<div class="f-chips f-dark" role="group" aria-label="Filter by topic">${chips}</div>` : ''}</header>
 <section class="notes-lib" aria-label="All notes">
 ${notes.length ? `<div class="notes-grid">${notes.map(n => noteCard(n, '').replace('<a class="note-card"', `<a class="note-card" data-medium="${slugify(n.topic || 'other')}"`)).join('')}</div>` : '<div class="empty">No notes yet. Add a markdown file to <code>content/notes/</code>.</div>'}
@@ -361,7 +348,7 @@ function notePage(n) {
   const i = notes.indexOf(n), prev = notes[i + 1], next = notes[i - 1];
   const pn = (q, dir) => q ? `<a class="nx${dir === 'next' ? ' nx-r' : ''}" href="${q.slug}.html"><span>${dir === 'next' ? 'Newer →' : '← Older'}</span><b>${esc(q.title)}</b></a>` : '<span></span>';
   return page(`${n.title} — ${site.name}`, '../', 'dark', `${topbar('../', 'notes', '../notes.html')}
-<main class="pj note" style="--c:#B9A2FF">
+<main class="pj note" style="--c:#B9A2FF" data-page="notes/${n.slug}">
 <header class="pj-hero">
 <div class="pj-tags"><a class="pj-tag" href="../notes.html" style="clip-path:${SHAPES.diamond};padding:8px 30px">Note</a><span class="pj-meta">${esc([n.topic, when(n.date)].filter(Boolean).join(' · '))}</span></div>
 <h1>${esc(n.title)}</h1>
@@ -384,7 +371,7 @@ function creativePage() {
   const grid = years.map(y => `<section class="cr-year" data-year="${esc(y)}" aria-label="${esc(y)}"><h2 class="cr-y">${esc(y)}</h2><div class="masonry">${works.filter(w => (w.year || '—') === y).map(w =>
     `<a class="work" data-medium="${w.medium}" href="creative/${w.slug}.html"><img src="${esc(w.cover)}" alt="${esc(w.title)}" loading="lazy"><span class="work-cap"><b>${esc(w.title)}</b><span>${esc([MEDIA.find(m => m.id === w.medium).label, w.place].filter(Boolean).join(' · '))}${w.images.length > 1 ? ` · ${w.images.length} images` : ''}</span></span></a>`).join('')}</div></section>`).join('');
   return page(`Creative — ${site.name}`, '', 'paper', `${topbar('', 'creative', 'index.html#about', true)}
-<main class="cr">
+<main class="cr" data-new="creative:photography">
 <header class="cr-head"><p class="eyebrow">Creative</p><h1>Film, art, and everything in between</h1><div class="f-chips" role="group" aria-label="Filter">${chips}</div></header>
 ${works.length ? grid : '<div class="empty paper-empty">No work yet. Add a markdown file to <code>content/creative/</code>.</div>'}
 </main>
@@ -395,7 +382,7 @@ function workPage(w) {
   const pn = (q, dir) => q ? `<a class="cr-nx${dir === 'next' ? ' nx-r' : ''}" href="${q.slug}.html"><img src="../${esc(q.cover)}" alt=""><span><small>${dir === 'next' ? 'Newer →' : '← Older'}</small><b>${esc(q.title)}</b></span></a>` : '<span></span>';
   const meta = [MEDIA.find(m => m.id === w.medium).label, w.place, when(w.date), w.tools].filter(Boolean);
   return page(`${w.title} — ${site.name}`, '../', 'paper', `${topbar('../', 'creative', '../creative.html', true)}
-<main class="cr-work">
+<main class="cr-work" data-page="creative/${w.slug}">
 <header class="cr-work-head"><p class="eyebrow">${esc(meta.join(' · '))}</p><h1>${esc(w.title)}</h1>${w.summary ? `<p class="cr-sum">${esc(w.summary)}</p>` : ''}</header>
 <div class="cr-images">${w.images.map(src => `<figure><img src="../${esc(src)}" alt="${esc(w.title)}" loading="lazy" data-zoom></figure>`).join('')}</div>
 ${w.html.trim() ? `<article class="prose cr-text">${w.html}</article>` : ''}
@@ -420,6 +407,4 @@ writeFileSync(join(root, 'creative.html'), creativePage());
 writeFolder('projects', projects, projectPage);
 writeFolder('notes', notes, notePage);
 writeFolder('creative', works, workPage);
-for (const old of ['scrapbook.html']) if (existsSync(join(root, old))) rmSync(join(root, old)); // replaced by creative.html
-if (existsSync(join(root, 'work'))) rmSync(join(root, 'work'), { recursive: true }); // project pages moved to projects/
 console.log(`Built index, projects (${projects.length}), skills, notes (${notes.length}), creative (${works.length} works).`);

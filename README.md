@@ -1,7 +1,7 @@
 # Ella Holl portfolio · ellaholl.github.io
 
 A static site: everything is built from the `content/` folder into plain HTML that GitHub Pages serves.
-Collages are edited visually in a local edit mode that only runs on your computer.
+Collages, pages and diagrams are edited visually in a local edit mode that only runs on your computer.
 
 ## The site
 
@@ -88,6 +88,11 @@ Copy `content/creative/_template.md` into `content/creative/`. One file is one w
    **Link to an existing page…**, or on a linked piece **Edit page…**, **View page ↗** or **Unlink**.
 7. Press **Save** (or Cmd+S).
 
+**Pages and diagrams.** On a project, note or creative page, the edit bar has **✎ Edit this page** (title, fields and
+markdown text). Each diagram gets **✎ Edit diagram**: write Mermaid on the left and see it drawn on the right as you
+type; **Save diagram** writes it back into the page's markdown. **+ Add a diagram** adds one at the end of the page.
+On the Notes, Projects and Creative pages, **+ New page** starts a new page there.
+
 Keys: arrows nudge (Shift = 10px) · Delete removes · Cmd+D duplicates · `[` `]` change layer order · Cmd+Z undo.
 On a Mac, dropped photos are shrunk to at most 2000px and HEIC photos become JPEG.
 
@@ -121,7 +126,7 @@ git push                      # this publishes ellaholl.github.io
 content/            site.json, skills.json, projects/, notes/, creative/, collages/
 images/             images; images/collage/ holds collage photos, images/notes/ diagram exports
 projects/<name>/    extra files a project page embeds (e.g. projects/coffee-rewards/, the dashboard)
-assets/             site.css, site.js, collage-render.js (shared), editor.js + editor.css (local only), vendor/mermaid
+assets/             site.css, site.js, collage-render.js (shared), mermaid-init.js (diagram colours), editor.js + editor.css (local only), vendor/mermaid
 build.mjs           builds every page
 dev.mjs             local server: live view, edit mode, production preview
 archive/            the older version of the site, kept for reference

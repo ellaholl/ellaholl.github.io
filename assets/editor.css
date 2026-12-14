@@ -72,9 +72,13 @@
 .ed-pagemodal .ed-row input, .ed-pagemodal .ed-row select, .ed-pagemodal .ed-row textarea { width: 100%; padding: 8px 10px; border-radius: 7px; border: 1px solid #3A3631; background: #0E0E10; color: #EFE9DC; font: 13px Inter, sans-serif; }
 .ed-pagemodal .ed-row { display: flex; flex-direction: column; gap: 4px; color: #C9C2B6; }
 .ed-pagemodal .ed-check { flex-direction: row; align-items: center; justify-content: space-between; }
-.ed-chapbtn { position: static; margin-top: 16px; }
-.ed-tl-tools { display: flex; gap: 10px; align-items: center; margin-top: 16px; }
-.ed-order { padding: 9px 12px; border-radius: 999px; border: 1px solid #CFC6B3; background: #fff; font: 500 14px Inter, sans-serif; }
-.ed-chapter { inset: 12vh 25vw auto; border-radius: 16px; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
-.ed-chapter-fields { display: flex; flex-direction: column; gap: 12px; padding: 18px; }
-.ed-editing .tl-rail { display: none; }
+.ed-barbtn { padding: 6px 12px; border: 0; border-radius: 8px; background: #F4B06A; color: #161412; font: 600 13px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
+.edit-on .diagram { position: relative; }
+.ed-adddia { position: static; display: block; margin: 0 auto 48px; }
+.ed-dia-grid { grid-template-columns: minmax(300px, 2fr) 3fr; }
+.ed-dia-view { display: grid; place-items: center; min-height: 0; overflow: auto; padding: 24px; border-radius: 12px; background: #16161A; border: 1px solid #2A2A30; transition: opacity .2s; }
+.ed-dia-view svg { max-width: 100%; height: auto; }
+.ed-stale { opacity: .4; }
+.ed-pagemodal [hidden] { display: none !important; }
+.ed-dia-code { min-height: 0; padding: 14px; border-radius: 12px; border: 1px solid #3A3631; background: #0E0E10; color: #EFE9DC; resize: none; tab-size: 2; }
+.ed-pagemodal .ed-check input { width: auto; }

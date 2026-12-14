@@ -4,8 +4,9 @@
 //                     edit mode at http://localhost:4000/?edit (drag and drop collages, then Save)
 //   npm run preview   the exact files GitHub Pages will serve, no editor, no reload
 //
-// Edit mode only exists here, on your computer. Saving writes content/collages/<name>.json
-// and dropped images into images/collage/, then rebuilds the HTML. Publish by committing and pushing.
+// Edit mode only exists here, on your computer. Saving writes content/collages/<name>.json,
+// the markdown behind pages (content/projects|notes|creative/*.md) and dropped images into
+// images/collage/, then rebuilds the HTML. Publish by committing and pushing.
 import http from 'node:http';
 import { readFile, writeFile, mkdir, stat, unlink, readdir } from 'node:fs/promises';
 import { watch, existsSync } from 'node:fs';
@@ -38,8 +39,7 @@ function rebuildSoon() {
 const EDIT_TAGS = '<link rel="stylesheet" href="/assets/editor.css">\n<script type="module" src="/assets/editor.js"></script>\n';
 const RELOAD_TAG = '<script>new EventSource("/__dev/events").onmessage = () => location.reload();</script>\n';
 
-async function body(req, limit = 60e6) { return body_(req, limit); }
-async function body_(req, limit = 60e6) {
+async function body(req, limit = 60e6) {
   const chunks = []; let n = 0;
   for await (const c of req) { n += c.length; if (n > limit) throw new Error('too large'); chunks.push(c); }
   return Buffer.concat(chunks);
@@ -47,7 +47,7 @@ async function body_(req, limit = 60e6) {
 const send = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
 
 
-// ---- pages: list, read and write the markdown files behind work/<slug>.html ----
+// ---- pages: list, read and write the markdown files behind projects/, notes/ and creative/<slug>.html ----
 const slugify = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const KEYS = ['title', 'category', 'medium', 'topic', 'date', 'summary', 'skills', 'place', 'images', 'tags', 'role', 'tools', 'cover', 'label', 'labelcolor', 'repo', 'demo', 'draft'];
 function parseMd(text) {
@@ -96,7 +96,7 @@ async function getPost(req, res, url) {
   send(res, 200, { ...p, meta, body });
 }
 async function savePost(req, res) {
-  const { key, section, meta = {}, body = '' } = JSON.parse((await body_(req)).toString('utf8'));
+  const { key, section, meta = {}, body: text = '' } = JSON.parse((await body(req)).toString('utf8'));
   const where = await places(), { posts } = await allPosts();
   const place = where.find(w => w.id === section);
   if (!place) return send(res, 400, { error: 'unknown section' });
@@ -113,28 +113,10 @@ async function savePost(req, res) {
     if (post) await unlink(join(root, post.file)); // moved to another kind of page
   }
   quietUntil = Date.now() + 1500;
-  await writeFile(join(root, file), writeMd(meta, body));
+  await writeFile(join(root, file), writeMd(meta, text));
   const ok = build();
   console.log(`Saved ${file}`);
   send(res, ok ? 200 : 500, { ok, key: `${place.folder}/${slug}`, file, href: `${place.folder}/${slug}.html` });
-}
-
-// ---- scrapbook chapters (content/timeline.json) ----
-async function saveTimeline(req, res) {
-  const t = JSON.parse((await body_(req, 1e6)).toString('utf8'));
-  if (!Array.isArray(t.events)) return send(res, 400, { error: 'bad timeline' });
-  const ids = new Set();
-  for (const e of t.events) {
-    e.id = slugify(e.id || e.title || 'chapter') || 'chapter';
-    let id = e.id, n = 2; while (ids.has(id)) id = `${e.id}-${n++}`; e.id = id; ids.add(id);
-    for (const k of ['title', 'date', 'place', 'note']) e[k] = oneLine(e[k]);
-    const file = join(root, 'content/collages', `scrap-${e.id}.json`);
-    if (!existsSync(file)) await writeFile(file, JSON.stringify({ width: 1200, height: 560, pieces: [
-      { type: 'sticky', x: 80, y: 80, w: 240, h: 220, rotate: -4, text: '[Edit mode:\ndrop photos here]', depth: 2, shadow: true }] }, null, 2) + '\n');
-  }
-  quietUntil = Date.now() + 1500;
-  await writeFile(join(root, 'content/timeline.json'), JSON.stringify({ order: t.order === 'oldest-first' ? 'oldest-first' : 'newest-first', events: t.events }, null, 2) + '\n');
-  send(res, build() ? 200 : 500, { ok: true });
 }
 
 async function save(req, res) {
@@ -188,7 +170,6 @@ const server = http.createServer(async (req, res) => {
     if (!PREVIEW && req.method === 'POST' && url.pathname === '/__edit/save') return await save(req, res);
     if (!PREVIEW && req.method === 'POST' && url.pathname === '/__edit/upload') return await upload(req, res, url);
     if (!PREVIEW && url.pathname === '/__edit/posts') return send(res, 200, await allPosts());
-    if (!PREVIEW && req.method === 'POST' && url.pathname === '/__edit/timeline') return await saveTimeline(req, res);
     if (!PREVIEW && req.method === 'GET' && url.pathname === '/__edit/post') return await getPost(req, res, url);
     if (!PREVIEW && req.method === 'POST' && url.pathname === '/__edit/post') return await savePost(req, res);
     if (!PREVIEW && url.pathname === '/__dev/events') {

@@ -16,5 +16,5 @@ jobs:
       - run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add -A index.html projects.html skills.html creative.html projects notes creative
+          git add -A index.html projects.html skills.html notes.html creative.html projects notes creative
           git diff --staged --quiet || (git commit -m "Rebuild site" && git push)
