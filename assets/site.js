@@ -106,3 +106,72 @@
     document.querySelectorAll('.tl-ev').forEach(s => io.observe(s));
   }
 })();
+
+// ---------- creative gallery: filter by medium (also from #photography / #art / #life in the address) ----------
+(function () {
+  const chips = document.querySelectorAll('.f-chip');
+  if (!chips.length) return;
+  const apply = f => {
+    chips.forEach(c => c.classList.toggle('on', c.dataset.f === f));
+    document.querySelectorAll('.work').forEach(w => { w.hidden = f !== 'all' && w.dataset.medium !== f; });
+    document.querySelectorAll('.cr-year').forEach(y => { y.hidden = !y.querySelector('.work:not([hidden])'); });
+  };
+  chips.forEach(c => c.addEventListener('click', () => { apply(c.dataset.f); history.replaceState(null, '', c.dataset.f === 'all' ? location.pathname : '#' + c.dataset.f); }));
+  const fromHash = () => { const h = location.hash.slice(1); apply([...chips].some(c => c.dataset.f === h) ? h : 'all'); };
+  addEventListener('hashchange', fromHash); fromHash();
+})();
+
+// ---------- full-screen view for diagrams and images: scroll or pinch to zoom, drag to pan, Esc to close ----------
+(function () {
+  function open(src) {
+    const isImg = src.tagName === 'IMG';
+    const content = isImg ? Object.assign(new Image(), { src: src.currentSrc || src.src, alt: src.alt }) : src.querySelector('svg')?.cloneNode(true);
+    if (!content) return;
+    const box = document.createElement('div');
+    box.className = 'zoom' + (document.body.classList.contains('paper') ? ' paper-zoom' : '');
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Full screen view');
+    const inner = document.createElement('div'); inner.className = 'zoom-inner'; inner.append(content);
+    const bar = document.createElement('div'); bar.className = 'zoom-bar';
+    const tip = document.createElement('div'); tip.className = 'zoom-tip'; tip.textContent = 'scroll to zoom · drag to move · Esc to close';
+    let k = 1, x = 0, y = 0;
+    const set = () => { inner.style.transform = `translate(${x}px,${y}px) scale(${k})`; };
+    const fit = () => {
+      const w = isImg ? content.naturalWidth : (content.viewBox?.baseVal?.width || content.getBoundingClientRect().width);
+      const h = isImg ? content.naturalHeight : (content.viewBox?.baseVal?.height || content.getBoundingClientRect().height);
+      if (!isImg) { content.setAttribute('width', w); content.setAttribute('height', h); content.style.maxWidth = 'none'; }
+      k = Math.min((innerWidth - 48) / w, (innerHeight - 96) / h);
+      x = (innerWidth - w * k) / 2; y = (innerHeight - h * k) / 2; set();
+    };
+    const zoomAt = (f, cx, cy) => { const nk = Math.min(Math.max(k * f, 0.1), 12); x = cx - (cx - x) * nk / k; y = cy - (cy - y) * nk / k; k = nk; set(); };
+    const btn = (t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); bar.append(b); };
+    btn('−', () => zoomAt(1 / 1.3, innerWidth / 2, innerHeight / 2));
+    btn('+', () => zoomAt(1.3, innerWidth / 2, innerHeight / 2));
+    btn('Fit', fit);
+    btn('Close ✕', () => close());
+    box.addEventListener('wheel', e => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY); }, { passive: false });
+    const pts = new Map(); let last = null, pinch = null;
+    box.addEventListener('pointerdown', e => { box.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY]; });
+    box.addEventListener('pointermove', e => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoomAt(d / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch = d; return; }
+      x += e.clientX - last[0]; y += e.clientY - last[1]; last = [e.clientX, e.clientY]; set();
+    });
+    const up = e => { pts.delete(e.pointerId); pinch = null; const v = [...pts.values()][0]; if (v) last = v; };
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    const keys = e => { if (e.key === 'Escape') close(); };
+    function close() { box.remove(); bar.remove(); tip.remove(); removeEventListener('keydown', keys); document.documentElement.style.overflow = ''; }
+    addEventListener('keydown', keys);
+    box.append(inner); document.body.append(box, bar, tip);
+    document.documentElement.style.overflow = 'hidden';
+    if (isImg && !content.complete) content.onload = fit; else fit();
+    bar.querySelector('button:last-child').focus();
+  }
+  document.addEventListener('click', e => {
+    if (document.body.classList.contains('edit-on')) return;
+    const t = e.target.closest('[data-zoom]');
+    if (!t) return;
+    if (t.tagName !== 'IMG' && !e.target.closest('.zoom-btn')) return; // diagrams open from their button
+    e.preventDefault(); open(t);
+  });
+})();

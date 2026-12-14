@@ -1,8 +1,14 @@
 // Usage: node build.mjs
-// Reads content/ and writes the static site: index.html, scrapbook.html and work/<slug>.html.
-// A section with "hidden": true in content/sections.json is left off the site (its posts get no pages).
+// Reads content/ and writes the static site:
+//   index.html                 landing: the cover collage, then About me with links to the three sections
+//   projects.html              all projects, grouped by category (content/projects/categories.json)
+//   projects/<slug>.html       one page per content/projects/*.md
+//   skills.html                the skill map (content/skills.json) with the projects and notes behind each skill
+//   notes/<slug>.html          one page per content/notes/*.md (```mermaid blocks become diagrams)
+//   creative.html              the art portfolio: a filterable gallery of content/creative/*.md, by year
+//   creative/<slug>.html       one page per work or series
 // Collage layouts live in content/collages/*.json (edit them visually with `npm run dev`, then open /?edit).
-import { readFileSync, writeFileSync, readdirSync, existsSync, statSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderStage, esc } from './assets/collage-render.js';
@@ -10,34 +16,40 @@ import { renderStage, esc } from './assets/collage-render.js';
 const root = fileURLToPath(new URL('.', import.meta.url));
 const read = f => readFileSync(join(root, f), 'utf8');
 const json = f => JSON.parse(read(f));
+const slugify = s => String(s).toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const list = v => String(v || '').split(',').map(t => t.trim()).filter(Boolean);
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const when = d => { const [y, m] = String(d || '').split('-'); return m ? `${MONTHS[+m - 1] || ''} ${y}` : (y || ''); };
 
 // ---------- markdown ----------
-const slugify = s => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-
+// Every generated page except index/projects/skills/creative lives one folder down, so site-relative
+// links and images get "../".
+const fixUrl = u => /^(https?:|mailto:|#|\/|data:)/.test(u) ? u : '../' + u;
 function inline(s) {
   return esc(s)
-    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, src) => `<img src="${fixUrl(src)}" alt="${alt}" loading="lazy">`)
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, src) => `<img src="${fixUrl(src)}" alt="${alt}" loading="lazy" data-zoom>`)
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => /^javascript:/i.test(u) ? t : `<a href="${fixUrl(u)}">${t}</a>`)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*]+)\*/g, '<em>$1</em>');
 }
-// Project pages live one folder down (work/), so site-relative links and images need "../".
-const fixUrl = u => /^(https?:|mailto:|#|\/|data:)/.test(u) ? u : '../' + u;
-
 function markdown(src) {
   const out = [], toc = [], lines = src.split('\n');
-  let i = 0;
+  let i = 0, diagrams = 0;
   while (i < lines.length) {
     const l = lines[i];
     if (!l.trim()) { i++; continue; }
     if (l.startsWith('```')) {
-      const code = []; i++;
+      const lang = l.slice(3).trim(), code = []; i++;
       while (i < lines.length && !lines[i].startsWith('```')) code.push(lines[i++]);
-      i++; out.push(`<pre><code>${esc(code.join('\n'))}</code></pre>`); continue;
+      i++;
+      if (lang === 'mermaid') { // a diagram written as text, drawn in the browser by Mermaid
+        diagrams++;
+        out.push(`<figure class="diagram" data-zoom><div class="mermaid">${esc(code.join('\n'))}</div><button class="zoom-btn" type="button">Open full screen ⤢</button></figure>`);
+      } else out.push(`<pre><code>${esc(code.join('\n'))}</code></pre>`);
+      continue;
     }
-    // Raw HTML blocks (embeds, iframes) pass through untouched until a blank line.
-    if (/^\s*<[a-zA-Z!/]/.test(l)) {
+    if (/^\s*<[a-zA-Z!/]/.test(l)) { // raw HTML (embeds, iframes) passes through until a blank line
       const block = [];
       while (i < lines.length && lines[i].trim()) block.push(lines[i++]);
       out.push(block.join('\n')); continue;
@@ -61,12 +73,10 @@ function markdown(src) {
     while (i < lines.length && lines[i].trim() && !/^(```|#{1,3}\s|>|([-*]|\d+\.)\s|\s*<[a-zA-Z!/])/.test(lines[i])) p.push(lines[i++]);
     out.push(`<p>${inline(p.join(' '))}</p>`);
   }
-  return { html: out.join('\n'), toc };
+  return { html: out.join('\n'), toc, diagrams };
 }
-
 function parse(text) {
-  text = text.replace(/\r\n/g, '\n');
-  const m = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  const m = text.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
   if (!m) return null;
   const meta = {};
   for (const line of m[1].split('\n')) {
@@ -75,7 +85,6 @@ function parse(text) {
   }
   return { meta, body: m[2] };
 }
-
 function fallbackCover(title) {
   let h = 0; for (const c of title) h = (h * 31 + c.charCodeAt(0)) % 360;
   return `linear-gradient(145deg,hsl(${h},55%,42%),hsl(${(h + 60) % 360},60%,28%))`;
@@ -83,39 +92,48 @@ function fallbackCover(title) {
 
 // ---------- content ----------
 const site = json('content/site.json');
-const sections = json('content/sections.json').filter(s => !s.hidden);
-const work = sections.filter(s => s.group === 'work');
+const categoriesAll = json('content/projects/categories.json').categories;
+const categories = categoriesAll.filter(c => !c.hidden);
+const skillMap = json('content/skills.json');
+const skillById = new Map(skillMap.groups.flatMap(g => g.skills.map(s => [s.id, { ...s, group: g }])));
 const collage = name => existsSync(join(root, `content/collages/${name}.json`)) ? json(`content/collages/${name}.json`) : { width: 1344, height: 600, pieces: [] };
 
-const posts = [], seen = new Set(), known = new Set(json('content/sections.json').map(s => s.id)); // hidden sections count as known
-for (const d of readdirSync(join(root, 'content'))) {
-  const dir = join(root, 'content', d);
-  if (statSync(dir).isDirectory() && !known.has(d) && d !== 'collages') console.warn(`! content/${d} is not listed in content/sections.json, skipped`);
-}
-for (const sec of sections) {
-  const dir = join(root, 'content', sec.id);
-  if (!existsSync(dir)) continue;
+// Reads every content/<folder>/*.md (files starting with _ are templates) into one list per collection.
+function collection(folder, extra) {
+  const dir = join(root, 'content', folder), out = [];
+  if (!existsSync(dir)) return out;
   for (const f of readdirSync(dir).filter(f => f.endsWith('.md') && !f.startsWith('_'))) {
-    const parsed = parse(readFileSync(join(dir, f), 'utf8'));
-    if (!parsed || !parsed.meta.title) { console.warn(`! ${sec.id}/${f}: needs a --- front matter block with a title, skipped`); continue; }
+    const parsed = parse(read(`content/${folder}/${f}`));
+    if (!parsed || !parsed.meta.title) { console.warn(`! ${folder}/${f}: needs a --- front matter block with a title, skipped`); continue; }
     const { meta, body } = parsed;
     if (/^(true|yes)$/i.test(meta.draft || '')) continue;
-    let slug = slugify(basename(f, '.md'));
-    if (seen.has(slug)) slug = `${sec.id}-${slug}`;
-    seen.add(slug);
-    const date = meta.date || '';
-    const md = markdown(body);
-    posts.push({
-      slug, section: sec.id, title: meta.title, date, year: date.slice(0, 4),
-      tags: (meta.tags || '').split(',').map(t => t.trim()).filter(Boolean),
-      role: meta.role || '', tools: meta.tools || '', summary: meta.summary || '',
-      cover: meta.cover || fallbackCover(meta.title), label: meta.label || '', labelColor: meta.labelcolor || '#ffffff',
-      html: md.html, toc: md.toc
-    });
+    const date = meta.date || '', md = markdown(body);
+    const item = {
+      slug: slugify(basename(f, '.md')), file: `content/${folder}/${f}`, title: meta.title, date, year: date.slice(0, 4),
+      summary: meta.summary || '', tags: list(meta.tags), skills: list(meta.skills), role: meta.role || '', tools: meta.tools || '',
+      cover: meta.cover || '', label: meta.label || '', labelColor: meta.labelcolor || '#ffffff', ...md, meta
+    };
+    for (const s of item.skills) if (!skillById.has(s)) console.warn(`! ${folder}/${f}: skill "${s}" is not in content/skills.json`);
+    const kept = extra(item, meta);
+    if (kept) out.push(kept);
   }
+  return out.sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.title.localeCompare(b.title));
 }
-posts.sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.title.localeCompare(b.title));
-const inSec = id => posts.filter(p => p.section === id);
+const projects = collection('projects', (p, meta) => {
+  const cat = categoriesAll.find(c => c.id === meta.category);
+  if (!cat) { console.warn(`! ${p.file}: category "${meta.category}" is not in content/projects/categories.json, skipped`); return null; }
+  if (cat.hidden) return null;
+  return { ...p, category: cat.id, cover: p.cover || fallbackCover(p.title), repo: meta.repo || '', demo: meta.demo || '' };
+});
+const notes = collection('notes', (n, meta) => ({ ...n, topic: meta.topic || '' }));
+const MEDIA = [{ id: 'photography', label: 'Photography' }, { id: 'art', label: 'Art' }, { id: 'life', label: 'Life' }];
+const works = collection('creative', (w, meta) => {
+  const images = list(meta.images);
+  const cover = w.cover || images[0] || '';
+  return { ...w, medium: MEDIA.some(m => m.id === meta.medium) ? meta.medium : 'art', place: meta.place || '', cover, images: images.length ? images : (cover ? [cover] : []) };
+});
+const inCat = id => projects.filter(p => p.category === id);
+const evidence = id => ({ projects: projects.filter(p => p.skills.includes(id)), notes: notes.filter(n => n.skills.includes(id)), works: works.filter(w => w.skills.includes(id)) });
 
 // ---------- shared bits ----------
 const SHAPES = {
@@ -127,9 +145,16 @@ const SHAPES = {
 };
 // How far each hover shape reaches past its tab. Kept small vertically so the shape stays inside the
 // 72px top bar (it sits at the top of the window, so anything taller would be cut off).
-const INSET = { hexagon: '-6px -14px', burst: '-10px -24px', slant: '-6px -16px', diamond: '-12px -30px', arrow: '-6px -18px' };
+const INSET = { hexagon: '-6px -14px', burst: '-10px -24px', slant: '-6px -16px', diamond: '-12px -20px', arrow: '-6px -18px' };
 const TILT = { hexagon: '-3deg', burst: '4deg', slant: '-2deg', diamond: '0deg', arrow: '3deg' };
 const tw = (shape, color) => `--c:${color};--s:${SHAPES[shape]};--in:${INSET[shape]};--r:${TILT[shape]}`;
+// The three sections, plus About me, in the top bar.
+const SECTIONS = {
+  skills: { label: 'Skills', href: 'skills.html', color: '#B9A2FF', shape: 'diamond' },
+  projects: { label: 'Projects', href: 'projects.html', color: '#7EE0C3', shape: 'hexagon' },
+  creative: { label: 'Creative', href: 'creative.html', color: '#F4B06A', shape: 'burst' }
+};
+const isImage = c => c && !/gradient\(|^#|^rgb|^hsl/.test(c);
 
 function head(title, base, extra = '') {
   return `<!DOCTYPE html>
@@ -144,63 +169,66 @@ function head(title, base, extra = '') {
 <link rel="stylesheet" href="${base}assets/site.css">
 ${extra}</head>`;
 }
-
 function nav(base, current) {
-  const tabs = work.map(s => {
-    const list = inSec(s.id);
-    const links = list.map(p => `<a href="${base}work/${p.slug}.html">${esc(p.title)}<span>${esc(p.year)}</span></a>`).join('');
-    const dd = `<div class="dd">${links || '<p class="dd-empty">Coming soon</p>'}<a class="dd-all" href="${base}index.html#${s.id}">See the whole section →</a></div>`;
-    return `<div class="tw" style="${tw(s.shape, s.color)}"><a class="tab${current === s.id ? ' on' : ''}" href="${base}index.html#${s.id}">${esc(s.label)}</a>${dd}</div>`;
-  }).join('\n');
-  const about = `<div class="tw" style="${tw('arrow', '#FFB3C7')}"><a class="tab" href="${base}index.html#about">About me</a><div class="dd dd-r"><a href="${base}index.html#about">Bio</a><a href="${base}scrapbook.html">Scrapbook</a><a href="mailto:${esc(site.email)}">Email me</a>${site.links.filter(l => /résumé|resume|linkedin/i.test(l.label)).map(l => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}</div></div>`;
+  const ddLinks = {
+    skills: skillMap.groups.map(g => `<a href="${base}skills.html#group-${g.id}">${esc(g.label)}<span>${g.skills.length}</span></a>`).join('') + `<a href="${base}skills.html#notes">Notes<span>${notes.length}</span></a>`,
+    projects: projects.map(p => `<a href="${base}projects/${p.slug}.html">${esc(p.title)}<span>${esc(p.year)}</span></a>`).join('') || '<p class="dd-empty">Coming soon</p>',
+    creative: MEDIA.map(m => `<a href="${base}creative.html#${m.id}">${m.label}<span>${works.filter(w => w.medium === m.id).length}</span></a>`).join('')
+  };
+  const allLabel = { skills: 'The whole skill map →', projects: 'All projects →', creative: 'All creative work →' };
+  const tabs = Object.entries(SECTIONS).map(([id, s]) =>
+    `<div class="tw" style="${tw(s.shape, s.color)}"><a class="tab${current === id ? ' on' : ''}" href="${base}${s.href}"${current === id ? ' aria-current="page"' : ''}>${s.label}</a><div class="dd">${ddLinks[id]}<a class="dd-all" href="${base}${s.href}">${allLabel[id]}</a></div></div>`).join('\n');
+  const about = `<div class="tw" style="${tw('arrow', '#FFB3C7')}"><a class="tab" href="${base}index.html#about">About me</a><div class="dd dd-r"><a href="${base}index.html#about">Bio</a><a href="mailto:${esc(site.email)}">Email me</a>${site.links.filter(l => /résumé|resume|linkedin/i.test(l.label)).map(l => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}</div></div>`;
   return `<nav class="tabs" aria-label="Sections">${tabs}\n${about}</nav>`;
 }
-
-function topbar(base, current, backHref) {
+function topbar(base, current, backHref, paper) {
   const back = backHref ? `<a class="back" href="${backHref}" aria-label="Go back" title="Back"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>` : '';
-  return `<header class="bar">
+  return `<header class="bar${paper ? ' bar-paper' : ''}">
 <div class="bar-l">${back}<a href="${base}index.html#top" class="eh-name">${esc(site.name)}</a></div>
 ${nav(base, current)}
 </header>`;
 }
+const thumb = (cover, label, labelColor, base) => isImage(cover)
+  ? `<div class="thumb"><img src="${base}${esc(cover)}" alt="" loading="lazy"></div>`
+  : `<div class="thumb" style="background:${esc(cover)}">${label ? `<span class="thumb-label" style="color:${esc(labelColor)}">${esc(label)}</span>` : ''}</div>`;
+const skillChips = (ids, base, cls = '') => ids.filter(id => skillById.has(id)).map(id => { const s = skillById.get(id); return `<a class="chip${cls}" href="${base}skills.html#skill-${id}" style="--dot:${s.group.color}">${esc(s.name)}</a>`; }).join('');
+const projectCard = (p, base) => `<article class="card" id="${p.slug}"><a class="card-link" href="${base}projects/${p.slug}.html">${thumb(p.cover, p.label, p.labelColor, base)}<div class="card-t"><h3>${esc(p.title)}</h3><span>${esc(p.year)}</span></div>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}</a>${p.skills.length ? `<div class="chips">${skillChips(p.skills.slice(0, 4), base)}</div>` : ''}</article>`;
+const noteCard = (n, base) => `<a class="note-card" href="${base}notes/${n.slug}.html"><span class="note-meta">${esc([n.topic, when(n.date)].filter(Boolean).join(' · '))}</span><b>${esc(n.title)}</b>${n.summary ? `<span class="note-sum">${esc(n.summary)}</span>` : ''}<span class="note-foot">${n.diagrams ? `${n.diagrams} diagram${n.diagrams > 1 ? 's' : ''}` : 'Read'} →</span></a>`;
+const footer = base => `<p class="legal">© ${new Date().getFullYear()} ${esc(site.name)} · <a href="${base}index.html#top">Back to top ↑</a></p>`;
+const page = (title, base, bodyClass, inner, extraHead = '', scripts = '') => `${head(title, base, extraHead)}
+<body class="${bodyClass}">
+<div id="top"></div>
+${inner}
+<script src="${base}assets/site.js" defer></script>
+${scripts}</body>
+</html>
+`;
 
-const thumb = (p, base) => /gradient\(|^#|^rgb|^hsl/.test(p.cover)
-  ? `<div class="thumb" style="background:${esc(p.cover)}">${p.label ? `<span class="thumb-label" style="color:${esc(p.labelColor)}">${esc(p.label)}</span>` : ''}</div>`
-  : `<div class="thumb"><img src="${base}${esc(p.cover)}" alt="" loading="lazy"></div>`;
-
-const card = (p, base) => `<a class="card" id="${p.slug}" href="${base}work/${p.slug}.html">${thumb(p, base)}<div class="card-t"><h3>${esc(p.title)}</h3><span>${esc(p.year)}</span></div><p>${esc(p.tags.slice(0, 3).join(' · '))}</p></a>`;
-
-const footer = (base) => `<p class="legal">© ${new Date().getFullYear()} ${esc(site.name)} · <a href="${base}index.html#top">Back to top ↑</a></p>`;
-
-// ---------- index.html ----------
+// ---------- index.html: the cover, then About me with the three sections ----------
 function indexPage() {
   const cover = collage('cover');
-  const secs = work.map((s, n) => {
-    const list = inSec(s.id), c = collage(s.id);
-    return `<section id="${s.id}" class="sec" aria-labelledby="${s.id}-t">
-<div class="collage bg" data-collage="${s.id}" data-w="${c.width || 1344}" data-h="${c.height || 900}">${renderStage(c)}</div>
-<div class="sec-in">
-<div class="sec-hero"><p class="eyebrow">${String(n + 1).padStart(2, '0')} · ${list.length ? list.length + (list.length === 1 ? ' project' : ' projects') : 'coming soon'}</p><h2 id="${s.id}-t">${esc(s.label)}</h2><p class="blurb">${esc(s.blurb || '')}</p></div>
-${list.length ? `<div class="cards">${list.map(p => card(p, '')).join('')}</div>` : `<div class="empty">Nothing here yet. Add a markdown file to <code>content/${s.id}/</code> and it will show up here.</div>`}
-</div>
-</section>`;
-  }).join('\n');
   const letters = [...site.name].map((ch, i) => ch === ' ' ? '<span class="sp"></span>' : `<span class="ltr" style="--i:${i};color:${['#7EE0C3', '#FFE27A', '#7FC8D1', '#F4B06A', '#FFB3C7', '#B9A2FF'][i % 6]}">${esc(ch)}</span>`).join('');
-  return `${head(site.name, '')}
-<body class="dark">
-<div id="top"></div>
-${topbar('', '')}
+  const skillsCount = skillMap.groups.reduce((n, g) => n + g.skills.length, 0);
+  const explore = [
+    ['skills', `${skillsCount} skills · ${notes.length} note${notes.length === 1 ? '' : 's'}`, 'A map of what I can do, linked to the projects and notes that show it.',
+      `<span class="ex-chips">${skillMap.groups.slice(0, 5).map(g => `<i style="background:${g.color}">${esc(g.label)}</i>`).join('')}</span>`],
+    ['projects', `${projects.length} project${projects.length === 1 ? '' : 's'}`, categories.map(c => c.label).join(', ') + '.',
+      `<span class="ex-pics">${projects.slice(0, 3).map(p => isImage(p.cover) ? `<img src="${esc(p.cover)}" alt="">` : `<i style="background:${esc(p.cover)}"></i>`).join('')}</span>`],
+    ['creative', `${works.length} work${works.length === 1 ? '' : 's'}`, 'Film photography, art and life, in a gallery by year.',
+      `<span class="ex-pics">${works.slice(0, 3).map(w => `<img src="${esc(w.cover)}" alt="">`).join('')}</span>`]
+  ].map(([id, count, text, preview]) => { const s = SECTIONS[id];
+    return `<a class="ex" href="${s.href}" style="--c:${s.color};--s:${SHAPES[s.shape]}"><span class="ex-shape"></span><span class="ex-top"><b>${s.label}</b><span class="ex-count">${count}</span></span><span class="ex-text">${esc(text)}</span>${preview}<span class="ex-go">Open ${s.label.toLowerCase()} →</span></a>`; }).join('');
+  return page(site.name, '', 'dark', `${topbar('', '')}
 <section class="cover" aria-label="Cover">
 <div class="collage flow fill" data-collage="cover" data-w="${cover.width}" data-h="${cover.height}">${renderStage(cover)}</div>
-<a class="scroll-cue" href="#${work[0].id}">Scroll ↓</a>
+<a class="scroll-cue" href="#about">Scroll ↓</a>
 </section>
 <p class="big-name" aria-hidden="true">${esc(site.name)}</p>
 <main>
-${secs}
 <section id="about" class="about" aria-labelledby="about-t">
 <div class="about-in">
 <div class="about-l">
-<p class="eyebrow">${String(work.length + 1).padStart(2, '0')} · About me</p>
+<p class="eyebrow">About me</p>
 <h2 id="about-t" aria-label="${esc(site.name)}">${letters}</h2>
 <p class="hi">Hi, I'm ${esc(site.name.split(' ')[0])}.</p>
 <p class="bio">${esc(site.bio)}</p>
@@ -211,113 +239,167 @@ ${secs}
 <a class="mail" href="mailto:${esc(site.email)}">${esc(site.email)}</a>
 <div class="links">${site.links.map(l => `<a href="${esc(l.href)}">${esc(l.label)} ↗</a>`).join('')}</div>
 </div>
-<a class="otc" href="scrapbook.html"><span><span class="eyebrow">Scrapbook</span><span class="otc-t">${esc(site.scrapbook)}</span></span><span class="otc-pics"><img src="images/collage/oregon.jpg" alt=""><img src="images/collage/montserrat.jpg" alt=""><span class="otc-planet"></span></span></a>
+<nav class="explore" aria-label="Explore">${explore}</nav>
 ${footer('')}
 </div>
 </section>
-</main>
-<script src="assets/site.js" defer></script>
-</body>
-</html>
-`;
+</main>`);
 }
 
-// ---------- scrapbook.html ----------
-// content/timeline.json lists the chapters of your life; each has its own collage, content/collages/scrap-<id>.json.
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const when = d => { const [y, m] = String(d || '').split('-'); return m ? `${MONTHS[+m - 1] || ''} ${y}` : (y || ''); };
-function timeline() {
-  const t = existsSync(join(root, 'content/timeline.json')) ? json('content/timeline.json') : { events: [] };
-  const evs = [...(t.events || [])].filter(e => e.id).sort((a, b) => String(a.date).localeCompare(String(b.date)));
-  if (t.order !== 'oldest-first') evs.reverse();
-  return evs;
-}
-function creativePage() {
-  const c = collage('creative');
-  const evs = timeline();
-  const years = [];
-  for (const e of evs) { const y = String(e.date || '').slice(0, 4) || '—'; if (!years.length || years.at(-1).year !== y) years.push({ year: y, evs: [] }); years.at(-1).evs.push(e); }
-  const rail = `<nav class="tl-rail" aria-label="Timeline">
-<a class="tl-top" href="#top">Everything</a>
-${years.map(y => `<div class="tl-year"><span class="tl-y">${esc(y.year)}</span>${y.evs.map(e => `<a href="#ev-${esc(e.id)}"><i></i><span>${esc(e.title)}</span><small>${esc(when(e.date).replace(/ \d{4}$/, ''))}</small></a>`).join('')}</div>`).join('\n')}
-</nav>`;
-  const chapters = evs.map(e => {
-    const cc = collage(`scrap-${e.id}`);
-    if (!cc.width || cc.width === 1344) cc.width = 1200;
-    return `<section class="tl-ev" id="ev-${esc(e.id)}" data-ev="${esc(e.id)}" aria-labelledby="ev-${esc(e.id)}-t">
-<header class="tl-head"><p class="tl-when">${esc(when(e.date))}${e.place ? ` · ${esc(e.place)}` : ''}</p><h2 id="ev-${esc(e.id)}-t">${esc(e.title)}</h2>${e.note ? `<p class="tl-note">${esc(e.note)}</p>` : ''}</header>
-<div class="collage flow stack-mobile" data-collage="scrap-${esc(e.id)}" data-w="${cc.width}" data-h="${cc.height}" style="aspect-ratio:${cc.width}/${cc.height}">${renderStage(cc)}</div>
+// ---------- projects.html ----------
+function projectsPage() {
+  const chips = categories.map(c => `<a class="chip chip-lg" href="#${c.id}" style="--dot:${c.color}">${esc(c.label)} <span>${inCat(c.id).length}</span></a>`).join('');
+  const secs = categories.map((c, n) => {
+    const items = inCat(c.id), cl = collage(c.id);
+    return `<section id="${c.id}" class="sec" aria-labelledby="${c.id}-t">
+<div class="collage bg" data-collage="${c.id}" data-w="${cl.width || 1344}" data-h="${cl.height || 900}">${renderStage(cl)}</div>
+<div class="sec-in">
+<div class="sec-hero"><p class="eyebrow">${String(n + 1).padStart(2, '0')} · ${items.length ? items.length + (items.length === 1 ? ' project' : ' projects') : 'coming soon'}</p><h2 id="${c.id}-t">${esc(c.label)}</h2><p class="blurb">${esc(c.blurb || '')}</p></div>
+${items.length ? `<div class="cards">${items.map(p => projectCard(p, '')).join('')}</div>` : `<div class="empty">Nothing here yet. Add a markdown file to <code>content/projects/</code> with <code>category: ${c.id}</code>.</div>`}
+</div>
 </section>`;
   }).join('\n');
-  return `${head(`Scrapbook — ${site.name}`, '')}
-<body class="paper">
-<div id="top"></div>
-<header class="bar bar-paper">
-<div class="bar-l"><a href="index.html" class="eh-name">${esc(site.name)}</a></div>
-<a class="pill" href="index.html">← Back to my work</a>
-</header>
-<div class="tl">
-${rail}
-<main class="tl-main">
-<div class="creative">
-<div class="cr-title"><p class="eyebrow">Film, art, and everything in between</p><h1>Scrap<br>book</h1></div>
-<div class="collage flow stack-mobile" data-collage="creative" data-w="${c.width}" data-h="${c.height}" style="aspect-ratio:${c.width}/${c.height}">${renderStage(c)}</div>
-</div>
-<div class="tl-intro"><p class="eyebrow">Timeline</p><h2>Chapters</h2></div>
-${chapters}
-</main>
-</div>
-<footer class="cr-foot"><a href="index.html">← Back to my work</a><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></footer>
-<script src="assets/site.js" defer></script>
-</body>
-</html>
-`;
+  return page(`Projects — ${site.name}`, '', 'dark', `${topbar('', 'projects', 'index.html#about')}
+<main>
+<header class="page-hero"><p class="eyebrow" style="color:${SECTIONS.projects.color}">Projects</p><h1>Things I've built and studied</h1><div class="chips">${chips}</div></header>
+${secs}
+<div class="page-foot">${footer('')}</div>
+</main>`);
 }
 
-// ---------- work/<slug>.html ----------
+// ---------- projects/<slug>.html ----------
 function projectPage(p) {
-  const sec = sections.find(s => s.id === p.section);
-  const isWork = sec.group === 'work';
-  const color = sec.color || '#F4B06A', shape = sec.shape || 'slant';
-  const sib = inSec(p.section), i = sib.indexOf(p);
-  const prev = sib[i - 1], next = sib[i + 1];
-  const backHref = isWork ? `../index.html#${p.section}` : '../scrapbook.html';
-  const facts = [['Role', p.role], ['Tools', p.tools], ['Year', p.year], ['Tags', p.tags.join(', ')]].filter(f => f[1]);
-  const coverImg = /gradient|^#/.test(p.cover)
-    ? `<div class="pj-cover" style="background:${esc(p.cover)}">${p.label ? `<span class="thumb-label" style="color:${esc(p.labelColor)}">${esc(p.label)}</span>` : ''}</div>`
-    : `<div class="pj-cover"><img src="../${esc(p.cover)}" alt="${esc(p.title)}"></div>`;
+  const cat = categoriesAll.find(c => c.id === p.category);
+  const sib = inCat(p.category), i = sib.indexOf(p), prev = sib[i - 1], next = sib[i + 1];
+  const facts = [['Role', p.role], ['Tools', p.tools], ['Year', p.year]].filter(f => f[1]);
+  const cover = isImage(p.cover) ? `<div class="pj-cover"><img src="../${esc(p.cover)}" alt="${esc(p.title)}" data-zoom></div>`
+    : `<div class="pj-cover" style="background:${esc(p.cover)}">${p.label ? `<span class="thumb-label" style="color:${esc(p.labelColor)}">${esc(p.label)}</span>` : ''}</div>`;
   const pn = (q, dir) => q ? `<a class="nx${dir === 'next' ? ' nx-r' : ''}" href="${q.slug}.html"><span>${dir === 'next' ? 'Next →' : '← Previous'}</span><b>${esc(q.title)}</b></a>` : '<span></span>';
-  return `${head(`${p.title} — ${site.name}`, '../')}
-<body class="dark">
-${topbar('../', p.section, backHref)}
-<main class="pj" style="--c:${color}">
+  const buttons = [[p.repo, 'Code on GitHub ↗'], [p.demo, 'Open the live version ↗']].filter(b => b[0]).map(([u, t]) => `<a class="btn" href="${esc(fixUrl(u))}">${t}</a>`).join('');
+  return page(`${p.title} — ${site.name}`, '../', 'dark', `${topbar('../', 'projects', `../projects.html#${p.category}`)}
+<main class="pj" style="--c:${cat.color}">
 <header class="pj-hero">
-<div class="pj-tags"><span class="pj-tag" style="clip-path:${SHAPES[shape]}">${esc(sec.label)}</span><span class="pj-meta">${esc([p.year, p.tags[0]].filter(Boolean).join(' · '))}</span></div>
+<div class="pj-tags"><a class="pj-tag" href="../projects.html#${cat.id}" style="clip-path:${SHAPES.hexagon}">${esc(cat.label)}</a><span class="pj-meta">${esc(when(p.date))}</span></div>
 <h1>${esc(p.title)}</h1>
 ${p.summary ? `<p class="pj-sum">${esc(p.summary)}</p>` : ''}
-${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+${buttons ? `<div class="btns">${buttons}</div>` : ''}
+<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}${p.skills.length ? `<div class="facts-wide"><dt>Skills</dt><dd class="chips">${skillChips(p.skills, '../')}</dd></div>` : ''}</dl>
 </header>
-${coverImg}
+${cover}
 <div class="pj-body">
 ${p.toc.length > 1 ? `<nav class="toc" aria-label="On this page"><p>On this page</p>${p.toc.map(t => `<a href="#${t.id}">${t.text}</a>`).join('')}</nav>` : '<span></span>'}
 <article class="prose">${p.html}</article>
 </div>
 <div class="pn">${pn(prev, 'prev')}${pn(next, 'next')}</div>
 <div class="pj-foot"><a href="mailto:${esc(site.email)}">${esc(site.email)}</a>${footer('../')}</div>
-</main>
-<script src="../assets/site.js" defer></script>
-</body>
-</html>
+</main>`, '', p.diagrams ? mermaidScripts('../') : '');
+}
+
+// ---------- skills.html + notes/<slug>.html ----------
+function mermaidScripts(base) {
+  // Mermaid draws ```mermaid blocks as SVG. It is a big library, so only pages with diagrams load it.
+  return `<script src="${base}assets/vendor/mermaid.min.js"></script>
+<script>
+mermaid.initialize({ startOnLoad: true, theme: 'base', securityLevel: 'strict', flowchart: { curve: 'basis', htmlLabels: true },
+  themeVariables: { darkMode: true, background: '#16161A', fontFamily: 'Inter, system-ui, sans-serif', fontSize: '15px',
+    primaryColor: '#232329', primaryTextColor: '#F2F2F0', primaryBorderColor: '#B9A2FF', lineColor: '#A9A9B0',
+    secondaryColor: '#1F1A10', secondaryBorderColor: '#FFE27A', secondaryTextColor: '#F2F2F0',
+    tertiaryColor: '#16161A', tertiaryBorderColor: '#7EE0C3', tertiaryTextColor: '#F2F2F0',
+    clusterBkg: '#121216', clusterBorder: '#34343C', titleColor: '#F2F2F0', edgeLabelBackground: '#16161A',
+    actorBkg: '#232329', actorBorder: '#B9A2FF', actorTextColor: '#F2F2F0', signalColor: '#A9A9B0', signalTextColor: '#F2F2F0',
+    noteBkgColor: '#FFE27A', noteTextColor: '#3A2E00', noteBorderColor: '#FFE27A',
+    pie1: '#B9A2FF', pie2: '#7EE0C3', pie3: '#FFE27A', pie4: '#F4B06A', pie5: '#FFB3C7', pie6: '#7FC8D1',
+    pieTitleTextColor: '#F2F2F0', pieSectionTextColor: '#0E0E10', pieLegendTextColor: '#F2F2F0', pieStrokeColor: '#0E0E10' } });
+</script>
 `;
+}
+function skillsPage() {
+  const cl = collage('skills');
+  const map = skillMap.groups.map(g => `<div class="sk-group" id="group-${g.id}" style="--c:${g.color}"><h3><i></i>${esc(g.label)}</h3><div class="sk-chips">${g.skills.map(s => {
+    const ev = evidence(s.id), n = ev.projects.length + ev.notes.length + ev.works.length;
+    return `<a class="sk-chip${n ? '' : ' sk-none'}" href="#skill-${s.id}" style="--w:${Math.min(n, 4)}">${esc(s.name)}${n ? `<span>${n}</span>` : ''}</a>`; }).join('')}</div></div>`).join('');
+  const details = skillMap.groups.map(g => `<section class="sk-detail-group" style="--c:${g.color}" aria-label="${esc(g.label)}"><h3 class="sk-gh"><i></i>${esc(g.label)}</h3><div class="sk-cards">${g.skills.map(s => {
+    const ev = evidence(s.id);
+    const items = [
+      ...ev.projects.map(p => `<a class="ev" href="projects/${p.slug}.html">${isImage(p.cover) ? `<img src="${esc(p.cover)}" alt="">` : `<i style="background:${esc(p.cover)}"></i>`}<span><small>Project</small>${esc(p.title)}</span></a>`),
+      ...ev.notes.map(n => `<a class="ev" href="notes/${n.slug}.html"><i class="ev-note">${n.diagrams ? '◇' : '¶'}</i><span><small>Note${n.diagrams ? ` · ${n.diagrams} diagram${n.diagrams > 1 ? 's' : ''}` : ''}</small>${esc(n.title)}</span></a>`),
+      ...ev.works.map(w => `<a class="ev" href="creative/${w.slug}.html"><img src="${esc(w.cover)}" alt=""><span><small>Creative</small>${esc(w.title)}</span></a>`)];
+    return `<article class="sk-card" id="skill-${s.id}"><h4>${esc(s.name)}</h4>${s.blurb ? `<p>${esc(s.blurb)}</p>` : ''}${items.length ? `<div class="evs">${items.join('')}</div>` : '<p class="sk-empty">Nothing linked yet.</p>'}</article>`; }).join('')}</div></section>`).join('');
+  return page(`Skills — ${site.name}`, '', 'dark', `${topbar('', 'skills', 'index.html#about')}
+<main>
+<section class="sec sec-hero-only">
+<div class="collage bg" data-collage="skills" data-w="${cl.width || 1344}" data-h="${cl.height || 800}">${renderStage(cl)}</div>
+<div class="sec-in"><div class="sec-hero"><p class="eyebrow">Skills</p><h2>Skill map</h2><p class="blurb">${esc(skillMap.intro || '')}</p></div></div>
+</section>
+<section class="sk-map" aria-label="Skill map">${map}</section>
+<div class="sk-details">${details}</div>
+<section id="notes" class="notes-lib" aria-labelledby="notes-t"><div class="notes-head"><p class="eyebrow">Notes</p><h2 id="notes-t">Notes and diagrams</h2><p class="blurb">What I'm learning, drawn out as diagrams. Free to read and share.</p></div>
+${notes.length ? `<div class="notes-grid">${notes.map(n => noteCard(n, '')).join('')}</div>` : '<div class="empty">No notes yet. Add a markdown file to <code>content/notes/</code>.</div>'}</section>
+<div class="page-foot">${footer('')}</div>
+</main>`);
+}
+function notePage(n) {
+  const i = notes.indexOf(n), prev = notes[i + 1], next = notes[i - 1];
+  const pn = (q, dir) => q ? `<a class="nx${dir === 'next' ? ' nx-r' : ''}" href="${q.slug}.html"><span>${dir === 'next' ? 'Newer →' : '← Older'}</span><b>${esc(q.title)}</b></a>` : '<span></span>';
+  return page(`${n.title} — ${site.name}`, '../', 'dark', `${topbar('../', 'skills', '../skills.html#notes')}
+<main class="pj note" style="--c:#B9A2FF">
+<header class="pj-hero">
+<div class="pj-tags"><a class="pj-tag" href="../skills.html#notes" style="clip-path:${SHAPES.diamond};padding:8px 30px">Note</a><span class="pj-meta">${esc([n.topic, when(n.date)].filter(Boolean).join(' · '))}</span></div>
+<h1>${esc(n.title)}</h1>
+${n.summary ? `<p class="pj-sum">${esc(n.summary)}</p>` : ''}
+${n.skills.length ? `<div class="chips" style="margin-top:24px">${skillChips(n.skills, '../')}</div>` : ''}
+</header>
+<div class="pj-body">
+${n.toc.length > 1 ? `<nav class="toc" aria-label="On this page"><p>On this page</p>${n.toc.map(t => `<a href="#${t.id}">${t.text}</a>`).join('')}</nav>` : '<span></span>'}
+<article class="prose">${n.html}</article>
+</div>
+<div class="pn">${pn(prev, 'prev')}${pn(next, 'next')}</div>
+<div class="pj-foot">${footer('../')}</div>
+</main>`, '', n.diagrams ? mermaidScripts('../') : '');
+}
+
+// ---------- creative.html + creative/<slug>.html ----------
+function creativePage() {
+  const years = [...new Set(works.map(w => w.year || '—'))];
+  const chips = [`<button type="button" class="f-chip on" data-f="all">All <span>${works.length}</span></button>`, ...MEDIA.map(m => `<button type="button" class="f-chip" data-f="${m.id}">${m.label} <span>${works.filter(w => w.medium === m.id).length}</span></button>`)].join('');
+  const grid = years.map(y => `<section class="cr-year" data-year="${esc(y)}" aria-label="${esc(y)}"><h2 class="cr-y">${esc(y)}</h2><div class="masonry">${works.filter(w => (w.year || '—') === y).map(w =>
+    `<a class="work" data-medium="${w.medium}" href="creative/${w.slug}.html"><img src="${esc(w.cover)}" alt="${esc(w.title)}" loading="lazy"><span class="work-cap"><b>${esc(w.title)}</b><span>${esc([MEDIA.find(m => m.id === w.medium).label, w.place].filter(Boolean).join(' · '))}${w.images.length > 1 ? ` · ${w.images.length} images` : ''}</span></span></a>`).join('')}</div></section>`).join('');
+  return page(`Creative — ${site.name}`, '', 'paper', `${topbar('', 'creative', 'index.html#about', true)}
+<main class="cr">
+<header class="cr-head"><p class="eyebrow">Creative</p><h1>Film, art, and everything in between</h1><div class="f-chips" role="group" aria-label="Filter">${chips}</div></header>
+${works.length ? grid : '<div class="empty paper-empty">No work yet. Add a markdown file to <code>content/creative/</code>.</div>'}
+</main>
+<footer class="cr-foot"><a href="index.html#about">← Back to About me</a><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></footer>`);
+}
+function workPage(w) {
+  const i = works.indexOf(w), prev = works[i + 1], next = works[i - 1];
+  const pn = (q, dir) => q ? `<a class="cr-nx${dir === 'next' ? ' nx-r' : ''}" href="${q.slug}.html"><img src="../${esc(q.cover)}" alt=""><span><small>${dir === 'next' ? 'Newer →' : '← Older'}</small><b>${esc(q.title)}</b></span></a>` : '<span></span>';
+  const meta = [MEDIA.find(m => m.id === w.medium).label, w.place, when(w.date), w.tools].filter(Boolean);
+  return page(`${w.title} — ${site.name}`, '../', 'paper', `${topbar('../', 'creative', '../creative.html', true)}
+<main class="cr-work">
+<header class="cr-work-head"><p class="eyebrow">${esc(meta.join(' · '))}</p><h1>${esc(w.title)}</h1>${w.summary ? `<p class="cr-sum">${esc(w.summary)}</p>` : ''}</header>
+<div class="cr-images">${w.images.map(src => `<figure><img src="../${esc(src)}" alt="${esc(w.title)}" loading="lazy" data-zoom></figure>`).join('')}</div>
+${w.html.trim() ? `<article class="prose cr-text">${w.html}</article>` : ''}
+<nav class="cr-pn" aria-label="More work">${pn(prev, 'prev')}${pn(next, 'next')}</nav>
+</main>
+<footer class="cr-foot"><a href="../creative.html">← All creative work</a><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></footer>`);
 }
 
 // ---------- write ----------
+function writeFolder(dir, items, render) {
+  const d = join(root, dir);
+  if (!existsSync(d)) mkdirSync(d);
+  const keep = new Set(items.map(x => `${x.slug}.html`));
+  for (const f of readdirSync(d)) if (f.endsWith('.html') && !keep.has(f)) rmSync(join(d, f)); // a deleted or drafted page
+  for (const x of items) writeFileSync(join(d, `${x.slug}.html`), render(x));
+}
 writeFileSync(join(root, 'index.html'), indexPage());
-writeFileSync(join(root, 'scrapbook.html'), creativePage());
-if (existsSync(join(root, 'creative.html'))) rmSync(join(root, 'creative.html')); // renamed to scrapbook.html
-const workDir = join(root, 'work');
-if (!existsSync(workDir)) mkdirSync(workDir);
-const pages = new Set(posts.map(p => `${p.slug}.html`));
-for (const f of readdirSync(workDir)) if (f.endsWith('.html') && !pages.has(f)) rmSync(join(workDir, f)); // a deleted or drafted post
-for (const p of posts) writeFileSync(join(workDir, `${p.slug}.html`), projectPage(p));
-console.log(`Built index.html, scrapbook.html and ${posts.length} project pages.`);
+writeFileSync(join(root, 'projects.html'), projectsPage());
+writeFileSync(join(root, 'skills.html'), skillsPage());
+writeFileSync(join(root, 'creative.html'), creativePage());
+writeFolder('projects', projects, projectPage);
+writeFolder('notes', notes, notePage);
+writeFolder('creative', works, workPage);
+for (const old of ['scrapbook.html']) if (existsSync(join(root, old))) rmSync(join(root, old)); // replaced by creative.html
+if (existsSync(join(root, 'work'))) rmSync(join(root, 'work'), { recursive: true }); // project pages moved to projects/
+console.log(`Built index, projects (${projects.length}), skills (${notes.length} notes), creative (${works.length} works).`);

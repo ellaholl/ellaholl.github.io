@@ -1,7 +1,19 @@
 # Ella Holl portfolio · ellaholl.github.io
 
 A static site: everything is built from the `content/` folder into plain HTML that GitHub Pages serves.
-The collages are edited visually in a local edit mode that only runs on your computer.
+Collages are edited visually in a local edit mode that only runs on your computer.
+
+## The site
+
+| Page | Address | Built from |
+| --- | --- | --- |
+| Landing: the cover collage, then About me with links to the three sections | `index.html` | `content/site.json`, `content/collages/cover.json` |
+| Projects, grouped by category | `projects.html`, `projects/<name>.html` | `content/projects/*.md`, `content/projects/categories.json` |
+| Skills: the skill map, and the notes library | `skills.html`, `notes/<name>.html` | `content/skills.json`, `content/notes/*.md` |
+| Creative: the art portfolio, by year | `creative.html`, `creative/<name>.html` | `content/creative/*.md` |
+
+The file name of a markdown file becomes its page's address: `content/projects/coffee-rewards-comparison.md`
+becomes `projects/coffee-rewards-comparison.html`.
 
 ## Run it
 
@@ -9,65 +21,79 @@ You need Node 18 or newer (`node -v`). There is nothing to install.
 
 ```sh
 cd ~/Projects/ellaholl.github.io
-git checkout redesign
 npm run dev
 ```
 
-Then open:
-
 | | |
 | --- | --- |
-| **Live view** | http://localhost:4000 · the site as visitors see it, reloads when you change content |
-| **Edit mode** | http://localhost:4000/?edit · drag and drop collages |
-| **Production preview** | `npm run preview`, then http://localhost:4001 · exactly the files GitHub Pages will serve, no editor |
+| **Live view** | http://localhost:4000 · reloads when you change content |
+| **Edit mode** | http://localhost:4000/?edit · drag and drop collages (add `?edit` to any page) |
+| **Production preview** | `npm run preview`, then http://localhost:4001 · exactly what GitHub Pages will serve |
 
-Press `Ctrl+C` in the terminal to stop the server.
+## Projects
+
+Copy `content/projects/_template.md` into `content/projects/` and rename it. The fields at the top:
+
+| field | meaning |
+| --- | --- |
+| `title` | required |
+| `category` | `coding`, `research` or `design` (from `content/projects/categories.json`; a category with `"hidden": true` is left off the site) |
+| `date` | `YYYY-MM-DD`, newest first |
+| `summary` | one line under the title, and on the card |
+| `skills` | skill ids from `content/skills.json`; the project then shows up under those skills on the Skills page |
+| `cover` | an image path, or a CSS background such as a gradient (`label:` and `labelcolor:` put big text on it) |
+| `repo`, `demo` | optional buttons on the project page |
+| `role`, `tools`, `tags` | shown on the project page |
+| `draft` | `true` hides the page |
+
+Each category's section on `projects.html` has its own collage behind the cards (`content/collages/<category>.json`).
+
+## Skills and notes
+
+**The skill map** is `content/skills.json`: groups (with a colour), each with a list of skills (`id`, `name`, optional `blurb`).
+You don't list a skill's projects there: any project, note or creative work that names a skill id in its `skills:` field
+is shown under that skill automatically, and the map shows how many things back each skill.
+
+**Notes** are for explaining things with big diagrams. Copy `content/notes/_template.md` into `content/notes/`. Two ways to draw:
+
+- **Diagrams as text** (best for architecture, flows and mind maps): a ```` ```mermaid ```` block is drawn on the page as a
+  diagram that matches the site. Flowcharts, sequence diagrams, mind maps, timelines, class and entity diagrams, pie charts
+  and more: see https://mermaid.js.org/intro/. Because they are text, they are easy to edit and stay sharp at any size.
+- **Hand-drawn diagrams** (Excalidraw, Figma, Procreate, paper): export SVG or PNG into `images/notes/` and add it as an image.
+
+Every diagram and image in a note has an **Open full screen** view where readers can zoom (scroll or pinch) and pan (drag),
+so large diagrams stay readable. Mermaid is included in `assets/vendor/` and only loads on pages that have a diagram.
+
+## Creative
+
+Copy `content/creative/_template.md` into `content/creative/`. One file is one work or series:
+
+| field | meaning |
+| --- | --- |
+| `medium` | `photography`, `art` or `life` (the gallery's filters) |
+| `images` | every image in the work, comma separated; the first is the cover unless `cover:` says otherwise |
+| `place`, `tools`, `date` | shown with the work; the gallery is grouped by the year of `date` |
+| `summary`, text below | optional words on the work's page |
+| `skills` | optional, e.g. `film-photography` |
 
 ## Edit mode
 
-1. Open http://localhost:4000/?edit (any page works: add `?edit` to the address).
-2. Click **✎ Edit … collage** on the collage you want to change (the cover, a section, or the scrapbook page).
-3. Drop photos from Finder straight onto it, or use the panel on the right to add a photo, sticky note, shape, text, tool tile or badge.
-4. Drag a piece to move it, the corner dot to resize (hold Shift to keep its proportions), the top dot to rotate (Shift snaps to 15°).
-   Click a piece to change its colours, text, caption, link, frame and how fast it drifts when you scroll.
-5. To cut something out of a photo, click it and press **✂ Cut out…**. Draw a loop around what you want to keep, tidy the edges with **Erase** and **Restore**, then **Use cutout**. It is saved as a transparent PNG in `images/collage/` and gets the white sticker outline (frame: *Sticker cutout*). Transparent PNGs you drop in become stickers automatically.
-6. To give a photo (or any piece) its own page, click it and use the **Page** box in the panel:
-   - **+ Make a page for this** opens a page editor (title, section, date, tags, summary, cover, and the page text in markdown). **Save page** writes `content/<section>/<slug>.md`, builds `work/<slug>.html`, and links the piece to it.
-   - **Link to an existing page…** points the piece at a page you already have.
-   - On a linked piece: **Edit page…**, **View page ↗**, or **Unlink** (the page stays; the piece just stops linking to it).
-   Pieces with no page are not clickable. A page in a hidden section, or marked as a draft, is not built.
-7. Press **Save** (or Cmd+S). That writes `content/collages/<name>.json`, copies the photo into `images/collage/` and rebuilds the site.
+1. Open http://localhost:4000/?edit (any page).
+2. Click **✎ Edit … collage** on the cover, a category on the Projects page, or the Skills header.
+3. Drop photos from Finder onto it, or use the panel to add a photo, sticky note, shape, text, tool tile or badge.
+4. Drag to move, the corner dot to resize (Shift keeps proportions), the top dot to rotate (Shift snaps to 15°).
+5. To cut something out of a photo, click it and press **✂ Cut out…**: draw a loop around what to keep, tidy with
+   **Erase** and **Restore**, then **Use cutout**. Cutouts get a white sticker outline.
+6. To give a piece its own page, use the **Page** box: **+ Make a page for this** (a project, creative work or note),
+   **Link to an existing page…**, or on a linked piece **Edit page…**, **View page ↗** or **Unlink**.
+7. Press **Save** (or Cmd+S).
 
 Keys: arrows nudge (Shift = 10px) · Delete removes · Cmd+D duplicates · `[` `]` change layer order · Cmd+Z undo.
-
-On a Mac, dropped photos are shrunk to at most 2000px and HEIC photos are turned into JPEG automatically (with the built-in `sips` tool), so the site stays fast.
-
-Edit mode never ships: GitHub Pages only serves the built HTML, and the save and upload endpoints exist only in `dev.mjs` on your computer.
-
-## Scrapbook timeline
-
-`scrapbook.html` opens with a free collage, then a timeline of chapters (trips, years, anything you want to group).
-The rail on the left jumps to each chapter and highlights the one you are looking at.
-
-- Chapters live in `content/timeline.json` (title, date as `2026` or `2026-07`, place, a short note). Set `"order"` to `newest-first` or `oldest-first`.
-- Each chapter has its own collage, `content/collages/scrap-<id>.json`.
-- In edit mode on the scrapbook page: **+ Add a chapter**, **✎ Edit chapter** (rename, re-date, remove), the order menu, and **Edit chapter collage** to drop photos in.
-
-## Add a project or note
-
-1. Copy `content/_template.md` into a section folder: `coding/`, `research/`, `design/`, `notes/` (work), or `photography/`, `art/`, `personal/` (creative).
-2. Fill in the front matter and write the page under it. `summary:` adds a one-line intro under the title.
-3. With `npm run dev` running, the site rebuilds on save. Otherwise run `npm run build`.
-
-Work posts appear as cards in their section, in the top bar's dropdowns, and get their own page in `work/`.
-Creative posts get a page too: link to it from a collage piece (Link field, e.g. `work/montserrat.html`).
-
-Remove a post by deleting the file, or add `draft: true`.
+On a Mac, dropped photos are shrunk to at most 2000px and HEIC photos become JPEG.
 
 ## Site text
 
 `content/site.json` holds your name, bio, availability line, email and links.
-`content/sections.json` holds the section names, colours, tab shapes (`hexagon`, `burst`, `slant`, `diamond`, `arrow`) and one-line blurbs.
 
 ## Publish
 
@@ -88,16 +114,14 @@ git merge redesign
 git push                      # this publishes ellaholl.github.io
 ```
 
-The GitHub Action in `.github/workflows/build.yml` also rebuilds the HTML on push, in case you edited content without running the build.
-
 ## Files
 
 ```
-content/            markdown posts, site.json, sections.json
-content/collages/   one JSON file per collage (cover, coding, research, design, notes, creative)
-images/             post images; images/collage/ holds collage photos
-assets/             site.css, site.js, collage-render.js (shared), editor.js + editor.css (local only)
-build.mjs           builds index.html, scrapbook.html and work/*.html
+content/            site.json, skills.json, projects/, notes/, creative/, collages/
+images/             images; images/collage/ holds collage photos, images/notes/ diagram exports
+projects/<name>/    extra files a project page embeds (e.g. projects/coffee-rewards/, the dashboard)
+assets/             site.css, site.js, collage-render.js (shared), editor.js + editor.css (local only), vendor/mermaid
+build.mjs           builds every page
 dev.mjs             local server: live view, edit mode, production preview
 archive/            the older version of the site, kept for reference
 ```

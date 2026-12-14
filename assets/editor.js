@@ -12,7 +12,7 @@ const h = (tag, attrs = {}, ...kids) => {
   for (const kid of kids.flat()) if (kid != null) el.append(kid.nodeType ? kid : document.createTextNode(kid));
   return el;
 };
-const NAMES = { cover: 'Cover', creative: 'Scrapbook' };
+const NAMES = { cover: 'Cover', skills: 'Skills' };
 const label = n => NAMES[n] || (n.startsWith('scrap-') ? 'Chapter' : n[0].toUpperCase() + n.slice(1));
 
 document.body.classList.add('edit-on');
@@ -439,31 +439,31 @@ async function openCutter(p) {
   redraw();
 }
 
-// ---- pages: give a piece its own page (work/<slug>.html), edit it, or unlink it ----
+// ---- pages: give a piece its own page (projects/, creative/ or notes/<name>.html), edit it, or unlink it ----
 let POSTS = null;
 async function posts(refresh) { if (!POSTS || refresh) POSTS = await (await fetch('/__edit/posts')).json(); return POSTS; }
-const slugOf = href => (String(href || '').match(/^(?:\.\.\/)?work\/([a-z0-9-]+)\.html$/) || [])[1];
+const keyOf = href => { const m = String(href || '').match(/^(?:\.\.\/)?(projects|creative|notes)\/([a-z0-9-]+)\.html$/); return m && `${m[1]}/${m[2]}`; };
 
 function pageBlock(p) {
   const box = h('div', { class: 'ed-page' }, h('p', { class: 'ed-kind' }, 'Page'));
-  const slug = slugOf(p.href);
-  posts().then(({ posts: list, sections }) => {
-    const linked = slug && list.find(x => x.slug === slug);
+  const key = keyOf(p.href);
+  posts().then(({ posts: list }) => {
+    const linked = key && list.find(x => x.key === key);
     if (linked) {
-      const note = linked.hidden ? ' (its section is hidden, so the page is not built)' : linked.draft ? ' (draft, so the page is not built)' : '';
+      const note = linked.hidden ? ' (its category is hidden, so the page is not built)' : linked.draft ? ' (draft, so the page is not built)' : '';
       box.append(
-        h('p', { class: 'ed-tip' }, 'Opens its own page: ', h('b', {}, linked.title), note),
+        h('p', { class: 'ed-tip' }, 'Opens its own page: ', h('b', {}, linked.title), ` · ${linked.sectionLabel}`, note),
         h('div', { class: 'ed-acts' },
-          h('button', { type: 'button', class: 'ed-cutbtn', onclick: () => openPage(p, linked.slug) }, 'Edit page…'),
-          h('a', { class: 'ed-btnlink', href: `/work/${linked.slug}.html`, target: '_blank' }, 'View page ↗'),
+          h('button', { type: 'button', class: 'ed-cutbtn', onclick: () => openPage(p, linked.key) }, 'Edit page…'),
+          h('a', { class: 'ed-btnlink', href: `/${linked.href}`, target: '_blank' }, 'View page ↗'),
           h('button', { type: 'button', onclick: () => { snapshot(); delete p.href; changed(); render(); } }, 'Unlink'),
         ));
     } else {
       if (p.href) box.append(h('p', { class: 'ed-tip' }, `Links to ${p.href}.`));
       else box.append(h('p', { class: 'ed-tip' }, 'No page: clicking this piece does nothing.'));
-      const pick = h('select', { onchange: e => { if (!e.target.value) return; snapshot(); p.href = `work/${e.target.value}.html`; changed(); render(); } },
+      const pick = h('select', { onchange: e => { if (!e.target.value) return; snapshot(); p.href = e.target.value; changed(); render(); } },
         h('option', { value: '' }, 'Link to an existing page…'),
-        list.filter(x => !x.hidden && !x.draft).map(x => h('option', { value: x.slug }, `${x.title}  ·  ${x.section}`)));
+        list.filter(x => !x.hidden && !x.draft).map(x => h('option', { value: x.href }, `${x.title}  ·  ${x.sectionLabel}`)));
       box.append(h('div', { class: 'ed-acts ed-acts-1' },
         h('button', { type: 'button', class: 'ed-cutbtn', onclick: () => openPage(p, null) }, '+ Make a page for this'),
         pick));
@@ -472,22 +472,23 @@ function pageBlock(p) {
   return box;
 }
 
-async function openPage(piece, slug) {
+async function openPage(piece, key) {
   const { sections } = await posts(true);
   const usable = sections.filter(s => !s.hidden);
   let data;
-  if (slug) data = await (await fetch(`/__edit/post?slug=${slug}`)).json();
+  if (key) data = await (await fetch(`/__edit/post?key=${encodeURIComponent(key)}`)).json();
   else {
     const img = piece.type === 'image' ? (piece.cutFrom || piece.src) : '';
     const guess = (piece.caption || piece.alt || (img.split('/').pop() || '').replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ')).replace(/^\([a-z]\)\s*/i, '').split('·')[0].trim();
-    const onScrapbook = S.name === 'creative';
-    data = { section: onScrapbook ? (usable.find(s => s.group === 'creative') || usable[0]).id : usable[0].id,
+    // a photo on the cover most likely belongs in Creative; anything on a project collage, in Projects
+    const guessPlace = piece.type === 'image' && S.name === 'cover' ? 'creative:photography' : `projects:${S.name}`;
+    data = { section: (usable.find(s => s.id === guessPlace) || usable[0]).id,
       meta: { title: guess ? guess[0].toUpperCase() + guess.slice(1) : '', date: new Date().toISOString().slice(0, 10), cover: img, tags: '' },
       body: 'Write about this here. Markdown works: **bold**, *italic*, [links](https://example.com), lists, and images like ![a photo](images/collage/your-photo.jpg).' };
   }
   const m = data.meta || {};
   const inp = (key, label, attrs = {}) => h('label', { class: 'ed-row' }, h('span', {}, label), h('input', { type: 'text', value: m[key] || '', 'data-k': key, ...attrs }));
-  const sec = h('select', { 'data-sec': '' }, usable.map(s => h('option', { value: s.id, selected: s.id === data.section }, `${s.label}${s.group === 'creative' ? ' (scrapbook)' : ''}`)));
+  const sec = h('select', { 'data-sec': '' }, usable.map(s => h('option', { value: s.id, selected: s.id === data.section }, s.label)));
   const bodyIn = h('textarea', { class: 'ed-page-body', rows: 18 }, data.body || '');
   const draft = h('input', { type: 'checkbox', checked: /^(true|yes)$/i.test(m.draft || '') });
   const msg = h('span', { class: 'ed-tip' });
@@ -498,7 +499,7 @@ async function openPage(piece, slug) {
     if (draft.checked) meta.draft = 'true';
     if (!meta.title?.trim()) { msg.textContent = 'Give the page a title first.'; return; }
     msg.textContent = 'Saving…';
-    const r = await fetch('/__edit/post', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug, section: sec.value, meta, body: bodyIn.value }) });
+    const r = await fetch('/__edit/post', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key, section: sec.value, meta: { ...m, ...meta }, body: bodyIn.value }) });
     const out = await r.json();
     if (!r.ok) { msg.textContent = out.error || 'Could not save the page.'; return; }
     if (piece.href !== out.href) { snapshot(); piece.href = out.href; changed(); }
@@ -508,14 +509,16 @@ async function openPage(piece, slug) {
     status.textContent = `Saved ${out.file}. This piece now opens /${out.href}.`;
   }
   const modal = h('div', { class: 'ed-cut ed-pagemodal', role: 'dialog', 'aria-label': 'Page' },
-    h('div', { class: 'ed-cut-bar' }, h('b', {}, slug ? 'Edit page' : 'New page'), msg, h('span', { class: 'ed-cut-gap' }),
-      slug ? h('a', { class: 'ed-btnlink', href: `/work/${slug}.html`, target: '_blank' }, 'View page ↗') : null,
+    h('div', { class: 'ed-cut-bar' }, h('b', {}, key ? 'Edit page' : 'New page'), msg, h('span', { class: 'ed-cut-gap' }),
+      key ? h('a', { class: 'ed-btnlink', href: `/${key}.html`, target: '_blank' }, 'View page ↗') : null,
       h('button', { type: 'button', onclick: close }, 'Cancel'), h('button', { type: 'button', class: 'ed-cut-use', onclick: savePage }, 'Save page')),
     h('div', { class: 'ed-page-grid' },
       h('div', { class: 'ed-page-fields' },
         inp('title', 'Title'), h('label', { class: 'ed-row' }, h('span', {}, 'Section'), sec),
         inp('date', 'Date (YYYY-MM-DD)'), inp('tags', 'Tags (comma separated)'),
-        inp('summary', 'One-line summary'), inp('role', 'Role'), inp('tools', 'Tools or camera (e.g. 35mm film)'),
+        inp('summary', 'One-line summary'), inp('skills', 'Skills (ids from content/skills.json, comma separated)'),
+        inp('role', 'Role'), inp('tools', 'Tools or camera (e.g. 35mm film)'), inp('place', 'Place (creative work)'),
+        inp('images', 'All images, comma separated (creative work)'),
         inp('cover', 'Cover image'),
         m.cover ? h('img', { class: 'ed-page-cover', src: '/' + m.cover, alt: '' }) : null,
         h('label', { class: 'ed-row ed-check' }, h('span', {}, 'Draft (hide the page for now)'), draft)),

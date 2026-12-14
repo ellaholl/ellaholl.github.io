@@ -1,5 +1,8 @@
 ---
 title: Coffee rewards, compared
+category: coding
+skills: python, data-visualization, market-comparison, html-css
+demo: projects/coffee-rewards/index.html
 date: 2026-10-26
 tags: python, data-analysis, dashboard, svg, loyalty-programs
 role: Researcher and engineer (independent project)

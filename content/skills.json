@@ -1,0 +1,104 @@
+{
+  "intro": "A map of what I can do. Each skill links to the projects and notes that show it.",
+  "groups": [
+    {
+      "id": "code",
+      "label": "Code",
+      "color": "#7EE0C3",
+      "skills": [
+        {
+          "id": "python",
+          "name": "Python"
+        },
+        {
+          "id": "javascript",
+          "name": "JavaScript & Node.js"
+        },
+        {
+          "id": "html-css",
+          "name": "HTML & CSS"
+        },
+        {
+          "id": "git-github",
+          "name": "Git & GitHub"
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "label": "Data & analysis",
+      "color": "#FFE27A",
+      "skills": [
+        {
+          "id": "pandas",
+          "name": "pandas"
+        },
+        {
+          "id": "nlp-sentiment",
+          "name": "NLP & sentiment analysis"
+        },
+        {
+          "id": "statistics",
+          "name": "Statistical testing"
+        },
+        {
+          "id": "data-visualization",
+          "name": "Data visualization"
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "label": "Research",
+      "color": "#FFB3C7",
+      "skills": [
+        {
+          "id": "market-comparison",
+          "name": "Market & competitor comparison"
+        },
+        {
+          "id": "review-analysis",
+          "name": "Customer review analysis"
+        },
+        {
+          "id": "ux-research",
+          "name": "UX research"
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "label": "Design",
+      "color": "#7FC8D1",
+      "skills": [
+        {
+          "id": "figma",
+          "name": "Figma"
+        },
+        {
+          "id": "illustrator",
+          "name": "Illustrator"
+        },
+        {
+          "id": "photoshop",
+          "name": "Photoshop"
+        },
+        {
+          "id": "after-effects",
+          "name": "After Effects"
+        }
+      ]
+    },
+    {
+      "id": "creative",
+      "label": "Creative",
+      "color": "#F4B06A",
+      "skills": [
+        {
+          "id": "film-photography",
+          "name": "35mm film photography"
+        }
+      ]
+    }
+  ]
+}

@@ -10,7 +10,7 @@ export const DEFAULTS = {
   shape: { w: 200, h: 200, shape: 'circle', bg: '#F4B06A' },
   text: { w: 320, h: 120, text: 'Text', font: 'sans', size: 32, color: '#F2F2F0' },
   tile: { w: 84, h: 84, text: 'Js', label: 'JavaScript', bg: '#232329', color: '#F2F2F0' },
-  badge: { w: 176, h: 176, text: 'SCRAPBOOK · SCRAPBOOK · SCRAPBOOK ·', bg: '#F4B06A', href: 'scrapbook.html' }
+  badge: { w: 176, h: 176, text: 'CREATIVE WORK · CREATIVE WORK · ', bg: '#F4B06A', href: 'creative.html' }
 };
 
 // Absolute links and in-page anchors are left alone; site-relative ones get the page's base ("" or "../").
@@ -82,7 +82,7 @@ export function renderPiece(raw, i = 0, base = '') {
   const cap = p.caption ? `<span class="cap">${esc(p.caption)}</span>` : '';
   const tag = p.href ? 'a' : 'div';
   const href = p.href ? ` href="${esc(url(p.href, base))}"` : '';
-  const label = p.type === 'badge' ? ` aria-label="${esc(p.label || 'Open my scrapbook')}"` : '';
+  const label = p.type === 'badge' ? ` aria-label="${esc(p.label || 'See my creative work')}"` : '';
   const hidden = !p.href && !p.caption && !['image', 'sticky', 'text', 'tile'].includes(p.type) ? ' aria-hidden="true"' : '';
   return `<${tag} class="${cls.join(' ')}" data-i="${i}" data-b="${p.x | 0},${p.y | 0},${p.w | 0},${p.h | 0}"${href}${label}${hidden} style="${st.join(';')}">${inner(p, base, i)}${cap}</${tag}>`;
 }
