@@ -172,6 +172,7 @@ function head(title, base, extra = '') {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${base}assets/site.css">
+<script>try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
 ${extra}</head>`;
 }
 function nav(base, current) {
@@ -186,11 +187,13 @@ function nav(base, current) {
     `<div class="tw" style="${tw(s.shape, s.color)}"><a class="tab${current === id ? ' on' : ''}" href="${base}${s.href}"${current === id ? ' aria-current="page"' : ''}>${s.label}</a><div class="dd">${ddLinks[id]}<a class="dd-all" href="${base}${s.href}">${allLabel[id]}</a></div></div>`).join('\n');
   return `<nav class="tabs" aria-label="Sections">${tabs}</nav>`;
 }
+// Light/dark switch. It shows the mode it switches to: a sun on dark pages, a moon on light ones.
+const THEME_BTN = `<button class="theme-t" type="button" aria-label="Switch between light and dark mode" title="Light or dark mode"><svg class="i-sun" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>`;
 function topbar(base, current, backHref, paper) {
   const back = backHref ? `<a class="back" href="${backHref}" aria-label="Go back" title="Back"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>` : '';
   return `<header class="bar${paper ? ' bar-paper' : ''}">
 <div class="bar-l">${back}<a href="${base}index.html#top" class="eh-name">${esc(site.name)}</a></div>
-${nav(base, current)}
+<div class="bar-r">${nav(base, current)}${THEME_BTN}</div>
 </header>`;
 }
 const thumb = (cover, label, labelColor, base) => isImage(cover)
@@ -211,22 +214,20 @@ ${scripts}</body>
 
 // ---------- index.html: the cover, then About me with the three sections ----------
 function indexPage() {
-  const cover = collage('cover');
-  const letters = [...site.name].map((ch, i) => ch === ' ' ? '<span class="sp"></span>' : `<span class="ltr" style="--i:${i};color:${['#7EE0C3', '#FFE27A', '#7FC8D1', '#F4B06A', '#FFB3C7', '#B9A2FF'][i % 6]}">${esc(ch)}</span>`).join('');
-  // Below the bio: a short text block per section, each ending in a link to the full page (like Top skills).
-  const link = (href, text) => `<a href="${href}">${esc(text)}</a>`;
-  const block = (id, blurb, items, more) => { const sec = SECTIONS[id];
-    return `<div class="about-block" style="--c:${sec.color}"><p class="eyebrow">${sec.label}</p><p class="ab-text">${blurb}</p>${items.length ? `<div class="chips">${items.map(([href, text]) => `<a class="chip" href="${href}" style="--dot:${sec.color}">${esc(text)}</a>`).join('')}</div>` : ''}<a class="ab-all" href="${sec.href}">${esc(more)} →</a></div>`; };
+  const cover = collage('cover'), ab = collage('about');
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
   const diagramsTotal = notes.reduce((n, x) => n + x.diagrams, 0);
-  const blocks = [
-    block('notes', `What I'm learning, drawn out as big diagrams${notes.length ? `: ${notes.length} note${notes.length === 1 ? '' : 's'} and ${diagramsTotal} diagram${diagramsTotal === 1 ? '' : 's'} so far` : ''}.`,
-      notes.slice(0, 4).map(n => [`notes/${n.slug}.html`, n.title]), 'See all notes and diagrams'),
-    block('projects', `${projects.length} project${projects.length === 1 ? '' : 's'} in ${categories.map(c => c.label.toLowerCase()).join(' and ')}, each with the skills it used.`,
-      projects.slice(0, 4).map(p => [`projects/${p.slug}.html`, p.title]), 'See all projects'),
-    block('creative', `Film photography, art and life, in a gallery by year${works.length ? ` (${works.length} work${works.length === 1 ? '' : 's'})` : ''}.`,
-      works.slice(0, 4).map(w => [`creative/${w.slug}.html`, w.title]), 'See the full creative portfolio')
-  ].join('');
-  return page(site.name, '', 'dark', `${topbar('', '')}
+  const inline = items => items.map(([href, text]) => `<a href="${href}">${esc(text)}</a>`).join(', ');
+  // Below the intro: an index of the sections, one row each, with a few of the latest items.
+  const rows = [
+    ['notes', `What I'm learning, drawn out as diagrams.`, `${plural(notes.length, 'note')} · ${plural(diagramsTotal, 'diagram')}`, notes.slice(0, 3).map(n => [`notes/${n.slug}.html`, n.title])],
+    ['projects', `Things I've built and studied, in ${categories.map(c => c.label.toLowerCase()).join(' and ')}.`, plural(projects.length, 'project'), projects.slice(0, 3).map(p => [`projects/${p.slug}.html`, p.title])],
+    ['creative', 'Film photography, art and life.', plural(works.length, 'work'), works.slice(0, 3).map(w => [`creative/${w.slug}.html`, w.title])],
+    ['skills', 'What I can do, and the work that shows it.', plural(skillById.size, 'skill'), []]
+  ].map(([id, blurb, count, items], i) => { const sec = SECTIONS[id];
+    return `<li class="ab-row" style="--c:${sec.color}"><span class="ab-n">${String(i + 1).padStart(2, '0')}</span><h3 class="ab-t"><a href="${sec.href}">${sec.label}</a></h3><div class="ab-d"><p>${blurb}</p>${items.length ? `<p class="ab-items">${inline(items)}</p>` : ''}</div><span class="ab-count">${count}</span></li>`; }).join('\n');
+  const skills = topSkills().map(id => [`skills.html#skill-${id}`, skillById.get(id).name]);
+  return page(site.name, '', 'dark home', `${topbar('', '')}
 <section class="cover" aria-label="Cover">
 <div class="collage flow fill" data-collage="cover" data-w="${cover.width}" data-h="${cover.height}">${renderStage(cover)}</div>
 <a class="scroll-cue" href="#about">Scroll ↓</a>
@@ -234,21 +235,23 @@ function indexPage() {
 <p class="big-name" aria-hidden="true">${esc(site.name)}</p>
 <main>
 <section id="about" class="about" aria-labelledby="about-t">
-<div class="about-in">
-<div class="about-l">
-<p class="eyebrow">About me</p>
-<h2 id="about-t" aria-label="${esc(site.name)}">${letters}</h2>
-<p class="hi">Hi, I'm ${esc(site.name.split(' ')[0])}.</p>
-<p class="bio">${esc(site.bio)}</p>
-<p class="avail"><span></span>${esc(site.availability)}</p>
-<div class="top-skills"><p class="eyebrow">Top skills</p><div class="chips">${skillChips(topSkills(), '', ' chip-lg')}</div><a class="top-skills-all" href="skills.html">See the complete skill map, with the work behind each skill →</a></div>
+<div class="sec ab-top">
+<div class="collage bg" data-collage="about" data-w="${ab.width || 1440}" data-h="${ab.height || 900}">${renderStage(ab)}</div>
+<div class="sec-in ab-in">
+<h2 class="ab-k" id="about-t">About</h2>
+<p class="ab-lede">Hi, I'm ${esc(site.name.split(' ')[0])}. <span>${esc(site.bio)}</span></p>
+<dl class="ab-facts">
+<div><dt>Now</dt><dd>${esc(site.availability)}</dd></div>
+<div><dt>Good at</dt><dd>${inline(skills)}</dd></div>
+<div><dt>Email</dt><dd><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></dd></div>
+<div><dt>Elsewhere</dt><dd>${site.links.map(l => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join(', ')}</dd></div>
+</dl>
 </div>
-<div class="about-r">
-<img src="images/collage/montserrat.jpg" alt="" class="about-photo">
-<a class="mail" href="mailto:${esc(site.email)}">${esc(site.email)}</a>
-<div class="links">${site.links.map(l => `<a href="${esc(l.href)}">${esc(l.label)} ↗</a>`).join('')}</div>
 </div>
-<nav class="about-blocks" aria-label="More about my work">${blocks}</nav>
+<div class="ab-rest">
+<ol class="ab-index" aria-label="Sections">
+${rows}
+</ol>
 ${footer('')}
 </div>
 </section>

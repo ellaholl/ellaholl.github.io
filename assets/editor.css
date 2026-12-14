@@ -1,5 +1,5 @@
 /* Local collage editor (only loaded by `npm run dev` with ?edit). */
-.edit-on .pc, .edit-on .pc-spin, .edit-on .ltr { animation: none !important; translate: none !important; }
+.edit-on .pc, .edit-on .pc-spin { animation: none !important; translate: none !important; }
 .edit-on .big-name { display: none !important; }
 .edit-on .bar .eh-name { color: inherit !important; }
 .ed-editing { padding-right: 320px; }

@@ -158,3 +158,20 @@
     e.preventDefault(); open(t);
   });
 })();
+
+// ---------- light / dark mode: remembered in this browser; without a choice each page keeps its own look ----------
+(function () {
+  const btn = document.querySelector('.theme-t');
+  if (!btn) return;
+  const root = document.documentElement;
+  const current = () => root.dataset.theme || (document.body.classList.contains('paper') ? 'light' : 'dark');
+  const label = () => { const next = current() === 'dark' ? 'light' : 'dark'; btn.setAttribute('aria-label', `Switch to ${next} mode`); btn.title = `Switch to ${next} mode`; };
+  label();
+  btn.addEventListener('click', () => {
+    const next = current() === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    label();
+    dispatchEvent(new CustomEvent('themechange', { detail: next }));
+  });
+})();
