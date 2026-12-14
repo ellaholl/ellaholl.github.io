@@ -182,25 +182,24 @@ a.pc-badge:hover { scale: 1.12; box-shadow: none; }
 .hobbies h3 { margin: 0 0 6px; font-size: 20px; font-weight: 500; }
 .hobbies p { margin: 0; color: var(--soft); line-height: 1.5; }
 /* previews of the four pages, all the same shape: a card with a coloured edge, label and count, one line, three links */
-.about-block { position: relative; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 26px 26px 24px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line2); box-shadow: 0 24px 60px var(--card-sh); transition: border-color .25s; }
-.about-block::before { content: ""; position: absolute; left: 26px; top: -1px; width: 44px; height: 3px; border-radius: 0 0 3px 3px; background: var(--c); transition: width .4s cubic-bezier(.16,1,.3,1); }
+.about-block { position: relative; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 22px 24px 20px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line2); box-shadow: 0 24px 60px var(--card-sh); transition: border-color .25s; }
+.about-block::before { content: ""; position: absolute; left: 24px; top: -1px; width: 44px; height: 3px; border-radius: 0 0 3px 3px; background: var(--c); transition: width .4s cubic-bezier(.16,1,.3,1); }
 .about-block:hover { border-color: var(--c); }
-.about-block:hover::before { width: calc(100% - 52px); }
+.about-block:hover::before { width: calc(100% - 48px); }
 .about-block .eyebrow { color: var(--c); }
 .about-block .eyebrow span { margin-left: 10px; color: var(--dim); }
-.ab-text { margin: 0; color: var(--soft); font-size: 17px; line-height: 1.5; }
 .ab-all { margin-top: auto; padding-top: 4px; color: var(--c); text-decoration: none; font-weight: 500; }
 .ab-all:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* Career: the two timelines, with Skills, Projects and Notes stacked beside them (like Creative beside Hobbies) */
 .career-grid { display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(260px, 1fr); gap: 48px 56px; align-items: start; }
 .career-grid .tl-roles li { grid-template-columns: 1fr; gap: 0; }
 .career-grid .sub-h { font-size: clamp(28px, 2.4vw, 36px); white-space: nowrap; }
-.career-side { display: flex; flex-direction: column; gap: 20px; }
+.career-side { display: flex; flex-direction: column; gap: 16px; padding-top: 24px; }
 .career-side .about-block:nth-child(1) { rotate: -1.5deg; }
 .career-side .about-block:nth-child(2) { rotate: 1.5deg; }
 .career-side .about-block:nth-child(3) { rotate: -1deg; }
-.tl-edu { margin: 32px 0 0; padding-top: 16px; border-top: 1px solid var(--line2); color: var(--soft); font-size: 15px; line-height: 1.5; }
-.tl-edu span { display: block; margin-bottom: 4px; font: 12px 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.ab-edu { margin: 0; color: var(--soft); font-size: 16px; line-height: 1.5; }
+.ab-edu span { display: block; margin-bottom: 4px; font: 12px 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
 /* hobbies on the left, the Creative preview beside them */
 .hob-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 48px 64px; align-items: end; }
 .hob-side .about-block { rotate: 2deg; }
