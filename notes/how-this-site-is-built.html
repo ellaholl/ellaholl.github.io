@@ -14,7 +14,7 @@
 <header class="bar">
 <div class="bar-l"><a class="back" href="../notes.html" aria-label="Go back" title="Back"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a><a href="../index.html#top" class="eh-name">Ella Holl</a></div>
 <nav class="tabs" aria-label="Sections"><div class="tw" style="--c:#FFB3C7;--s:polygon(0 0,84% 0,100% 50%,84% 100%,0 100%,12% 50%);--in:-6px -18px;--r:3deg"><a class="tab" href="../skills.html">Skills</a><div class="dd"><a href="../skills.html#group-code">Code<span>4</span></a><a href="../skills.html#group-data">Data &amp; analysis<span>4</span></a><a href="../skills.html#group-research">Research<span>3</span></a><a href="../skills.html#group-design">Design<span>4</span></a><a class="dd-all" href="../skills.html">The whole skill map →</a></div></div>
-<div class="tw" style="--c:#B9A2FF;--s:polygon(50% 0,100% 50%,50% 100%,0 50%);--in:-12px -20px;--r:0deg"><a class="tab on" href="../notes.html" aria-current="page">Notes</a><div class="dd"><a href="../notes/how-this-site-is-built.html">How this site is built<span>3 ◇</span></a><a href="../notes/coffee-rewards-pipeline.html">The coffee rewards pipeline<span>2 ◇</span></a><a class="dd-all" href="../notes.html">All notes →</a></div></div>
+<div class="tw" style="--c:#B9A2FF;--s:polygon(50% 0,100% 50%,50% 100%,0 50%);--in:-12px -20px;--r:0deg"><a class="tab on" href="../notes.html" aria-current="page">Notes</a><div class="dd"><a href="../notes/how-this-site-is-built.html">How this site is built<span>5 ◇</span></a><a href="../notes/coffee-rewards-pipeline.html">The coffee rewards pipeline<span>2 ◇</span></a><a class="dd-all" href="../notes.html">All notes →</a></div></div>
 <div class="tw" style="--c:#7EE0C3;--s:polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%);--in:-6px -14px;--r:-3deg"><a class="tab" href="../projects.html">Projects</a><div class="dd"><a href="../projects/coffee-rewards-comparison.html">Coffee rewards, compared<span>2026</span></a><a href="../projects/rental-brands-sentiment-analysis.html">Nuuly vs BNTO vs Rent the Runway: A Review Sentiment Comparison<span>2026</span></a><a class="dd-all" href="../projects.html">All projects →</a></div></div>
 <div class="tw" style="--c:#F4B06A;--s:polygon(50.0% 0.0%,58.9% 11.0%,71.7% 5.0%,74.9% 18.7%,89.1% 18.8%,86.0% 32.6%,98.7% 38.9%,90.0% 50.0%,98.7% 61.1%,86.0% 67.4%,89.1% 81.2%,74.9% 81.3%,71.7% 95.0%,58.9% 89.0%,50.0% 100.0%,41.1% 89.0%,28.3% 95.0%,25.1% 81.3%,10.9% 81.2%,14.0% 67.4%,1.3% 61.1%,10.0% 50.0%,1.3% 38.9%,14.0% 32.6%,10.9% 18.8%,25.1% 18.7%,28.3% 5.0%,41.1% 11.0%);--in:-10px -24px;--r:4deg"><a class="tab" href="../creative.html">Creative</a><div class="dd"><a href="../creative.html#photography">Photography<span>2</span></a><a href="../creative.html#art">Art<span>0</span></a><a href="../creative.html#life">Life<span>0</span></a><a class="dd-all" href="../creative.html">All creative work →</a></div></div></nav>
 </header>
@@ -22,12 +22,13 @@
 <header class="pj-hero">
 <div class="pj-tags"><a class="pj-tag" href="../notes.html" style="clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);padding:8px 30px">Note</a><span class="pj-meta">Web basics · December 2026</span></div>
 <h1>How this site is built</h1>
-<p class="pj-sum">A static site generator in one file, a local-only collage editor, and GitHub Pages.</p>
+<p class="pj-sum">A static site generator in one file, an editor only I can use, GitHub Pages, and a plan for admin accounts with Keycloak.</p>
 <div class="chips" style="margin-top:24px"><a class="chip" href="../skills.html#skill-javascript" style="--dot:#7EE0C3">JavaScript &amp; Node.js</a><a class="chip" href="../skills.html#skill-html-css" style="--dot:#7EE0C3">HTML &amp; CSS</a><a class="chip" href="../skills.html#skill-git-github" style="--dot:#7EE0C3">Git &amp; GitHub</a></div>
 </header>
 <div class="pj-body">
-<nav class="toc" aria-label="On this page"><p>On this page</p><a href="#from-content-to-pages">From content to pages</a><a href="#saving-a-collage-in-edit-mode">Saving a collage in edit mode</a><a href="#publishing">Publishing</a></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><a href="#from-content-to-pages">From content to pages</a><a href="#who-can-edit-only-me">Who can edit: only me</a><a href="#saving-a-collage-in-edit-mode">Saving a collage in edit mode</a><a href="#publishing">Publishing</a><a href="#later-editing-online-with-admin-accounts-keycloak">Later: editing online with admin accounts (Keycloak)</a></nav>
 <article class="prose"><p>This portfolio is a static site: every page is plain HTML that GitHub Pages serves as files. A small Node script turns my markdown and collage files into those pages, and a local server adds an edit mode that only ever runs on my computer.</p>
+<blockquote><strong>Only I can edit this site.</strong> The live site has no editor, no login and nothing that saves: it is files. Edit mode runs on my laptop, and its server refuses every request that does not come from my own browser tab on my own machine. Changes go live only when I push them to GitHub.</blockquote>
 <h3 id="from-content-to-pages">From content to pages</h3>
 <figure class="diagram" data-zoom><div class="mermaid">flowchart LR
   subgraph content[&quot;content/&quot;]
@@ -45,10 +46,22 @@
   J --&gt; B
   B --&gt; H[&quot;index.html&quot;]
   B --&gt; PR[&quot;projects.html + projects/*.html&quot;]
-  B --&gt; SK[&quot;skills.html + notes/*.html&quot;]
+  B --&gt; SK[&quot;skills.html&quot;]
+  B --&gt; NO[&quot;notes.html + notes/*.html&quot;]
   B --&gt; CR[&quot;creative.html + creative/*.html&quot;]
-  H &amp; PR &amp; SK &amp; CR --&gt; GH[(&quot;GitHub Pages&quot;)]</div><button class="zoom-btn" type="button">Open full screen ⤢</button></figure>
+  H &amp; PR &amp; SK &amp; NO &amp; CR --&gt; GH[(&quot;GitHub Pages&quot;)]</div><button class="zoom-btn" type="button">Open full screen ⤢</button></figure>
 <ul><li><strong>Markdown</strong> holds the words: one file per project, note or creative work, with a block of details (title, date, skills) at the top.</li><li><strong>JSON</strong> holds the layouts: each collage is a list of pieces with a position, size and rotation.</li><li><strong>build.mjs</strong> reads both and writes every page. It has no dependencies beyond Node itself.</li></ul>
+<h3 id="who-can-edit-only-me">Who can edit: only me</h3>
+<p>The editor's server (<code>dev.mjs</code>) checks three things before it does anything:</p>
+<figure class="diagram" data-zoom><div class="mermaid">flowchart LR
+  R[&quot;A request to the editor&quot;] --&gt; A{&quot;From this computer?&lt;br/&gt;(it listens on 127.0.0.1 only)&quot;}
+  A -- &quot;no: someone on the same Wi-Fi&quot; --&gt; X1[&quot;can't connect&quot;]
+  A -- yes --&gt; B{&quot;Addressed to localhost?&quot;}
+  B -- &quot;no: a site pointing its own name at my laptop&quot; --&gt; X2[&quot;refused (403)&quot;]
+  B -- yes --&gt; C{&quot;A save from my own editor page?&lt;br/&gt;(Origin header, JSON only)&quot;}
+  C -- &quot;no: a website open in another tab&quot; --&gt; X3[&quot;refused (403 / 415)&quot;]
+  C -- yes --&gt; OK[&quot;saved to content/, site rebuilt&quot;]</div><button class="zoom-btn" type="button">Open full screen ⤢</button></figure>
+<ul><li><strong>Same network:</strong> the server listens on <code>127.0.0.1</code>, so other devices on the Wi-Fi can't reach it at all.</li><li><strong>DNS rebinding:</strong> it answers only to <code>localhost:4000</code>, so a website can't trick my browser into talking to it under another name.</li><li><strong>Cross-site requests:</strong> a save has to come from the editor's own page and be sent as JSON. A page open in another tab can't fake either, so it can't make my browser save anything.</li><li><strong>Publishing</strong> still needs my GitHub account, which is protected with two-factor sign-in.</li></ul>
 <h3 id="saving-a-collage-in-edit-mode">Saving a collage in edit mode</h3>
 <p>Edit mode exists only when the local server runs (<code>npm run dev</code>, then <code>?edit</code> in the address).</p>
 <figure class="diagram" data-zoom><div class="mermaid">sequenceDiagram
@@ -69,7 +82,16 @@
 <figure class="diagram" data-zoom><div class="mermaid">flowchart LR
   A[&quot;git push&quot;] --&gt; B[&quot;GitHub Action runs build.mjs&quot;]
   B --&gt; C[&quot;commits the rebuilt pages&quot;]
-  C --&gt; D[&quot;GitHub Pages serves them&quot;]</div><button class="zoom-btn" type="button">Open full screen ⤢</button></figure></article>
+  C --&gt; D[&quot;GitHub Pages serves them&quot;]</div><button class="zoom-btn" type="button">Open full screen ⤢</button></figure>
+<h3 id="later-editing-online-with-admin-accounts-keycloak">Later: editing online with admin accounts (Keycloak)</h3>
+<p>Editing from any computer, or letting a few trusted people edit, needs the editor online behind a login. Keycloak is a free, open-source sign-in server: it holds the accounts, passwords and two-factor settings, and tells the editor who someone is and what they are allowed to do.</p>
+<figure class="diagram" data-zoom><div class="mermaid">flowchart LR
+  U[&quot;Editor (browser)&quot;] --&gt;|&quot;1. sign in&quot;| K[&quot;Keycloak&lt;br/&gt;auth.mydomain&quot;]
+  K --&gt;|&quot;2. token with role: editor&quot;| E[&quot;Editor app&lt;br/&gt;admin.mydomain&quot;]
+  E --&gt;|&quot;3. commit the change&quot;| G[&quot;GitHub repo&lt;br/&gt;redesign branch&quot;]
+  G --&gt;|&quot;4. Action builds&quot;| P[(&quot;GitHub Pages&quot;)]</div><button class="zoom-btn" type="button">Open full screen ⤢</button></figure>
+<ol><li><strong>Host Keycloak.</strong> It needs an always-on server with a database (for example a small virtual machine running its Docker image), at <code>auth.mydomain</code> with HTTPS. GitHub Pages and Cloudflare's free plan can't run it.</li><li><strong>Create a realm</strong> for the site (for example <code>portfolio</code>). Turn off self-registration so nobody can sign themselves up, and require two-factor sign-in (an authenticator app or a passkey).</li><li><strong>Create a client</strong> for the editor: OpenID Connect, confidential (it has a secret), using the standard sign-in flow, with the redirect address <code>https://admin.mydomain/callback</code>.</li><li><strong>Create the roles and accounts.</strong> Add an <code>editor</code> role, and an <code>admin</code> role that can also publish. Create my account with both roles, and accounts with <code>editor</code> only for anyone else.</li><li><strong>Put the editor online.</strong> Run a version of <code>dev.mjs</code> at <code>admin.mydomain</code>, either behind a sign-in proxy (oauth2-proxy) or with an OpenID Connect library. It should check the role on every save, keep the session in a secure cookie, and keep today's same-origin checks.</li><li><strong>Save to GitHub, not to disk.</strong> The online editor commits each change to the <code>redesign</code> branch with a GitHub token that can only write to this one repo, using the editor's name as the author. I still review and merge into <code>main</code> to publish, so no account can change the live site on its own.</li><li><strong>Store uploads</strong> in the repo through the same commits, or in object storage such as Cloudflare R2.</li></ol>
+<p>A lighter option: <strong>Cloudflare Access</strong> (free for up to 50 users) can put a login with email codes or Google/GitHub sign-in in front of <code>admin.mydomain</code>. That replaces steps 1 to 4, but the editor app itself still needs somewhere to run.</p></article>
 </div>
 <div class="pn"><a class="nx" href="coffee-rewards-pipeline.html"><span>← Older</span><b>The coffee rewards pipeline</b></a><span></span></div>
 <div class="pj-foot"><p class="legal">© 2026 Ella Holl · <a href="../index.html#top">Back to top ↑</a></p></div>

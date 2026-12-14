@@ -164,9 +164,23 @@ async function upload(req, res, url) {
   send(res, 200, { src: `images/collage/${name}`, width, height });
 }
 
+// Only you can edit. The server listens on this Mac only (127.0.0.1), so nobody on your Wi-Fi can reach it.
+// It answers only to the address localhost:PORT, so a website can't point its own name at it (DNS rebinding).
+// And it accepts a save only from its own editor page, so a website open in another tab can't make your
+// browser send one (cross-site request forgery).
+const HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
+function allowed(req) {
+  if (!HOSTS.has(req.headers.host)) return false;
+  if (req.method === 'GET' || req.method === 'HEAD') return true;
+  const origin = String(req.headers.origin || '');
+  return HOSTS.has(origin.replace(/^http:\/\//, '')) && req.headers['sec-fetch-site'] !== 'cross-site';
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
+  if (!allowed(req)) { res.writeHead(403, { 'content-type': 'text/plain' }); return res.end('Edit mode only accepts requests from this computer.'); }
   try {
+    if (req.method === 'POST' && url.pathname !== '/__edit/upload' && !/^application\/json/.test(req.headers['content-type'] || '')) return send(res, 415, { error: 'expected JSON' });
     if (!PREVIEW && req.method === 'POST' && url.pathname === '/__edit/save') return await save(req, res);
     if (!PREVIEW && req.method === 'POST' && url.pathname === '/__edit/upload') return await upload(req, res, url);
     if (!PREVIEW && url.pathname === '/__edit/posts') return send(res, 200, await allPosts());
@@ -201,7 +215,7 @@ if (!PREVIEW) {
     try { watch(join(root, p), { recursive: true }, rebuildSoon); } catch { watch(join(root, p), rebuildSoon); }
   }
 }
-server.listen(PORT, () => {
+server.listen(PORT, '127.0.0.1', () => {
   const base = `http://localhost:${PORT}`;
   if (PREVIEW) console.log(`\n  Production preview: ${base}\n  (exactly what GitHub Pages will serve; press Ctrl+C to stop)\n`);
   else console.log(`\n  Live view:  ${base}\n  Edit mode:  ${base}/?edit\n  (press Ctrl+C to stop)\n`);
