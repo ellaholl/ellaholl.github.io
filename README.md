@@ -115,11 +115,12 @@ Edit `content/site.json`:
 | `name`, `bio` | the About me text |
 | `email`, `links` | contact link and the list of profile links (`label` + `href`) |
 | `topSkills` | skill ids shown first in the Skills preview (the first 3 appear as links) |
-| `career` | the career timeline: a list of `{ org, place, roles: [{ title, from, to }] }`, newest first. Dates are `YYYY-MM` or `YYYY`; leave `to` empty for "Present" |
-| `education` | same shape as `career`, shown beside it; an entry can add `leadership: [{ title, from, to }]` |
+| `career` | the Work experience timeline: a list of `{ org, place, roles: [{ title, from, to }] }`, newest first. Dates are `YYYY-MM` or `YYYY`; leave `to` empty for "Present" |
+| `leadership` | same shape as `career`, shown beside it as Leadership experience |
+| `education` | a list of `{ org, title, to }`, shown as a short line under Leadership experience |
 | `hobbies` | a list of `{ name, text }` shown under Hobbies |
 
-The Skills, Projects and Notes previews under Career, and the Creative preview beside Hobbies, fill themselves in from your content. The cover
+The Skills, Projects and Notes previews beside Career, and the Creative preview beside Hobbies, fill themselves in from your content. The cover
 collage and the collages behind About me, Career and Hobbies are changed in edit mode.
 
 **Light and dark mode.** The round button at the right of the top bar switches every page between light and dark,

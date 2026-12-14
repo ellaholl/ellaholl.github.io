@@ -88,18 +88,11 @@
       "text": "Recent trips: Montserrat in Spain and the Oregon coast."
     }
   ],
-  "education": [
+  "leadership": [
     {
       "org": "Northeastern University",
       "place": "Boston, MA",
       "roles": [
-        {
-          "title": "B.S. Computer Engineering & Computer Science, Minor in Mathematics",
-          "from": "",
-          "to": "2024-05"
-        }
-      ],
-      "leadership": [
         {
           "title": "President, IEEE Eta Kappa Nu (HKN) honor society, Gamma Beta Chapter",
           "from": "2021-04",
@@ -111,6 +104,13 @@
           "to": "2024"
         }
       ]
+    }
+  ],
+  "education": [
+    {
+      "org": "Northeastern University",
+      "title": "B.S. Computer Engineering & Computer Science, Minor in Mathematics",
+      "to": "2024-05"
     }
   ]
 }

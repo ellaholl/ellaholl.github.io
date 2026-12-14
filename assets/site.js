@@ -190,7 +190,8 @@
   });
   root.querySelectorAll('.about-sub-in > .eyebrow').forEach(e => { e.dataset.in = 'up'; });
   tag(root.querySelectorAll('.bio, .about-r'), 'up', 120);
-  root.querySelectorAll('.tl-org').forEach(org => { org.dataset.in = 'left'; tag(org.querySelectorAll('.tl-roles li, .tl-sub'), 'left', 90); });
+  root.querySelectorAll('.tl-org').forEach(org => { org.dataset.in = 'left'; tag(org.querySelectorAll('.tl-roles li'), 'left', 90); });
+  root.querySelectorAll('.tl-edu').forEach(e => { e.dataset.in = 'up'; });
   tag(root.querySelectorAll('.hobbies li'), 'rise', 140, (el, i) => el.style.setProperty('--r', ['-5deg', '4deg', '-3deg'][i % 3]));
   tag(root.querySelectorAll('.about-block'), 'rise', 120, (el, i) => el.style.setProperty('--r', i % 2 ? '3deg' : '-3deg'));
   const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
