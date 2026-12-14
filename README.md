@@ -116,6 +116,7 @@ Edit `content/site.json`:
 | `email`, `links` | contact link and the list of profile links (`label` + `href`) |
 | `topSkills` | skill ids shown first in the Skills preview (the first 3 appear as links) |
 | `career` | the career timeline: a list of `{ org, place, roles: [{ title, from, to }] }`, newest first. Dates are `YYYY-MM` or `YYYY`; leave `to` empty for "Present" |
+| `education` | same shape as `career`, shown beside it; an entry can add `leadership: [{ title, from, to }]` |
 | `hobbies` | a list of `{ name, text }` shown under Hobbies |
 
 The Skills, Notes, Projects and Creative previews at the bottom fill themselves in from your content. The cover

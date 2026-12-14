@@ -223,9 +223,12 @@ function indexPage() {
 <div class="collage bg" data-collage="${name}" data-w="${cl.width || 1440}" data-h="${cl.height || 900}">${renderStage(cl)}</div>
 <div class="sec-in about-in about-sub-in"><p class="eyebrow">${label}</p>${inner}</div>
 </section>`; };
-  // Career timeline (content/site.json "career"): one entry per organisation, its roles newest first.
-  const career = (site.career || []).map(c => `<li class="tl-org"><div class="tl-head"><h3>${esc(c.org)}</h3><span>${esc(c.place || '')}</span></div><ol class="tl-roles">${(c.roles || []).map(r =>
-    `<li><span class="tl-when">${esc([ym(r.from), ym(r.to, true)].filter(Boolean).join(' – '))}</span><span class="tl-title">${esc(r.title)}</span></li>`).join('')}</ol></li>`).join('');
+  // Career and education timelines (content/site.json "career" and "education"): one entry per organisation,
+  // its roles newest first; an education entry can also list leadership roles.
+  const roles = list => `<ol class="tl-roles">${(list || []).map(r =>
+    `<li><span class="tl-when">${esc([ym(r.from), ym(r.to, true)].filter(Boolean).join(' – '))}</span><span class="tl-title">${esc(r.title)}</span></li>`).join('')}</ol>`;
+  const timeline = items => (items || []).map(c => `<li class="tl-org"><div class="tl-head"><h3>${esc(c.org)}</h3><span>${esc(c.place || '')}</span></div>${roles(c.roles)}${c.leadership?.length ? `<p class="tl-sub">Leadership</p>${roles(c.leadership)}` : ''}</li>`).join('');
+  const career = timeline(site.career), education = timeline(site.education);
   const hobbies = (site.hobbies || []).map(h => `<li><h3>${esc(h.name)}</h3><p>${esc(h.text || '')}</p></li>`).join('');
   // Previews of the four pages, all built the same way: label and count, one line, a few links, then "see all".
   const block = (id, count, blurb, items, more, chipCls = '') => { const sec = SECTIONS[id];
@@ -259,7 +262,10 @@ ${sub('about', 'about-me', 'About me', `<div class="about-intro">
 <div class="links">${site.links.map(l => `<a href="${esc(l.href)}">${esc(l.label)} ↗</a>`).join('')}</div>
 </div>
 </div>`)}
-${career ? sub('career', 'career', 'Career', `<h2 class="sub-h" id="career-t">Where I've worked</h2><ol class="tl">${career}</ol>`) : ''}
+${career || education ? sub('career', 'career', 'Career', `<div class="tl-cols">
+<div class="tl-col"><h2 class="sub-h" id="career-t">Where I've worked</h2><ol class="tl">${career}</ol></div>
+${education ? `<div class="tl-col"><h2 class="sub-h">Education</h2><ol class="tl">${education}</ol></div>` : ''}
+</div>`) : ''}
 ${hobbies ? sub('hobbies', 'hobbies', 'Hobbies', `<h2 class="sub-h" id="hobbies-t">Off the clock</h2><ul class="hobbies">${hobbies}</ul>`) : ''}
 <section class="about-more" aria-label="More about my work">
 <div class="about-blocks">${blocks}</div>

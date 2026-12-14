@@ -190,17 +190,17 @@
   });
   root.querySelectorAll('.about-sub-in > .eyebrow').forEach(e => { e.dataset.in = 'up'; });
   tag(root.querySelectorAll('.bio, .about-r'), 'up', 120);
-  root.querySelectorAll('.tl-org').forEach(org => { org.dataset.in = 'left'; tag(org.querySelectorAll('.tl-roles li'), 'left', 90); });
+  root.querySelectorAll('.tl-org').forEach(org => { org.dataset.in = 'left'; tag(org.querySelectorAll('.tl-roles li, .tl-sub'), 'left', 90); });
   tag(root.querySelectorAll('.hobbies li'), 'rise', 140, (el, i) => el.style.setProperty('--r', ['-5deg', '4deg', '-3deg'][i % 3]));
   tag(root.querySelectorAll('.about-block'), 'rise', 120, (el, i) => el.style.setProperty('--r', i % 2 ? '3deg' : '-3deg'));
   const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
     { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
   root.querySelectorAll('[data-in]').forEach(el => io.observe(el));
-  // the timeline's line fills in as you scroll past it
-  const tl = root.querySelector('.tl');
-  if (tl) {
+  // each timeline's line fills in as you scroll past it
+  const lines = [...root.querySelectorAll('.tl')];
+  if (lines.length) {
     let queued = false;
-    const draw = () => { queued = false; const r = tl.getBoundingClientRect(); tl.style.setProperty('--p', Math.min(1, Math.max(0, (innerHeight * 0.8 - r.top) / r.height)).toFixed(3)); };
+    const draw = () => { queued = false; for (const tl of lines) { const r = tl.getBoundingClientRect(); tl.style.setProperty('--p', Math.min(1, Math.max(0, (innerHeight * 0.8 - r.top) / r.height)).toFixed(3)); } };
     addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true });
     addEventListener('resize', draw); draw();
   }

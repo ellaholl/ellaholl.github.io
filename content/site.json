@@ -72,27 +72,6 @@
           "to": "2021-12"
         }
       ]
-    },
-    {
-      "org": "Northeastern University",
-      "place": "Boston, MA",
-      "roles": [
-        {
-          "title": "B.S. Computer Engineering & Computer Science, Minor in Mathematics",
-          "from": "",
-          "to": "2024-05"
-        },
-        {
-          "title": "President, IEEE Eta Kappa Nu honor society (Gamma Beta Chapter)",
-          "from": "2021-04",
-          "to": "2024-05"
-        },
-        {
-          "title": "Teaching Assistant & Tutor",
-          "from": "2020",
-          "to": "2024"
-        }
-      ]
     }
   ],
   "hobbies": [
@@ -107,6 +86,31 @@
     {
       "name": "Travel",
       "text": "Recent trips: Montserrat in Spain and the Oregon coast."
+    }
+  ],
+  "education": [
+    {
+      "org": "Northeastern University",
+      "place": "Boston, MA",
+      "roles": [
+        {
+          "title": "B.S. Computer Engineering & Computer Science, Minor in Mathematics",
+          "from": "",
+          "to": "2024-05"
+        }
+      ],
+      "leadership": [
+        {
+          "title": "President, IEEE Eta Kappa Nu (HKN) honor society, Gamma Beta Chapter",
+          "from": "2021-04",
+          "to": "2024-05"
+        },
+        {
+          "title": "Teaching Assistant & Tutor",
+          "from": "2020",
+          "to": "2024"
+        }
+      ]
     }
   ]
 }
