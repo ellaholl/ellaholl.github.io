@@ -134,6 +134,9 @@ const works = collection('creative', (w, meta) => {
   return { ...w, medium: MEDIA.some(m => m.id === meta.medium) ? meta.medium : 'art', place: meta.place || '', cover, images: images.length ? images : (cover ? [cover] : []) };
 });
 const inCat = id => projects.filter(p => p.category === id);
+// About me's "Top skills": content/site.json topSkills if set, otherwise the skills with the most work behind them.
+const topSkills = () => (site.topSkills?.length ? site.topSkills.filter(id => skillById.has(id))
+  : [...skillById.keys()].sort((a, b) => [b, a].map(id => projects.filter(p => p.skills.includes(id)).length + notes.filter(n => n.skills.includes(id)).length).reduce((x, y) => x - y))).slice(0, 8);
 const evidence = id => ({ projects: projects.filter(p => p.skills.includes(id)), notes: notes.filter(n => n.skills.includes(id)) });
 
 // ---------- shared bits ----------
@@ -237,6 +240,7 @@ function indexPage() {
 <p class="hi">Hi, I'm ${esc(site.name.split(' ')[0])}.</p>
 <p class="bio">${esc(site.bio)}</p>
 <p class="avail"><span></span>${esc(site.availability)}</p>
+<div class="top-skills"><p class="eyebrow">Top skills</p><div class="chips">${skillChips(topSkills(), '', ' chip-lg')}</div><a class="top-skills-all" href="skills.html">See the full skill map, with the work behind each skill →</a></div>
 </div>
 <div class="about-r">
 <img src="images/collage/montserrat.jpg" alt="" class="about-photo">

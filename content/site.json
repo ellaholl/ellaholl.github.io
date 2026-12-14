@@ -20,5 +20,14 @@
       "label": "Instagram",
       "href": "#"
     }
+  ],
+  "topSkills": [
+    "python",
+    "data-visualization",
+    "nlp-sentiment",
+    "statistics",
+    "market-comparison",
+    "review-analysis",
+    "javascript"
   ]
 }

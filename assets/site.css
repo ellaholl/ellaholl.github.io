@@ -131,6 +131,10 @@ a.pc-badge:hover { scale: 1.12; box-shadow: none; }
 }
 #about:target .ltr { animation: pop .9s cubic-bezier(.2,1.4,.4,1) both; animation-timeline: auto; animation-delay: calc(var(--i) * 70ms); }
 @keyframes pop { 0% { opacity: 0; transform: translateY(-140px) rotate(-28deg) scale(.4); } 60% { opacity: 1; transform: translateY(14px) rotate(6deg) scale(1.08); } 100% { opacity: 1; transform: none; } }
+.top-skills { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+.top-skills .eyebrow { color: var(--dim); }
+.top-skills-all { color: #FFB3C7; text-decoration: none; font-weight: 500; }
+.top-skills-all:hover { text-decoration: underline; text-underline-offset: 3px; }
 .hi { margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -.02em; }
 .bio { margin: 0; max-width: 560px; font-size: 20px; line-height: 1.55; color: #C9C9CE; }
 .avail { margin: 0; display: flex; align-items: center; gap: 10px; }

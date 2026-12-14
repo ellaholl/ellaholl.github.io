@@ -93,7 +93,8 @@ On a Mac, dropped photos are shrunk to at most 2000px and HEIC photos become JPE
 
 ## Site text
 
-`content/site.json` holds your name, bio, availability line, email and links.
+`content/site.json` holds your name, bio, availability line, email and links, plus `topSkills`: the skill ids shown as
+"Top skills" in About me (up to 8; leave it out to show the skills with the most work behind them).
 
 ## Publish
 
