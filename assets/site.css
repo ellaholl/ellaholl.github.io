@@ -141,43 +141,35 @@ a.pc-badge:hover { scale: 1.12; box-shadow: none; }
 .empty code { color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 14px; }
 
 /* ---------- about (landing) ---------- */
-/* The top of About is a second collage that continues the cover; the intro sits on its left. */
-.ab-top { border-top: 0; overflow-x: clip; overflow-y: visible; } /* pieces can reach up over the cover */
-.ab-top .collage.bg { z-index: 2; }
-.ab-in { padding-top: 120px; padding-bottom: 96px; }
-.ab-k { margin: 0 0 28px; font-size: 15px; font-weight: 500; color: var(--dim); }
-.ab-lede { margin: 0; max-width: 15em; font-size: clamp(30px, 3vw, 44px); line-height: 1.12; letter-spacing: -.03em; font-weight: 500; }
-.ab-lede span { color: var(--mute); }
-.ab-facts { margin: 56px 0 0; max-width: 600px; border-top: 1px solid var(--line2); }
-.ab-facts div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 24px; padding: 14px 0; border-bottom: 1px solid var(--line2); }
-.ab-facts dt { color: var(--dim); font-size: 15px; }
-.ab-facts dd { margin: 0; color: var(--soft); font-size: 16px; line-height: 1.5; }
-.ab-facts a, .ab-items a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line4); text-underline-offset: 4px; transition: text-decoration-color .2s; }
-.ab-facts a:hover, .ab-items a:hover { text-decoration-color: currentColor; }
-/* The sections, as an index: one row each, the whole row is the link. */
-.ab-rest { max-width: 1344px; margin: 0 auto; padding: 8px 48px 48px; }
-.ab-index { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line2); }
-.ab-row { position: relative; display: grid; grid-template-columns: 56px minmax(140px, 1fr) minmax(0, 2fr) 170px; gap: 24px; align-items: baseline; padding: 30px 0; border-bottom: 1px solid var(--line2); }
-.ab-n, .ab-count { font: 13px 'JetBrains Mono', monospace; color: var(--dim); white-space: nowrap; }
-.ab-count { text-align: right; }
-.ab-t { margin: 0; font-size: clamp(28px, 3vw, 40px); line-height: 1.1; font-weight: 500; letter-spacing: -.03em; }
-.ab-t a { text-decoration: none; background: linear-gradient(var(--c), var(--c)) 0 100% / 0 3px no-repeat; transition: background-size .35s ease; }
-.ab-t a::after { content: ""; position: absolute; inset: 0; }
-.ab-row:hover .ab-t a, .ab-t a:focus-visible { background-size: 100% 3px; }
-.ab-d p { margin: 0; color: var(--soft); font-size: 17px; line-height: 1.5; }
-.ab-d .ab-items { margin-top: 6px; font-size: 15px; color: var(--dim); }
-.ab-items a { position: relative; z-index: 1; color: var(--mute); }
-@media (max-width: 1100px) { .ab-top .collage.bg { opacity: .45; } }
-@media (max-width: 700px) {
-  .ab-in { padding-top: 72px; padding-bottom: 56px; }
-  .ab-rest { padding-left: 20px; padding-right: 20px; }
-  .ab-row { grid-template-columns: 36px minmax(0, 1fr); gap: 8px 12px; padding: 24px 0; }
-  .ab-d, .ab-count { grid-column: 2; }
-  .ab-count { text-align: left; }
-  .ab-facts div { grid-template-columns: 90px minmax(0, 1fr); gap: 16px; }
-  .ab-top .collage.bg { display: none; }
-}
-.legal { margin: 40px 0 0; padding-top: 24px; border-top: 1px solid var(--line); font-size: 14px; color: var(--dim); }
+/* About sits on its own collage (content/collages/about.json), which can reach up over the cover. */
+.about { border-top: 0; overflow-x: clip; overflow-y: visible; }
+.about .collage.bg { z-index: 2; }
+.about-in { padding: 120px 48px 48px; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 64px 80px; align-items: start; }
+.about-l { display: flex; flex-direction: column; gap: 22px; }
+.about-l .eyebrow { color: var(--dim); }
+.about-blocks { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; padding-top: 40px; border-top: 1px solid var(--line); }
+.about-block { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.about-block .eyebrow { color: var(--c); }
+.ab-text { margin: 0; color: var(--soft); font-size: 17px; line-height: 1.5; }
+.ab-all { margin-top: 2px; color: var(--c); text-decoration: none; font-weight: 500; }
+.ab-all:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 900px) { .about-blocks { grid-template-columns: 1fr; gap: 32px; } }
+.top-skills { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+.top-skills .eyebrow { color: var(--dim); }
+.top-skills-all { color: #FFB3C7; text-decoration: none; font-weight: 500; }
+.top-skills-all:hover { text-decoration: underline; text-underline-offset: 3px; }
+.hi { margin: 0; font-size: clamp(36px, 4vw, 52px); line-height: 1.05; font-weight: 500; letter-spacing: -.035em; }
+.bio { margin: 0; max-width: 560px; font-size: 20px; line-height: 1.55; color: var(--soft); }
+.avail { margin: 0; display: flex; align-items: center; gap: 10px; }
+.avail span { width: 8px; height: 8px; border-radius: 50%; background: #4CC38A; }
+.about-r { display: flex; flex-direction: column; gap: 24px; padding-top: 44px; }
+.mail { align-self: flex-start; font-size: 24px; text-decoration: none; border-bottom: 1px solid var(--line4); padding-bottom: 6px; }
+.links { display: flex; gap: 24px; flex-wrap: wrap; }
+.links a { color: var(--mute); text-decoration: none; }
+.links a:hover, .mail:hover { color: var(--ink); }
+/* light mode: pastel link and label colours darkened so they stay readable */
+:root[data-theme="light"] .top-skills-all, :root[data-theme="light"] .ab-all, :root[data-theme="light"] .about-block .eyebrow { filter: brightness(.55) saturate(1.3); }
+.legal { grid-column: 1 / -1; margin: 24px 0 0; padding-top: 24px; border-top: 1px solid var(--line); font-size: 14px; color: var(--dim); }
 .legal a { color: var(--dim); }
 
 /* ---------- creative page ---------- */
@@ -233,7 +225,7 @@ a.pc-badge:hover { scale: 1.12; box-shadow: none; }
   .dd { display: none; }
   .tab { padding: 8px 10px; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pj-body { grid-template-columns: 1fr; }
+  .about-in, .pj-body { grid-template-columns: 1fr; }
   .toc { display: none; }
   .pj-body { padding-top: 32px; }
 }
@@ -241,7 +233,7 @@ a.pc-badge:hover { scale: 1.12; box-shadow: none; }
   :root { --bar: 64px; }
   .bar { flex-wrap: nowrap; }
   .eh-name { font-size: 20px; }
-  .sec-in, .pj { padding-left: 20px; padding-right: 20px; }
+  .sec-in, .about-in, .pj { padding-left: 20px; padding-right: 20px; }
   .sec-hero { min-height: 260px; }
   :root { --sec-min: 0px; }
   .collage.bg { opacity: .55; }

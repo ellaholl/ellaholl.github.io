@@ -52,7 +52,7 @@ ellaholl.github.io/
 
 | Page | Address | Edit these files |
 | --- | --- | --- |
-| **Landing**: cover collage, then About (intro over a second collage, then an index of the sections) | `index.html` | `content/site.json`, `content/collages/cover.json`, `content/collages/about.json` |
+| **Landing**: cover collage, then About me over its own collage (bio, top skills, a block for each section) | `index.html` | `content/site.json`, `content/collages/cover.json`, `content/collages/about.json` |
 | **Skills**: the skill map, each skill listing the work behind it | `skills.html` | `content/skills.json` |
 | **Notes**: notes and diagrams, filterable by topic | `notes.html`, `notes/<name>.html` | `content/notes/*.md` |
 | **Projects**: grouped by category, each with a collage behind it | `projects.html`, `projects/<name>.html` | `content/projects/*.md`, `categories.json`, `content/collages/<category>.json` |
@@ -114,9 +114,9 @@ Edit `content/site.json`:
 | --- | --- |
 | `name`, `bio`, `availability` | the About me text |
 | `email`, `links` | contact link and the list of profile links (`label` + `href`) |
-| `topSkills` | skill ids listed as "Good at" (up to 8) |
+| `topSkills` | skill ids shown as "Top skills" (up to 8) |
 
-The index of sections under About fills itself in from your content. The cover collage and the collage behind
+The Notes, Projects and Creative blocks in About me fill themselves in from your content. The cover collage and the collage behind
 About (`about.json`) are changed in edit mode.
 
 **Light and dark mode.** The round button at the right of the top bar switches every page between light and dark,

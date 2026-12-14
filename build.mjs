@@ -215,18 +215,18 @@ ${scripts}</body>
 // ---------- index.html: the cover, then About me with the three sections ----------
 function indexPage() {
   const cover = collage('cover'), ab = collage('about');
-  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  // Below the bio: a short text block per section, each ending in a link to the full page (like Top skills).
+  const block = (id, blurb, items, more) => { const sec = SECTIONS[id];
+    return `<div class="about-block" style="--c:${sec.color}"><p class="eyebrow">${sec.label}</p><p class="ab-text">${blurb}</p>${items.length ? `<div class="chips">${items.map(([href, text]) => `<a class="chip" href="${href}" style="--dot:${sec.color}">${esc(text)}</a>`).join('')}</div>` : ''}<a class="ab-all" href="${sec.href}">${esc(more)} →</a></div>`; };
   const diagramsTotal = notes.reduce((n, x) => n + x.diagrams, 0);
-  const inline = items => items.map(([href, text]) => `<a href="${href}">${esc(text)}</a>`).join(', ');
-  // Below the intro: an index of the sections, one row each, with a few of the latest items.
-  const rows = [
-    ['notes', `What I'm learning, drawn out as diagrams.`, `${plural(notes.length, 'note')} · ${plural(diagramsTotal, 'diagram')}`, notes.slice(0, 3).map(n => [`notes/${n.slug}.html`, n.title])],
-    ['projects', `Things I've built and studied, in ${categories.map(c => c.label.toLowerCase()).join(' and ')}.`, plural(projects.length, 'project'), projects.slice(0, 3).map(p => [`projects/${p.slug}.html`, p.title])],
-    ['creative', 'Film photography, art and life.', plural(works.length, 'work'), works.slice(0, 3).map(w => [`creative/${w.slug}.html`, w.title])],
-    ['skills', 'What I can do, and the work that shows it.', plural(skillById.size, 'skill'), []]
-  ].map(([id, blurb, count, items], i) => { const sec = SECTIONS[id];
-    return `<li class="ab-row" style="--c:${sec.color}"><span class="ab-n">${String(i + 1).padStart(2, '0')}</span><h3 class="ab-t"><a href="${sec.href}">${sec.label}</a></h3><div class="ab-d"><p>${blurb}</p>${items.length ? `<p class="ab-items">${inline(items)}</p>` : ''}</div><span class="ab-count">${count}</span></li>`; }).join('\n');
-  const skills = topSkills().map(id => [`skills.html#skill-${id}`, skillById.get(id).name]);
+  const blocks = [
+    block('notes', `What I'm learning, drawn out as big diagrams${notes.length ? `: ${notes.length} note${notes.length === 1 ? '' : 's'} and ${diagramsTotal} diagram${diagramsTotal === 1 ? '' : 's'} so far` : ''}.`,
+      notes.slice(0, 4).map(n => [`notes/${n.slug}.html`, n.title]), 'See all notes and diagrams'),
+    block('projects', `${projects.length} project${projects.length === 1 ? '' : 's'} in ${categories.map(c => c.label.toLowerCase()).join(' and ')}, each with the skills it used.`,
+      projects.slice(0, 4).map(p => [`projects/${p.slug}.html`, p.title]), 'See all projects'),
+    block('creative', `Film photography, art and life, in a gallery by year${works.length ? ` (${works.length} work${works.length === 1 ? '' : 's'})` : ''}.`,
+      works.slice(0, 4).map(w => [`creative/${w.slug}.html`, w.title]), 'See the full creative portfolio')
+  ].join('');
   return page(site.name, '', 'dark home', `${topbar('', '')}
 <section class="cover" aria-label="Cover">
 <div class="collage flow fill" data-collage="cover" data-w="${cover.width}" data-h="${cover.height}">${renderStage(cover)}</div>
@@ -234,24 +234,21 @@ function indexPage() {
 </section>
 <p class="big-name" aria-hidden="true">${esc(site.name)}</p>
 <main>
-<section id="about" class="about" aria-labelledby="about-t">
-<div class="sec ab-top">
+<section id="about" class="sec about" aria-labelledby="about-t">
 <div class="collage bg" data-collage="about" data-w="${ab.width || 1440}" data-h="${ab.height || 900}">${renderStage(ab)}</div>
-<div class="sec-in ab-in">
-<h2 class="ab-k" id="about-t">About</h2>
-<p class="ab-lede">Hi, I'm ${esc(site.name.split(' ')[0])}. <span>${esc(site.bio)}</span></p>
-<dl class="ab-facts">
-<div><dt>Now</dt><dd>${esc(site.availability)}</dd></div>
-<div><dt>Good at</dt><dd>${inline(skills)}</dd></div>
-<div><dt>Email</dt><dd><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></dd></div>
-<div><dt>Elsewhere</dt><dd>${site.links.map(l => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join(', ')}</dd></div>
-</dl>
+<div class="sec-in about-in">
+<div class="about-l">
+<p class="eyebrow">About me</p>
+<h2 class="hi" id="about-t">Hi, I'm ${esc(site.name.split(' ')[0])}.</h2>
+<p class="bio">${esc(site.bio)}</p>
+<p class="avail"><span></span>${esc(site.availability)}</p>
+<div class="top-skills"><p class="eyebrow">Top skills</p><div class="chips">${skillChips(topSkills(), '', ' chip-lg')}</div><a class="top-skills-all" href="skills.html">See the complete skill map, with the work behind each skill →</a></div>
 </div>
+<div class="about-r">
+<a class="mail" href="mailto:${esc(site.email)}">${esc(site.email)}</a>
+<div class="links">${site.links.map(l => `<a href="${esc(l.href)}">${esc(l.label)} ↗</a>`).join('')}</div>
 </div>
-<div class="ab-rest">
-<ol class="ab-index" aria-label="Sections">
-${rows}
-</ol>
+<nav class="about-blocks" aria-label="More about my work">${blocks}</nav>
 ${footer('')}
 </div>
 </section>
