@@ -13,11 +13,11 @@
     },
     {
       "label": "LinkedIn",
-      "href": "#"
+      "href": "https://www.linkedin.com/in/ellaholl/"
     },
     {
       "label": "Instagram",
-      "href": "#"
+      "href": "https://www.instagram.com/ellaholl/"
     }
   ],
   "topSkills": [
@@ -76,12 +76,12 @@
   ],
   "hobbies": [
     {
-      "name": "Film photography",
-      "text": "Mostly landscapes and the places I travel to."
+      "name": "Yoga",
+      "text": "Helps ground me."
     },
     {
       "name": "Art",
-      "text": "[What you make: drawing, painting, design…]"
+      "text": "I love exploring all forms of media."
     },
     {
       "name": "Travel",
@@ -102,6 +102,17 @@
           "title": "Teaching Assistant & Tutor",
           "from": "2020",
           "to": "2024"
+        }
+      ]
+    },
+    {
+      "org": "The Town of Greenwich Parks & Recreation Department",
+      "place": "Greenwich, CT",
+      "roles": [
+        {
+          "title": "Head Lifeguard",
+          "from": "2017-05",
+          "to": "2021-08"
         }
       ]
     }
