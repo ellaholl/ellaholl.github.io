@@ -206,3 +206,32 @@
   }
   root.classList.add('motion');
 })();
+
+// Back arrow in the top bar: return to whatever page you came from (a preview on the home page,
+// the Skills page, another project...), at the scroll position you left it. Jumps within this page
+// (#links) are skipped over. With no earlier page on this site (opened from a link elsewhere, or a
+// new tab), it falls back to the link's own href, the section's main page.
+(function () {
+  const back = document.querySelector('.bar .back');
+  if (!back) return;
+  const st = () => history.state || {};
+  // How many #jumps deep we are on this page; kept in each history entry so the browser's own
+  // back and forward buttons keep it right.
+  let depth = st().hashDepth || 0;
+  try { history.replaceState({ ...st(), hashDepth: depth }, ''); } catch (e) {}
+  addEventListener('hashchange', () => {
+    if (typeof st().hashDepth === 'number') { depth = st().hashDepth; return; }
+    depth += 1;
+    try { history.replaceState({ ...st(), hashDepth: depth }, ''); } catch (e) {}
+  });
+  let fromSite = false;
+  try {
+    const ref = new URL(document.referrer);
+    fromSite = ref.origin === location.origin && ref.pathname !== location.pathname;
+  } catch (e) {}
+  back.addEventListener('click', ev => {
+    if (!fromSite || history.length < 2 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return;
+    ev.preventDefault();
+    history.go(-(depth + 1));
+  });
+})();
