@@ -1,6 +1,5 @@
 ---
 title: Coffee rewards, compared
-category: coding
 skills: python, data-visualization, market-comparison, html-css
 demo: projects/coffee-rewards/index.html
 date: 2026-10-26

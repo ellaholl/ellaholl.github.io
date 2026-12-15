@@ -1,7 +1,7 @@
 // Usage: node build.mjs
 // Reads content/ and writes the static site:
 //   index.html                 landing: the cover collage, then About me with links to the three sections
-//   projects.html              all projects, grouped by category (content/projects/categories.json)
+//   projects.html              all projects in one list, newest first
 //   projects/<slug>.html       one page per content/projects/*.md
 //   skills.html                the skill map (content/skills.json) with the projects and notes behind each skill
 //   notes.html                 the notes library, filterable by topic
@@ -93,8 +93,6 @@ function fallbackCover(title) {
 
 // ---------- content ----------
 const site = json('content/site.json');
-const categoriesAll = json('content/projects/categories.json').categories;
-const categories = categoriesAll.filter(c => !c.hidden);
 const skillMap = json('content/skills.json');
 const skillById = new Map(skillMap.groups.flatMap(g => g.skills.map(s => [s.id, { ...s, group: g }])));
 const collage = name => existsSync(join(root, `content/collages/${name}.json`)) ? json(`content/collages/${name}.json`) : { width: 1344, height: 600, pieces: [] };
@@ -120,12 +118,7 @@ function collection(folder, extra) {
   }
   return out.sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.title.localeCompare(b.title));
 }
-const projects = collection('projects', (p, meta) => {
-  const cat = categoriesAll.find(c => c.id === meta.category);
-  if (!cat) { console.warn(`! ${p.file}: category "${meta.category}" is not in content/projects/categories.json, skipped`); return null; }
-  if (cat.hidden) return null;
-  return { ...p, category: cat.id, cover: p.cover || fallbackCover(p.title), repo: meta.repo || '', demo: meta.demo || '' };
-});
+const projects = collection('projects', (p, meta) => ({ ...p, cover: p.cover || fallbackCover(p.title), repo: meta.repo || '', demo: meta.demo || '' }));
 const notes = collection('notes', (n, meta) => ({ ...n, topic: meta.topic || '' }));
 const MEDIA = [{ id: 'photography', label: 'Photography' }, { id: 'art', label: 'Art' }, { id: 'life', label: 'Life' }];
 const works = collection('creative', (w, meta) => {
@@ -133,7 +126,6 @@ const works = collection('creative', (w, meta) => {
   const cover = w.cover || images[0] || '';
   return { ...w, medium: MEDIA.some(m => m.id === meta.medium) ? meta.medium : 'art', place: meta.place || '', cover, images: images.length ? images : (cover ? [cover] : []) };
 });
-const inCat = id => projects.filter(p => p.category === id);
 // About me's "Top skills": content/site.json topSkills if set, otherwise the skills with the most work behind them.
 const topSkills = () => (site.topSkills?.length ? site.topSkills.filter(id => skillById.has(id))
   : [...skillById.keys()].sort((a, b) => [b, a].map(id => projects.filter(p => p.skills.includes(id)).length + notes.filter(n => n.skills.includes(id)).length).reduce((x, y) => x - y))).slice(0, 8);
@@ -279,38 +271,33 @@ ${hobbies ? sub('hobbies', 'hobbies', 'Hobbies', `<div class="hob-grid"><div><h2
 
 // ---------- projects.html ----------
 function projectsPage() {
-  const chips = categories.map(c => `<a class="chip chip-lg" href="#${c.id}" style="--dot:${c.color}">${esc(c.label)} <span>${inCat(c.id).length}</span></a>`).join('');
-  const secs = categories.map((c, n) => {
-    const items = inCat(c.id), cl = collage(c.id);
-    return `<section id="${c.id}" class="sec" aria-labelledby="${c.id}-t">
-<div class="collage bg" data-collage="${c.id}" data-w="${cl.width || 1344}" data-h="${cl.height || 900}">${renderStage(cl)}</div>
-<div class="sec-in">
-<div class="sec-hero"><p class="eyebrow">${String(n + 1).padStart(2, '0')} · ${items.length ? items.length + (items.length === 1 ? ' project' : ' projects') : 'coming soon'}</p><h2 id="${c.id}-t">${esc(c.label)}</h2><p class="blurb">${esc(c.blurb || '')}</p></div>
-${items.length ? `<div class="cards">${items.map(p => projectCard(p, '')).join('')}</div>` : `<div class="empty">Nothing here yet. Add a markdown file to <code>content/projects/</code> with <code>category: ${c.id}</code>.</div>`}
-</div>
-</section>`;
-  }).join('\n');
+  const cl = collage('projects'), n = projects.length;
   return page(`Projects — ${site.name}`, '', 'dark', `${topbar('', 'projects', 'index.html#about')}
-<main data-new="projects:${categories[0]?.id}">
-<header class="page-hero"><p class="eyebrow" style="color:${SECTIONS.projects.color}">Projects</p><h1>Things I've built and studied</h1><div class="chips">${chips}</div></header>
-${secs}
+<main data-new="projects">
+<header class="page-hero"><p class="eyebrow" style="color:${SECTIONS.projects.color}">Projects</p><h1>Things I've built and studied</h1></header>
+<section id="all" class="sec" aria-labelledby="all-t">
+<div class="collage bg" data-collage="projects" data-w="${cl.width || 1344}" data-h="${cl.height || 900}">${renderStage(cl)}</div>
+<div class="sec-in">
+<div class="sec-hero"><p class="eyebrow">${n ? n + (n === 1 ? ' project' : ' projects') : 'coming soon'}</p><h2 id="all-t">All projects</h2></div>
+${n ? `<div class="cards">${projects.map(p => projectCard(p, '')).join('')}</div>` : `<div class="empty">Nothing here yet. Add a markdown file to <code>content/projects/</code>.</div>`}
+</div>
+</section>
 <div class="page-foot">${footer('')}</div>
 </main>`);
 }
 
 // ---------- projects/<slug>.html ----------
 function projectPage(p) {
-  const cat = categoriesAll.find(c => c.id === p.category);
-  const sib = inCat(p.category), i = sib.indexOf(p), prev = sib[i - 1], next = sib[i + 1];
+  const i = projects.indexOf(p), prev = projects[i - 1], next = projects[i + 1];
   const facts = [['Role', p.role], ['Tools', p.tools], ['Year', p.year]].filter(f => f[1]);
   const cover = isImage(p.cover) ? `<div class="pj-cover"><img src="../${esc(p.cover)}" alt="${esc(p.title)}" data-zoom></div>`
     : `<div class="pj-cover" style="background:${esc(p.cover)}">${p.label ? `<span class="thumb-label" style="color:${esc(p.labelColor)}">${esc(p.label)}</span>` : ''}</div>`;
   const pn = (q, dir) => q ? `<a class="nx${dir === 'next' ? ' nx-r' : ''}" href="${q.slug}.html"><span>${dir === 'next' ? 'Next →' : '← Previous'}</span><b>${esc(q.title)}</b></a>` : '<span></span>';
   const buttons = [[p.repo, 'Code on GitHub ↗'], [p.demo, 'Open the live version ↗']].filter(b => b[0]).map(([u, t]) => `<a class="btn" href="${esc(fixUrl(u))}">${t}</a>`).join('');
-  return page(`${p.title} — ${site.name}`, '../', 'dark', `${topbar('../', 'projects', `../projects.html#${p.category}`)}
-<main class="pj" style="--c:${cat.color}" data-page="projects/${p.slug}">
+  return page(`${p.title} — ${site.name}`, '../', 'dark', `${topbar('../', 'projects', `../projects.html#${p.slug}`)}
+<main class="pj" style="--c:${SECTIONS.projects.color}" data-page="projects/${p.slug}">
 <header class="pj-hero">
-<div class="pj-tags"><a class="pj-tag" href="../projects.html#${cat.id}" style="clip-path:${SHAPES.hexagon}">${esc(cat.label)}</a><span class="pj-meta">${esc(when(p.date))}</span></div>
+<div class="pj-tags"><a class="pj-tag" href="../projects.html" style="clip-path:${SHAPES.hexagon}">Project</a><span class="pj-meta">${esc(when(p.date))}</span></div>
 <h1>${esc(p.title)}</h1>
 ${p.summary ? `<p class="pj-sum">${esc(p.summary)}</p>` : ''}
 ${buttons ? `<div class="btns">${buttons}</div>` : ''}

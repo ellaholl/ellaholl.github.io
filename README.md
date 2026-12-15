@@ -17,7 +17,6 @@ ellaholl.github.io/
 │   ├── site.json               name, bio, email, links, top skills, career, hobbies
 │   ├── skills.json             the skill map: groups of skills, each with an id
 │   ├── projects/
-│   │   ├── categories.json     project categories (coding, research, design) and their colours
 │   │   ├── _template.md        copy this to start a project
 │   │   └── *.md                one file = one project page
 │   ├── notes/
@@ -55,7 +54,7 @@ ellaholl.github.io/
 | **Landing**: cover collage, then About me, Career and Hobbies (each on its own collage), then a preview of each page | `index.html` | `content/site.json`, `content/collages/cover.json`, `about.json`, `career.json`, `hobbies.json` |
 | **Skills**: the skill map, each skill listing the work behind it | `skills.html` | `content/skills.json` |
 | **Notes**: notes and diagrams, filterable by topic | `notes.html`, `notes/<name>.html` | `content/notes/*.md` |
-| **Projects**: grouped by category, each with a collage behind it | `projects.html`, `projects/<name>.html` | `content/projects/*.md`, `categories.json`, `content/collages/<category>.json` |
+| **Projects**: one list of every project, newest first, with a collage behind it | `projects.html`, `projects/<name>.html` | `content/projects/*.md`, `content/collages/projects.json` |
 | **Creative**: art portfolio gallery, grouped by year | `creative.html`, `creative/<name>.html` | `content/creative/*.md` |
 
 **The file name becomes the address.** `content/notes/coffee-rewards-pipeline.md` becomes
@@ -168,16 +167,12 @@ the skill by itself. If you rename an `id`, update the `skills:` lines that use 
 | field | what it does |
 | --- | --- |
 | `title` | required |
-| `category` | `coding`, `research` or `design`, from `categories.json` (a category with `"hidden": true` is left off the site) |
 | `date` | `YYYY-MM-DD`; newest first |
 | `summary` | one line under the title and on the card |
 | `skills` | skill ids, see above |
 | `cover` | an image path, or a CSS background such as a gradient (`label:` and `labelcolor:` put big text on it) |
 | `repo`, `demo` | optional "Code on GitHub" and "Open the live version" buttons |
 | `role`, `tools` | the facts row on the project page |
-
-**A new category:** add it to `content/projects/categories.json` (`id`, `label`, `color`, `blurb`). Its section and
-collage (`content/collages/<id>.json`, created in edit mode) appear on the Projects page.
 
 **A project with its own files** (a dashboard, a demo): put them in `projects/<name>/` and point `demo:` at
 `projects/<name>/index.html`.
@@ -205,7 +200,7 @@ collage (`content/collages/<id>.json`, created in edit mode) appear on the Proje
 Edit mode is a visual editor that saves into the same `content/` files, so you can use it instead of
 editing the files by hand. Open any page with `?edit`:
 
-- **Collages** (cover, project categories, skills header): click **✎ Edit … collage**. Drop photos from Finder,
+- **Collages** (cover, Projects page, skills header): click **✎ Edit … collage**. Drop photos from Finder,
   add stickies, shapes, text, tool tiles or badges, then drag, resize and rotate. **✂ Cut out…** turns part of a photo
   into a sticker. The **Page** box links a piece to a page or makes a new one. Press **Save** (Cmd+S).
 - **Pages**: on a project, note or creative page, **✎ Edit this page** opens its settings and text.

@@ -450,7 +450,7 @@ function pageBlock(p) {
   posts().then(({ posts: list }) => {
     const linked = key && list.find(x => x.key === key);
     if (linked) {
-      const note = linked.hidden ? ' (its category is hidden, so the page is not built)' : linked.draft ? ' (draft, so the page is not built)' : '';
+      const note = linked.draft ? ' (draft, so the page is not built)' : '';
       box.append(
         h('p', { class: 'ed-tip' }, 'Opens its own page: ', h('b', {}, linked.title), ` · ${linked.sectionLabel}`, note),
         h('div', { class: 'ed-acts' },

@@ -1,6 +1,5 @@
 ---
 title: Nuuly vs BNTO vs Rent the Runway: A Review Sentiment Comparison
-category: research
 skills: python, pandas, nlp-sentiment, statistics, data-visualization, review-analysis
 repo: https://github.com/ellaholl/rental-brand-comparison
 demo: https://ellaholl.github.io/rental-brand-comparison/

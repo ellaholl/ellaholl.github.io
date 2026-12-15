@@ -49,7 +49,7 @@ const send = (res, code, obj) => { res.writeHead(code, { 'content-type': 'applic
 
 // ---- pages: list, read and write the markdown files behind projects/, notes/ and creative/<slug>.html ----
 const slugify = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const KEYS = ['title', 'category', 'medium', 'topic', 'date', 'summary', 'skills', 'place', 'images', 'tags', 'role', 'tools', 'cover', 'label', 'labelcolor', 'repo', 'demo', 'draft'];
+const KEYS = ['title', 'medium', 'topic', 'date', 'summary', 'skills', 'place', 'images', 'tags', 'role', 'tools', 'cover', 'label', 'labelcolor', 'repo', 'demo', 'draft'];
 function parseMd(text) {
   const m = text.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
   if (!m) return { meta: {}, body: text };
@@ -63,11 +63,10 @@ function writeMd(meta, body) {
   const lines = [...KEYS, ...extra].filter(k => oneLine(meta[k])).map(k => `${k}: ${oneLine(meta[k])}`);
   return `---\n${lines.join('\n')}\n---\n\n${String(body || '').trim()}\n`;
 }
-// Where a page can live. "projects:coding" means content/projects/ with category: coding, and so on.
+// Where a page can live. "creative:art" means content/creative/ with medium: art, and so on.
 async function places() {
-  const cats = JSON.parse(await readFile(join(root, 'content/projects/categories.json'), 'utf8')).categories;
   return [
-    ...cats.map(c => ({ id: `projects:${c.id}`, label: `Project · ${c.label}`, folder: 'projects', key: 'category', value: c.id, hidden: !!c.hidden })),
+    { id: 'projects', label: 'Project', folder: 'projects' },
     ...[['photography', 'Photography'], ['art', 'Art'], ['life', 'Life']].map(([v, l]) => ({ id: `creative:${v}`, label: `Creative · ${l}`, folder: 'creative', key: 'medium', value: v })),
     { id: 'notes', label: 'Note', folder: 'notes' }];
 }
