@@ -146,6 +146,10 @@ a.pc-badge:hover { scale: 1.12; box-shadow: none; }
 .about-sub { border-top: 0; overflow-x: clip; overflow-y: visible; }
 .about-sub-in { padding-top: 96px; padding-bottom: 96px; }
 #about-me .about-sub-in { padding-top: 120px; }
+/* About me runs straight into Career: no full-screen height, no gap between them. */
+#about-me { min-height: 0; }
+#about-me .about-sub-in { padding-bottom: 0; }
+#career .about-sub-in { padding-top: 56px; }
 .about-sub-in > .eyebrow { color: var(--dim); }
 .about-intro { margin-top: 22px; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 48px 80px; align-items: start; }
 .about-l { display: flex; flex-direction: column; gap: 22px; }
