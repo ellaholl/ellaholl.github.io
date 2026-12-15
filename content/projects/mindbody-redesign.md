@@ -1,6 +1,5 @@
 ---
 title: Mindbody Phone App Redesign
-category: design
 skills: figma, illustrator, photoshop, after-effects, ux-research, review-analysis
 date: 2026-10-03
 tags: ux, usability, mobile-app, wellness, case-study
@@ -9,7 +8,7 @@ tools: Illustrator, Photoshop, After Effects, Figma
 cover: images/mindbody_1.png
 label: Book in 3 taps
 labelcolor: #0d2f3a
-draft: false
+draft: true
 ---
 
 ## Overview
