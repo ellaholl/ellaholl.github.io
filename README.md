@@ -6,7 +6,7 @@ Every page has a clean address with no `.html`: `/projects/`, `/notes/how-this-s
 
 ```
 content/  ──►  build.mjs  ──►  index.html, projects/index.html, notes/<name>/index.html, …  ──►  GitHub Pages
- (you edit)     (Node script)     (generated, committed so Pages can serve them)
+ (you edit)     (Node script)     (generated; the GitHub Action builds them again to publish)
 ```
 
 ## How the folders fit together
@@ -216,22 +216,22 @@ On a Mac, dropped photos are shrunk to at most 2000px and HEIC photos become JPE
 
 ## Publish
 
-The redesign lives on the `redesign` branch. GitHub Pages serves `main`, so nothing on `redesign` is live.
+Work on `main` and push. Every push to `main` publishes the site at https://ellaholl.com:
 
 ```sh
 git add -A
 git commit -m "Update site"
-git push -u origin redesign   # backs the branch up on GitHub; this does not publish
+git push
 ```
 
-When you are ready to go live:
+`.github/workflows/build.yml` then runs `build.mjs` on GitHub and hands the pages straight to GitHub Pages
+(watch it under the repo's **Actions** tab; it takes about a minute). It doesn't commit anything back, so
+there's nothing to pull afterwards.
 
-```sh
-git checkout main
-git pull
-git merge redesign
-git push                      # this publishes ellaholl.github.io
-```
-
-When a push to `main` changes `content/`, `assets/` or `build.mjs`, `.github/workflows/build.yml` rebuilds the pages, so the HTML always matches `content/`.
-The old version of the site stays in the history of `main` if you ever need it.
+- **Settings → Pages → Source** must be **GitHub Actions**, and **Custom domain** is `ellaholl.com`.
+- **Visitor stats** use Cloudflare Web Analytics. Its token is the repository secret `CF_ANALYTICS_TOKEN`
+  (Settings → Secrets and variables → Actions), which only the Action can read, so it never appears in the
+  repo. Pages you build on your Mac leave the analytics script out; the live site has it. To stop tracking,
+  delete the secret and push.
+- The `.html` files in the repo are what `npm run dev` and `npm run preview` show you; the live site is
+  built fresh from `content/` on every push. The old version of the site stays in the history of `main`.

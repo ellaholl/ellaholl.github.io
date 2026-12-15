@@ -83,7 +83,7 @@
 <h3 id="publishing">Publishing</h3>
 <figure class="diagram" data-zoom><div class="mermaid">flowchart LR
   A[&quot;git push&quot;] --&gt; B[&quot;GitHub Action runs build.mjs&quot;]
-  B --&gt; C[&quot;commits the rebuilt pages&quot;]
+  B --&gt; C[&quot;uploads the pages&quot;]
   C --&gt; D[&quot;GitHub Pages serves them&quot;]</div><button class="zoom-btn" type="button">Open full screen ⤢</button></figure>
 <h3 id="later-editing-online-behind-cloudflare-access">Later: editing online behind Cloudflare Access</h3>
 <p>Editing from any computer, or letting a few trusted people edit, needs the editor online behind a login. Cloudflare can do all of it without a server of my own: <strong>Access</strong> puts a login in front of the editor's address, a <strong>Worker</strong> runs the editor, and the Worker saves changes to GitHub. The Access free plan covers up to 50 people, far more than this site needs.</p>

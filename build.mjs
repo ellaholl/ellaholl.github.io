@@ -171,8 +171,13 @@ function head(title, base, extra = '') {
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${base}assets/site.css">
 <script>try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
-${extra}</head>`;
+${ANALYTICS}${extra}</head>`;
 }
+// Cloudflare Web Analytics: counts visits without cookies. The token is a GitHub repository secret
+// (CF_ANALYTICS_TOKEN) that the Action passes in when it builds the live site, so it is never in the
+// repo; local builds leave it out. It only loads on the live domain (content/site.json "domain").
+const ANALYTICS_TOKEN = process.env.CF_ANALYTICS_TOKEN || '';
+const ANALYTICS = ANALYTICS_TOKEN && site.domain ? `<script>if (location.hostname === ${JSON.stringify(site.domain)}) { const s = document.createElement('script'); s.defer = true; s.src = 'https://static.cloudflareinsights.com/beacon.min.js'; s.setAttribute('data-cf-beacon', ${JSON.stringify(JSON.stringify({ token: ANALYTICS_TOKEN })).replace(/</g, '\\u003c')}); document.head.append(s); }</script>\n` : '';
 function nav(base, current) {
   const ddLinks = {
     skills: skillMap.groups.map(g => `<a href="${base}skills.html#group-${g.id}">${esc(g.label)}<span>${g.skills.length}</span></a>`).join(''),

@@ -1,20 +1,39 @@
-name: Build site
+name: Build and deploy site
+# Every push to main builds the site and publishes it straight to GitHub Pages.
+# The build gets the Cloudflare Web Analytics token from the repository secret CF_ANALYTICS_TOKEN,
+# and the built pages go to Pages without being committed, so the token never enters the repo.
+# Needs: Settings > Pages > Source set to "GitHub Actions".
 on:
   push:
     branches: [main]
-    paths: ['content/**', 'assets/**', 'build.mjs']
+  workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/configure-pages@v5
       - run: node build.mjs
-      - run: |
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
-          git add -A index.html 404.html projects.html skills.html notes.html creative.html projects notes creative skills
-          git diff --staged --quiet || (git commit -m "Rebuild site" && git push)
+        env:
+          CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

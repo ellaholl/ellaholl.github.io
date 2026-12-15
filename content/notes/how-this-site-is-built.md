@@ -85,7 +85,7 @@ sequenceDiagram
 ```mermaid
 flowchart LR
   A["git push"] --> B["GitHub Action runs build.mjs"]
-  B --> C["commits the rebuilt pages"]
+  B --> C["uploads the pages"]
   C --> D["GitHub Pages serves them"]
 ```
 
