@@ -1,7 +1,7 @@
 ---
 title: How this site is built
 date: 2026-12-14
-summary: A static site generator in one file, an editor only I can use, GitHub Pages, and a plan for admin accounts with Keycloak.
+summary: A static site generator in one file, an editor only I can use, GitHub Pages, and a plan for editing online behind Cloudflare Access.
 skills: javascript, html-css, git-github
 topic: Web basics
 ---
@@ -89,25 +89,24 @@ flowchart LR
   C --> D["GitHub Pages serves them"]
 ```
 
-## Later: editing online with admin accounts (Keycloak)
+## Later: editing online behind Cloudflare Access
 
-Editing from any computer, or letting a few trusted people edit, needs the editor online behind a login. Keycloak is a free, open-source sign-in server: it holds the accounts, passwords and two-factor settings, and tells the editor who someone is and what they are allowed to do.
+Editing from any computer, or letting a few trusted people edit, needs the editor online behind a login. Cloudflare can do all of it without a server of my own: **Access** puts a login in front of the editor's address, a **Worker** runs the editor, and the Worker saves changes to GitHub. The Access free plan covers up to 50 people, far more than this site needs.
 
 ```mermaid
 flowchart LR
-  U["Editor (browser)"] -->|"1. sign in"| K["Keycloak<br/>auth.mydomain"]
-  K -->|"2. token with role: editor"| E["Editor app<br/>admin.mydomain"]
-  E -->|"3. commit the change"| G["GitHub repo<br/>redesign branch"]
-  G -->|"4. Action builds"| P[("GitHub Pages")]
+  U["Editor"] -->|"sign in"| A["Cloudflare Access"]
+  A -->|"token"| W["Editor Worker"]
+  W -->|"commit"| G["drafts branch"]
+  G -->|"I merge"| P[("GitHub Pages")]
 ```
 
-1. **Host Keycloak.** It needs an always-on server with a database (for example a small virtual machine running its Docker image), at `auth.mydomain` with HTTPS. GitHub Pages and Cloudflare's free plan can't run it.
-2. **Create a realm** for the site (for example `portfolio`). Turn off self-registration so nobody can sign themselves up, and require two-factor sign-in (an authenticator app or a passkey).
-3. **Create a client** for the editor: OpenID Connect, confidential (it has a secret), using the standard sign-in flow, with the redirect address `https://admin.mydomain/callback`.
-4. **Create the roles and accounts.** Add an `editor` role, and an `admin` role that can also publish. Create my account with both roles, and accounts with `editor` only for anyone else.
-5. **Put the editor online.** Run a version of `dev.mjs` at `admin.mydomain`, either behind a sign-in proxy (oauth2-proxy) or with an OpenID Connect library. It should check the role on every save, keep the session in a secure cookie, and keep today's same-origin checks.
-6. **Save to GitHub, not to disk.** The online editor commits each change to the `redesign` branch with a GitHub token that can only write to this one repo, using the editor's name as the author. I still review and merge into `main` to publish, so no account can change the live site on its own.
-7. **Store uploads** in the repo through the same commits, or in object storage such as Cloudflare R2.
+1. **Put the domain on Cloudflare.** Move `ellaholl.com`'s DNS to Cloudflare so it can serve `admin.ellaholl.com`. The public site stays on GitHub Pages; only the DNS moves.
+2. **Turn on Zero Trust** (free plan) and pick a team name. Add the sign-in methods: one-time codes by email to start with, and GitHub as a login so my account's two-factor sign-in protects it.
+3. **Create an Access application** for `admin.ellaholl.com` (self-hosted). Its policy allows only listed email addresses: mine, plus anyone I invite. Nobody can sign themselves up, and anyone not on the list never reaches the editor. Keep sessions short (for example 24 hours).
+4. **Run the editor as a Worker** at `admin.ellaholl.com`. It serves the same editor page as `dev.mjs` and answers its save and upload requests. Workers can't write files, so it saves through GitHub instead (step 6).
+5. **Check the login in the Worker too.** Access adds a signed token to every request it lets through (the `Cf-Access-Jwt-Assertion` header). The Worker verifies it against my team's public keys and the application's ID, refuses any request without a valid one, and reads the email inside to record who made each change. It also keeps today's same-origin checks on saves.
+6. **Save to GitHub, not to disk.** The Worker commits each change to a `drafts` branch with a GitHub token that can only write to this one repo, kept as a Worker secret, with the editor's email as the author. I still review and merge into `main` to publish, so no login can change the live site on its own.
+7. **Store uploads** in the repo through the same commits, or in Cloudflare R2 for large photos.
 
-A lighter option: **Cloudflare Access** (free for up to 50 users) can put a login with email codes or Google/GitHub sign-in in front of `admin.mydomain`. That replaces steps 1 to 4, but the editor app itself still needs somewhere to run.
-
+A quicker first step: **Cloudflare Tunnel** can publish `npm run dev` from my laptop at `admin.ellaholl.com`, behind the same Access login. That needs only steps 1 to 3, and nothing in the editor changes, but it works only while my laptop is on and running the server.

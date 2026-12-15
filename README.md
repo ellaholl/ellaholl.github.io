@@ -195,7 +195,7 @@ the skill by itself. If you rename an `id`, update the `skills:` lines that use 
 > **Only you can edit.** The live site has no editor. The local server listens on your Mac only (`127.0.0.1`),
 > answers only to `localhost`, and refuses saves that don't come from its own editor page, so nobody on your
 > Wi-Fi and no other website can change your files. The note "How this site is built" explains it with a diagram,
-> plus the steps for adding admin accounts with Keycloak later.
+> plus the steps for putting edit mode online later behind Cloudflare Access.
 
 Edit mode is a visual editor that saves into the same `content/` files, so you can use it instead of
 editing the files by hand. Open any page with `?edit`:
