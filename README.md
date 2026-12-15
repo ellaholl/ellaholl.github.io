@@ -2,9 +2,10 @@
 
 A static website. You write content as small text files in `content/`, and `build.mjs` turns them into the
 plain HTML pages that GitHub Pages serves. You never edit the `.html` files by hand: they are rebuilt every time.
+Every page has a clean address with no `.html`: `/projects/`, `/notes/how-this-site-is-built/` and so on.
 
 ```
-content/  ──►  build.mjs  ──►  index.html, projects.html, notes/…html, …  ──►  GitHub Pages
+content/  ──►  build.mjs  ──►  index.html, projects/index.html, notes/<name>/index.html, …  ──►  GitHub Pages
  (you edit)     (Node script)     (generated, committed so Pages can serve them)
 ```
 
@@ -43,22 +44,24 @@ ellaholl.github.io/
 ├── dev.mjs                     local server: live view, edit mode, preview
 ├── package.json                the npm run commands
 │
-└── index.html, projects.html, skills.html, notes.html, creative.html,
-    projects/*.html, notes/*.html, creative/*.html      ← GENERATED, don't edit
+└── index.html, 404.html, projects/index.html, skills/index.html, notes/index.html, creative/index.html,
+    projects/<name>/index.html, notes/<name>/index.html, creative/<name>/index.html   ← GENERATED, don't edit
+    (projects.html, notes/<name>.html and the other old .html addresses forward to the clean ones)
 ```
 
 ## The pages and where each comes from
 
 | Page | Address | Edit these files |
 | --- | --- | --- |
-| **Landing**: cover collage, then About me, Career and Hobbies (each on its own collage), then a preview of each page | `index.html` | `content/site.json`, `content/collages/cover.json`, `about.json`, `career.json`, `hobbies.json` |
-| **Skills**: the skill map, each skill listing the work behind it | `skills.html` | `content/skills.json` |
-| **Notes**: notes and diagrams, filterable by topic | `notes.html`, `notes/<name>.html` | `content/notes/*.md` |
-| **Projects**: one list of every project, newest first, with a collage behind it | `projects.html`, `projects/<name>.html` | `content/projects/*.md`, `content/collages/projects.json` |
-| **Creative**: art portfolio gallery, grouped by year | `creative.html`, `creative/<name>.html` | `content/creative/*.md` |
+| **Landing**: cover collage, then About me, Career and Hobbies (each on its own collage), then a preview of each page | `/` | `content/site.json`, `content/collages/cover.json`, `about.json`, `career.json`, `hobbies.json` |
+| **Skills**: the skill map, each skill listing the work behind it | `/skills/` | `content/skills.json` |
+| **Notes**: notes and diagrams, filterable by topic | `/notes/`, `/notes/<name>/` | `content/notes/*.md` |
+| **Projects**: one list of every project, newest first, with a collage behind it | `/projects/`, `/projects/<name>/` | `content/projects/*.md`, `content/collages/projects.json` |
+| **Creative**: art portfolio gallery, grouped by year | `/creative/`, `/creative/<name>/` | `content/creative/*.md` |
 
 **The file name becomes the address.** `content/notes/coffee-rewards-pipeline.md` becomes
-`notes/coffee-rewards-pipeline.html`. Use lowercase words joined by hyphens.
+`/notes/coffee-rewards-pipeline/`. Use lowercase words joined by hyphens. In markdown and collages you can link to
+pages either way (`projects/x.html` or `/projects/x/`): the build turns every link into the clean address.
 
 ## Run it on your computer
 
@@ -175,7 +178,7 @@ the skill by itself. If you rename an `id`, update the `skills:` lines that use 
 | `role`, `tools` | the facts row on the project page |
 
 **A project with its own files** (a dashboard, a demo): put them in `projects/<name>/` and point `demo:` at
-`projects/<name>/index.html`.
+`/projects/<name>/`. Don't give it the same name as a project's markdown file.
 
 ### Creative
 

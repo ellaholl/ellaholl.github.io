@@ -1,5 +1,5 @@
 // Local collage editor. Loaded only by `npm run dev` when the URL has ?edit. Never part of the live site.
-import { renderPiece, DEFAULTS } from './collage-render.js';
+import { renderPiece, DEFAULTS, clean } from './collage-render.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const h = (tag, attrs = {}, ...kids) => {
@@ -196,7 +196,7 @@ function add(type, extra = {}) {
   if (type === 'shape') { p.shape = 'circle'; p.bg = '#F4B06A'; }
   if (type === 'text') { p.text = 'Text'; p.font = 'sans'; p.size = 32; p.color = S.name === 'creative' ? '#161412' : '#F2F2F0'; }
   if (type === 'tile') { p.text = 'Js'; p.label = 'JavaScript'; p.bg = '#232329'; p.color = '#F2F2F0'; p.shadow = true; }
-  if (type === 'badge') { p.text = DEFAULTS.badge.text; p.href = 'creative.html'; }
+  if (type === 'badge') { p.text = DEFAULTS.badge.text; p.href = '/creative/'; }
   snapshot();
   S.data.pieces.push(p); S.sel = S.data.pieces.length - 1;
   changed(); render();
@@ -299,7 +299,7 @@ function fillPanel() {
   if (p.type === 'badge') box.append(field(p, 'text', 'Text around the edge'), field(p, 'bg', 'Colour', 'color'));
   box.append(pageBlock(p));
   box.append(
-    field(p, 'href', 'Link (e.g. creative/montserrat.html)'),
+    field(p, 'href', 'Link (e.g. /creative/montserrat/)'),
     field(p, 'caption', 'Caption on hover'),
     field(p, 'depth', 'Scroll drift', 'select', [[0, 'Still'], [1, 'Slow'], [2, 'Medium'], [3, 'Fast']]),
     field(p, 'rotate', 'Rotation (degrees)', 'number'),
@@ -442,7 +442,7 @@ async function openCutter(p) {
 // ---- pages: give a piece its own page (projects/, creative/ or notes/<name>.html), edit it, or unlink it ----
 let POSTS = null;
 async function posts(refresh) { if (!POSTS || refresh) POSTS = await (await fetch('/__edit/posts')).json(); return POSTS; }
-const keyOf = href => { const m = String(href || '').match(/^(?:\.\.\/)?(projects|creative|notes)\/([a-z0-9-]+)\.html$/); return m && `${m[1]}/${m[2]}`; };
+const keyOf = href => { const m = String(href || '').match(/^(?:\.\.\/|\/)?(projects|creative|notes)\/([a-z0-9-]+)(?:\.html|\/)$/); return m && `${m[1]}/${m[2]}`; };
 
 function pageBlock(p) {
   const box = h('div', { class: 'ed-page' }, h('p', { class: 'ed-kind' }, 'Page'));
@@ -455,7 +455,7 @@ function pageBlock(p) {
         h('p', { class: 'ed-tip' }, 'Opens its own page: ', h('b', {}, linked.title), ` · ${linked.sectionLabel}`, note),
         h('div', { class: 'ed-acts' },
           h('button', { type: 'button', class: 'ed-cutbtn', onclick: () => openPage({ piece: p, key: linked.key }) }, 'Edit page…'),
-          h('a', { class: 'ed-btnlink', href: `/${linked.href}`, target: '_blank' }, 'View page ↗'),
+          h('a', { class: 'ed-btnlink', href: clean(linked.href), target: '_blank' }, 'View page ↗'),
           h('button', { type: 'button', onclick: () => { snapshot(); delete p.href; changed(); render(); } }, 'Unlink'),
         ));
     } else {
@@ -523,7 +523,7 @@ async function openPage({ piece = null, key = null, section = null } = {}) {
   }
   const modal = h('div', { class: 'ed-cut ed-pagemodal', role: 'dialog', 'aria-label': 'Page' },
     h('div', { class: 'ed-cut-bar' }, h('b', {}, key ? 'Edit page' : 'New page'), msg, h('span', { class: 'ed-cut-gap' }),
-      key ? h('a', { class: 'ed-btnlink', href: `/${key}.html`, target: '_blank' }, 'View page ↗') : null,
+      key ? h('a', { class: 'ed-btnlink', href: `/${key}/`, target: '_blank' }, 'View page ↗') : null,
       h('button', { type: 'button', onclick: () => modal.remove() }, 'Cancel'), h('button', { type: 'button', class: 'ed-cut-use', onclick: savePage }, 'Save page')),
     h('div', { class: 'ed-page-grid' },
       h('div', { class: 'ed-page-fields' }, rows[0], h('label', { class: 'ed-row' }, h('span', {}, 'Section'), sec), ...rows.slice(1),

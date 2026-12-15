@@ -10,11 +10,21 @@ export const DEFAULTS = {
   shape: { w: 200, h: 200, shape: 'circle', bg: '#F4B06A' },
   text: { w: 320, h: 120, text: 'Text', font: 'sans', size: 32, color: '#F2F2F0' },
   tile: { w: 84, h: 84, text: 'Js', label: 'JavaScript', bg: '#232329', color: '#F2F2F0' },
-  badge: { w: 176, h: 176, text: 'CREATIVE WORK · CREATIVE WORK · ', bg: '#F4B06A', href: 'creative.html' }
+  badge: { w: 176, h: 176, text: 'CREATIVE WORK · CREATIVE WORK · ', bg: '#F4B06A', href: '/creative/' }
 };
 
-// Absolute links and in-page anchors are left alone; site-relative ones get the page's base ("" or "../").
-const url = (u, base) => !u ? '' : /^(https?:|mailto:|#|\/|data:)/.test(u) ? u : base + u;
+// Clean site addresses: every page is a folder, so "projects/x.html" -> "/projects/x/",
+// "creative.html" -> "/creative/", "index.html#about" -> "/#about", "images/a.jpg" -> "/images/a.jpg".
+// Links to other sites, mailto: and #anchors are left alone. Paths are from the site root.
+export function clean(u) {
+  if (!u || /^([a-z][a-z0-9+.-]*:|#|\/\/)/i.test(u)) return u || '';
+  const [, raw, rest] = String(u).match(/^([^?#]*)(.*)$/);
+  let path = raw.replace(/^(\.\.?\/)+/, '').replace(/^\/+/, '');
+  if (/(^|\/)index\.html$/.test(path)) path = path.slice(0, -'index.html'.length);
+  else if (/\.html$/.test(path)) path = path.slice(0, -'.html'.length) + '/';
+  return '/' + path + rest;
+}
+const url = u => clean(u);
 
 function burst(n, inner) {
   const pts = [];

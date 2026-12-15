@@ -47,7 +47,7 @@ async function body(req, limit = 60e6) {
 const send = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
 
 
-// ---- pages: list, read and write the markdown files behind projects/, notes/ and creative/<slug>.html ----
+// ---- pages: list, read and write the markdown files behind /projects/, /notes/ and /creative/<slug>/ ----
 const slugify = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const KEYS = ['title', 'medium', 'topic', 'date', 'summary', 'skills', 'place', 'images', 'tags', 'role', 'tools', 'cover', 'label', 'labelcolor', 'repo', 'demo', 'draft'];
 function parseMd(text) {
@@ -81,7 +81,7 @@ async function allPosts() {
       const { meta } = parseMd(await readFile(join(dir, f), 'utf8'));
       const place = where.find(w => w.folder === folder && (!w.key || w.value === meta[w.key])) || where.find(w => w.folder === folder);
       const slug = slugify(f.slice(0, -3));
-      posts.push({ slug, key: `${folder}/${slug}`, href: `${folder}/${slug}.html`, file: `content/${folder}/${f}`, section: place.id, sectionLabel: place.label,
+      posts.push({ slug, key: `${folder}/${slug}`, href: `${folder}/${slug}/`, file: `content/${folder}/${f}`, section: place.id, sectionLabel: place.label,
         title: meta.title || f, hidden: !!place.hidden, draft: /^(true|yes)$/i.test(meta.draft || '') });
     }
   }
@@ -115,7 +115,7 @@ async function savePost(req, res) {
   await writeFile(join(root, file), writeMd(meta, text));
   const ok = build();
   console.log(`Saved ${file}`);
-  send(res, ok ? 200 : 500, { ok, key: `${place.folder}/${slug}`, file, href: `${place.folder}/${slug}.html` });
+  send(res, ok ? 200 : 500, { ok, key: `${place.folder}/${slug}`, file, href: `${place.folder}/${slug}/` });
 }
 
 async function save(req, res) {
@@ -190,6 +190,8 @@ const server = http.createServer(async (req, res) => {
       res.write(': hi\n\n'); clients.add(res); req.on('close', () => clients.delete(res)); return;
     }
     let path = decodeURIComponent(url.pathname);
+    // Like GitHub Pages: /projects -> /projects/, and a folder's address serves its index.html.
+    if (!path.endsWith('/') && !extname(path) && existsSync(join(root, path, 'index.html'))) { res.writeHead(301, { location: path + '/' + url.search + url.hash }); return res.end(); }
     if (path.endsWith('/')) path += 'index.html';
     const file = normalize(join(root, path));
     if (!file.startsWith(root) || /(^|[\\/])\.(?!well-known)/.test(path)) { res.writeHead(403); return res.end(); }

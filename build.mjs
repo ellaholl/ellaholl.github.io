@@ -1,18 +1,23 @@
 // Usage: node build.mjs
 // Reads content/ and writes the static site:
-//   index.html                 landing: the cover collage, then About me with links to the three sections
-//   projects.html              all projects in one list, newest first
-//   projects/<slug>.html       one page per content/projects/*.md
-//   skills.html                the skill map (content/skills.json) with the projects and notes behind each skill
-//   notes.html                 the notes library, filterable by topic
-//   notes/<slug>.html          one page per content/notes/*.md (```mermaid blocks become diagrams)
-//   creative.html              the art portfolio: a filterable gallery of content/creative/*.md, by year
-//   creative/<slug>.html       one page per work or series
+//   /                    index.html: the cover collage, then About me with links to the three sections
+//   /projects/           all projects in one list, newest first
+//   /projects/<slug>/    one page per content/projects/*.md
+//   /skills/             the skill map (content/skills.json) with the projects and notes behind each skill
+//   /notes/              the notes library, filterable by topic
+//   /notes/<slug>/       one page per content/notes/*.md (```mermaid blocks become diagrams)
+//   /creative/           the art portfolio: a filterable gallery of content/creative/*.md, by year
+//   /creative/<slug>/    one page per work or series
+//   404.html             the "page not found" page GitHub Pages shows
+// Each page is written as <address>/index.html so its address has no ".html". The pages are put
+// together with relative links as if they lived at their old addresses (projects/<slug>.html and so
+// on), then one last step (finalize) turns every link into a clean address from the site root.
+// The old .html addresses stay as tiny pages that forward to the new ones, so shared links keep working.
 // Collage layouts live in content/collages/*.json (edit them visually with `npm run dev`, then open /?edit).
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderStage, esc } from './assets/collage-render.js';
+import { renderStage, esc, clean } from './assets/collage-render.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const read = f => readFileSync(join(root, f), 'utf8');
@@ -402,18 +407,69 @@ ${w.html.trim() ? `<article class="prose cr-text">${w.html}</article>` : ''}
 }
 
 // ---------- write ----------
+// Marks every file this script writes, so it only ever deletes its own pages (never a hand-made
+// folder such as projects/coffee-rewards/).
+const MARK = '<meta name="generator" content="build.mjs">';
+// Every href/src in a page, resolved from the page's old address, as a clean address from the root.
+const SKIP = /^([a-z][a-z0-9+.-]*:|#|\/\/)/i;
+function finalize(html, from) {
+  return html.replace('<head>', `<head>\n${MARK}`).replace(/(\s(?:href|src)=")([^"]*)"/g, (all, pre, v) => {
+    if (!v || SKIP.test(v)) return all;
+    const u = new URL(v, `https://site.invalid/${from}`);
+    return `${pre}${clean(u.pathname + u.search + u.hash)}"`;
+  });
+}
+// The page that used to live at an old .html address: sends visitors (and search engines) on.
+const forward = to => `<!DOCTYPE html>
+<html lang="en">
+<head>
+${MARK}
+<meta charset="utf-8">
+<title>Moved</title>
+<link rel="canonical" href="${to}">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=${to}">
+<script>location.replace(${JSON.stringify(to)} + location.hash)</script>
+</head>
+<body><p>This page has moved to <a href="${to}">${esc(to)}</a>.</p></body>
+</html>
+`;
+const ours = f => existsSync(f) && readFileSync(f, 'utf8').includes(MARK);
+// Writes the page whose old address was `from` (e.g. "projects/x.html") to projects/x/index.html,
+// and leaves a forwarding page at the old address.
+function out(from, html) {
+  const dir = from === 'index.html' || from === '404.html' ? '' : from.slice(0, -'.html'.length);
+  const file = dir ? join(root, dir, 'index.html') : join(root, from);
+  if (dir) { mkdirSync(join(root, dir), { recursive: true }); writeFileSync(join(root, from), forward(clean(from))); }
+  writeFileSync(file, finalize(html, from));
+}
 function writeFolder(dir, items, render) {
   const d = join(root, dir);
-  if (!existsSync(d)) mkdirSync(d);
-  const keep = new Set(items.map(x => `${x.slug}.html`));
-  for (const f of readdirSync(d)) if (f.endsWith('.html') && !keep.has(f)) rmSync(join(d, f)); // a deleted or drafted page
-  for (const x of items) writeFileSync(join(d, `${x.slug}.html`), render(x));
+  mkdirSync(d, { recursive: true });
+  const keep = new Set(items.map(x => x.slug));
+  for (const f of readdirSync(d)) { // a deleted or drafted page: remove its folder and its old address
+    const name = f.replace(/\.html$/, ''), p = join(d, f);
+    if (keep.has(name) || f === 'index.html') continue; // index.html is the section page itself
+    if (f.endsWith('.html') && ours(p)) rmSync(p);
+    else if (ours(join(p, 'index.html'))) rmSync(p, { recursive: true });
+  }
+  for (const x of items) {
+    if (existsSync(join(d, x.slug)) && !ours(join(d, x.slug, 'index.html'))) { console.warn(`! ${dir}/${x.slug}/ is a hand-made folder; rename content/${dir}/${x.slug}.md`); continue; }
+    out(`${dir}/${x.slug}.html`, render(x));
+  }
 }
-writeFileSync(join(root, 'index.html'), indexPage());
-writeFileSync(join(root, 'projects.html'), projectsPage());
-writeFileSync(join(root, 'skills.html'), skillsPage());
-writeFileSync(join(root, 'notes.html'), notesPage());
-writeFileSync(join(root, 'creative.html'), creativePage());
+function notFoundPage() {
+  return page(`Page not found — ${site.name}`, '', 'dark', `${topbar('', '')}
+<main>
+<header class="page-hero"><p class="eyebrow">404</p><h1>This page doesn't exist</h1><p class="blurb">It may have moved. Try the <a href="index.html">home page</a> or the sections above.</p></header>
+</main>`);
+}
+out('index.html', indexPage());
+out('projects.html', projectsPage());
+out('skills.html', skillsPage());
+out('notes.html', notesPage());
+out('creative.html', creativePage());
+out('404.html', notFoundPage());
 writeFolder('projects', projects, projectPage);
 writeFolder('notes', notes, notePage);
 writeFolder('creative', works, workPage);
