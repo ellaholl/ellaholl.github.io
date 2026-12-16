@@ -290,11 +290,10 @@ function projectsPage() {
   const cl = collage('projects'), n = projects.length;
   return page(`Projects — ${site.name}`, '', 'dark', `${topbar('', 'projects', 'index.html#about')}
 <main data-new="projects">
-<header class="page-hero"><p class="eyebrow" style="color:${SECTIONS.projects.color}">Projects</p><h1>Things I've built and studied</h1></header>
-<section id="all" class="sec" aria-labelledby="all-t">
+<header class="page-hero pj-list-hero"><h1>Projects</h1></header>
+<section id="all" class="sec" aria-label="All projects">
 <div class="collage bg" data-collage="projects" data-w="${cl.width || 1344}" data-h="${cl.height || 900}">${renderStage(cl)}</div>
 <div class="sec-in">
-<div class="sec-hero"><p class="eyebrow">${n ? n + (n === 1 ? ' project' : ' projects') : 'coming soon'}</p><h2 id="all-t">All projects</h2></div>
 ${n ? `<div class="cards">${projects.map(p => projectCard(p, '')).join('')}</div>` : `<div class="empty">Nothing here yet. Add a markdown file to <code>content/projects/</code>.</div>`}
 </div>
 </section>
