@@ -1,13 +1,9 @@
 {
   "name": "Ella Holl",
-  "bio": "I'm a developer, researcher and designer. I build interfaces, run small studies, and make photography and art on the side.",
-  "email": "hello@example.com",
+  "bio": "I'm a software engineer and task lead for a suite of applications that automate test range operations. Here you'll find the personal projects, notes and creative work where I keep learning and trying new things.",
+  "email": "ellaholl2001@gmail.com",
   "domain": "ellaholl.com",
   "links": [
-    {
-      "label": "Résumé",
-      "href": "#"
-    },
     {
       "label": "GitHub",
       "href": "https://github.com/ellaholl"
@@ -75,21 +71,18 @@
       ]
     }
   ],
-  "hobbies": [
+  "extracurricular": [
     {
-      "name": "Yoga",
-      "text": "Helps ground me."
+      "org": "National Park Service",
+      "place": "",
+      "roles": [
+        {
+          "title": "Art in the Park Volunteer",
+          "from": "2026-06",
+          "to": "2026-08"
+        }
+      ]
     },
-    {
-      "name": "Art",
-      "text": "I love exploring all forms of media."
-    },
-    {
-      "name": "Travel",
-      "text": "Recent trips: Montserrat in Spain and the Oregon coast."
-    }
-  ],
-  "leadership": [
     {
       "org": "Northeastern University",
       "place": "Boston, MA",
@@ -118,11 +111,34 @@
       ]
     }
   ],
+  "hobbies": [
+    {
+      "name": "Yoga",
+      "image": "images/hobbies/yoga.jpg",
+      "alt": "Rolled pink yoga mat and an iced coffee on a brick sidewalk"
+    },
+    {
+      "name": "Art",
+      "image": "images/hobbies/art.jpg",
+      "alt": "My line drawing of a woman listening to music, tucked in a tote bag"
+    },
+    {
+      "name": "Dog Walking",
+      "image": "images/hobbies/dog-walking.jpg",
+      "alt": "A long-haired dachshund in a pink harness looking up from a brick sidewalk"
+    },
+    {
+      "name": "Travel Photography",
+      "image": "images/hobbies/travel.jpg",
+      "alt": "Taking a photo of the mountains from a lookout at Montserrat, Spain"
+    }
+  ],
   "education": [
     {
       "org": "Northeastern University",
       "title": "B.S. Computer Engineering & Computer Science, Minor in Mathematics",
       "to": "2024-05"
     }
-  ]
+  ],
+  "hobbiesIntro": "A few ways I reset."
 }

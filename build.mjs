@@ -225,14 +225,19 @@ function indexPage() {
 <div class="collage bg" data-collage="${name}" data-w="${cl.width || 1440}" data-h="${cl.height || 900}">${renderStage(cl)}</div>
 <div class="sec-in about-in about-sub-in"><p class="eyebrow">${label}</p>${inner}</div>
 </section>`; };
-  // Work and leadership timelines (content/site.json "career" and "leadership"): one entry per organisation,
+  // Work and extracurricular timelines (content/site.json "career" and "extracurricular"): one entry per organisation,
   // its roles newest first. "education" is a short line in About me.
   const roles = list => `<ol class="tl-roles">${(list || []).map(r =>
     `<li><span class="tl-when">${esc([ym(r.from), ym(r.to, true)].filter(Boolean).join(' – '))}</span><span class="tl-title">${esc(r.title)}</span></li>`).join('')}</ol>`;
   const timeline = items => (items || []).map(c => `<li class="tl-org"><div class="tl-head"><h3>${esc(c.org)}</h3><span>${esc(c.place || '')}</span></div>${roles(c.roles)}</li>`).join('');
-  const career = timeline(site.career), leadership = timeline(site.leadership);
+  const career = timeline(site.career), extracurricular = timeline(site.extracurricular);
   const education = (site.education || []).map(e => `<p class="ab-edu"><span>Education</span>${esc(e.title)}<br>${esc(e.org)}${e.to ? ` · ${esc(ym(e.to))}` : ''}</p>`).join('');
-  const hobbies = (site.hobbies || []).map(h => `<li><h3>${esc(h.name)}</h3><p>${esc(h.text || '')}</p></li>`).join('');
+  // Hobbies (content/site.json hobbies[]): the names as one horizontal list, then their photos (image/alt) as a
+  // loose collage below. Hovering a name lifts its photo. Hobbies without photos fall back to name + text.
+  const hobs = site.hobbies || [], pics = hobs.filter(h => h.image);
+  const hobbies = !hobs.length ? '' : pics.length
+    ? `<ul class="hob-list">${hobs.map(h => `<li>${esc(h.name)}</li>`).join('')}</ul><div class="hob-collage">${hobs.map(h => h.image ? `<figure><img src="${esc(h.image)}" alt="${esc(h.alt || h.name)}" loading="lazy"></figure>` : '').join('')}</div>`
+    : `<ul class="hobbies">${hobs.map(h => `<li><h3>${esc(h.name)}</h3>${h.text ? `<p>${esc(h.text)}</p>` : ''}</li>`).join('')}</ul>`;
   // Previews of the four pages, all built the same way: label and count, a few links, then "see all".
   const block = (id, count, items, more) => { const sec = SECTIONS[id];
     return `<div class="about-block" style="--c:${sec.color}"><p class="eyebrow">${sec.label}<span>${count}</span></p>${items.length ? `<div class="chips">${items.join('')}</div>` : ''}<a class="ab-all" href="${sec.href}">${esc(more)} →</a></div>`; };
@@ -266,14 +271,14 @@ ${education}
 <div class="links">${site.links.map(l => `<a href="${esc(l.href)}">${esc(l.label)} ↗</a>`).join('')}</div>
 </div>
 </div>`)}
-${career || leadership ? sub('career', 'career', 'Career', `<div class="career-grid">
+${career || extracurricular ? sub('career', 'career', 'Career', `<div class="career-grid">
 <div class="tl-cols">
-<div class="tl-col"><h2 class="sub-h" id="career-t">Work experience</h2><ol class="tl">${career}</ol></div>
-${leadership ? `<div class="tl-col"><h2 class="sub-h">Leadership experience</h2><ol class="tl">${leadership}</ol></div>` : ''}
+<div class="tl-col"><h2 class="sub-h" id="career-t">Engineering experience</h2><ol class="tl">${career}</ol></div>
+${extracurricular ? `<div class="tl-col"><h2 class="sub-h">Leadership &amp; volunteering</h2><ol class="tl">${extracurricular}</ol></div>` : ''}
 </div>
 <nav class="career-side" aria-label="My work">${B.skills}${B.projects}${B.notes}</nav>
 </div>`) : ''}
-${hobbies ? sub('hobbies', 'hobbies', 'Hobbies', `<div class="hob-grid"><div><h2 class="sub-h" id="hobbies-t">Off the clock</h2><ul class="hobbies">${hobbies}</ul></div><aside class="hob-side" aria-label="Creative work">${B.creative}</aside></div>`) : ''}
+${hobbies ? sub('hobbies', 'hobbies', 'Hobbies', `<div class="hob-grid"><div><h2 class="sub-h" id="hobbies-t">Off the clock</h2>${site.hobbiesIntro ? `<p class="hob-intro">${esc(site.hobbiesIntro)}</p>` : ''}${hobbies}</div><aside class="hob-side" aria-label="Creative work">${B.creative}</aside></div>`) : ''}
 <div class="about-more">${footer('')}</div>
 </div>
 </main>`);

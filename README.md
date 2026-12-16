@@ -118,9 +118,9 @@ Edit `content/site.json`:
 | `email`, `links` | contact link and the list of profile links (`label` + `href`) |
 | `topSkills` | skill ids shown first in the Skills preview (the first 3 appear as links) |
 | `career` | the Work experience timeline: a list of `{ org, place, roles: [{ title, from, to }] }`, newest first. Dates are `YYYY-MM` or `YYYY`; leave `to` empty for "Present" |
-| `leadership` | same shape as `career`, shown beside it as Leadership experience |
+| `extracurricular` | same shape as `career`, shown beside it as Leadership &amp; volunteering |
 | `education` | a list of `{ org, title, to }`, shown under your bio in About me |
-| `hobbies` | a list of `{ name, text }` shown under Hobbies |
+| `hobbies` | a list of `{ name, image, alt, text }` shown under Hobbies: the names as a horizontal list, the photos as a collage below (`image` and `text` optional); `hobbiesIntro` is the line under "Off the clock" |
 
 The Skills, Projects and Notes previews beside Career, and the Creative preview beside Hobbies, fill themselves in from your content. The cover
 collage and the collages behind About me, Career and Hobbies are changed in edit mode.
