@@ -6,6 +6,7 @@
 .ed-editing .bar { right: 0; }
 .ed-open { position: absolute; left: 16px; top: 16px; z-index: 55; padding: 10px 16px; border: 0; border-radius: 999px; background: #F4B06A; color: #161412; font: 600 14px Inter, sans-serif; cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
 .ed-open-bg { left: auto; right: 16px; }
+.ed-open { pointer-events: auto; } /* section text ignores clicks so background collages stay reachable; keep its edit buttons clickable */
 .ed-active .ed-open, .ed-sec > .ed-open { display: none; }
 .collage.ed-active { outline: 2px dashed #F4B06A; outline-offset: -2px; z-index: 5 !important; pointer-events: auto !important; }
 .collage.ed-active .pc { cursor: move; pointer-events: auto; }

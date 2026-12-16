@@ -135,7 +135,8 @@ const works = collection('creative', (w, meta) => {
 const topSkills = () => (site.topSkills?.length ? site.topSkills.filter(id => skillById.has(id))
   : [...skillById.keys()].sort((a, b) => [b, a].map(id => projects.filter(p => p.skills.includes(id)).length + notes.filter(n => n.skills.includes(id)).length).reduce((x, y) => x - y))).slice(0, 8);
 // What backs up a skill: projects and notes that list it, and jobs from the career timeline (skills.json "work").
-const evidence = id => ({ projects: projects.filter(p => p.skills.includes(id)), notes: notes.filter(n => n.skills.includes(id)), work: skillById.get(id)?.work || [] });
+const evidence = id => ({ projects: projects.filter(p => p.skills.includes(id)), notes: notes.filter(n => n.skills.includes(id)), work: (skillById.get(id)?.work || []).map(w => typeof w === 'string' ? { org: w, note: '' } : { org: w.org || '', note: w.note || '' }) });
+// A skill's "work" entries are either a company name or { org, note }: the note is one optional sentence on how you used the skill there.
 
 // ---------- shared bits ----------
 const SHAPES = {
@@ -232,11 +233,11 @@ function indexPage() {
   const timeline = items => (items || []).map(c => `<li class="tl-org"><div class="tl-head"><h3>${esc(c.org)}</h3><span>${esc(c.place || '')}</span></div>${roles(c.roles)}</li>`).join('');
   const career = timeline(site.career), extracurricular = timeline(site.extracurricular);
   const education = (site.education || []).map(e => `<p class="ab-edu"><span>Education</span>${esc(e.title)}<br>${esc(e.org)}${e.to ? ` · ${esc(ym(e.to))}` : ''}</p>`).join('');
-  // Hobbies (content/site.json hobbies[]): the names as one horizontal list, then their photos (image/alt) as a
-  // loose collage below. Hovering a name lifts its photo. Hobbies without photos fall back to name + text.
-  const hobs = site.hobbies || [], pics = hobs.filter(h => h.image);
-  const hobbies = !hobs.length ? '' : pics.length
-    ? `<ul class="hob-list">${hobs.map(h => `<li>${esc(h.name)}</li>`).join('')}</ul><div class="hob-collage">${hobs.map(h => h.image ? `<figure><img src="${esc(h.image)}" alt="${esc(h.alt || h.name)}" loading="lazy"></figure>` : '').join('')}</div>`
+  // Hobbies: the names (content/site.json hobbies[]) as one horizontal list, then the hobby photos as their own
+  // collage (content/collages/hobby-photos.json, editable in edit mode). With no photo collage, names + text.
+  const hobs = site.hobbies || [], hobPics = collage('hobby-photos');
+  const hobbies = !hobs.length ? '' : hobPics.pieces.length
+    ? `<ul class="hob-list">${hobs.map(h => `<li>${esc(h.name)}</li>`).join('')}</ul><div class="collage hob-photos" data-collage="hobby-photos" data-w="${hobPics.width || 960}" data-h="${hobPics.height || 460}">${renderStage(hobPics)}</div>`
     : `<ul class="hobbies">${hobs.map(h => `<li><h3>${esc(h.name)}</h3>${h.text ? `<p>${esc(h.text)}</p>` : ''}</li>`).join('')}</ul>`;
   // Previews of the four pages, all built the same way: label and count, a few links, then "see all".
   const block = (id, count, items, more) => { const sec = SECTIONS[id];
@@ -334,25 +335,29 @@ function mermaidScripts(base) {
   return `<script src="${base}assets/vendor/mermaid.min.js"></script>\n<script src="${base}assets/mermaid-init.js"></script>\n`;
 }
 function skillsPage() {
-  const cl = collage('skills');
-  const map = skillMap.groups.map(g => `<div class="sk-group" id="group-${g.id}" style="--c:${g.color}"><h3><i></i>${esc(g.label)}</h3><div class="sk-chips">${g.skills.map(s => {
-    const ev = evidence(s.id), n = ev.projects.length + ev.notes.length + ev.work.length;
-    return `<a class="sk-chip${n ? '' : ' sk-none'}" href="#skill-${s.id}" style="--w:${Math.min(n, 4)}">${esc(s.name)}${n ? `<span>${n}</span>` : ''}</a>`; }).join('')}</div></div>`).join('');
-  const details = skillMap.groups.map(g => `<section class="sk-detail-group" style="--c:${g.color}" aria-label="${esc(g.label)}"><h3 class="sk-gh"><i></i>${esc(g.label)}</h3><div class="sk-cards">${g.skills.map(s => {
+  // Two halves (content/skills.json "sections": tools vs. methods), each a row of groups. Every pill is the same
+  // size; the small number is how many projects, notes and jobs back the skill up (listed further down).
+  const sections = skillMap.sections?.length ? skillMap.sections : [{ id: '', label: '' }];
+  const inSection = sec => skillMap.groups.filter(g => (g.section || '') === sec.id || sections.length === 1);
+  const count = id => { const ev = evidence(id); return ev.projects.length + ev.notes.length + ev.work.length; };
+  const group = g => `<div class="sk-group" id="group-${g.id}" style="--c:${g.color}"><h3><i></i>${esc(g.label)}</h3><div class="sk-chips">${g.skills.map(s => {
+    const n = count(s.id);
+    return `<a class="sk-chip" href="#skill-${s.id}">${esc(s.name)}${n ? `<span title="${n} project${n > 1 ? 's, notes or jobs' : ', note or job'}">${n}</span>` : ''}</a>`; }).join('')}</div></div>`;
+  const secHead = sec => sec.label ? `<div class="sk-sec-head"><h2 class="sk-sec-h">${esc(sec.label)}<span>${inSection(sec).reduce((n, g) => n + g.skills.length, 0)}</span></h2>${sec.blurb ? `<p>${esc(sec.blurb)}</p>` : ''}</div>` : '';
+  const map = sections.map(sec => `<div class="sk-sec sk-sec-${sec.id}">${secHead(sec)}<div class="sk-grid">${inSection(sec).map(group).join('')}</div></div>`).join('');
+  const detailGroup = g => `<section class="sk-detail-group" style="--c:${g.color}" aria-label="${esc(g.label)}"><h3 class="sk-gh"><i></i>${esc(g.label)}</h3><div class="sk-cards">${g.skills.map(s => {
     const ev = evidence(s.id);
     const items = [
       ...ev.projects.map(p => `<a class="ev" href="projects/${p.slug}.html">${isImage(p.cover) ? `<img src="${esc(p.cover)}" alt="">` : `<i style="background:${esc(p.cover)}"></i>`}<span><small>Project</small>${esc(p.title)}</span></a>`),
       ...ev.notes.map(n => `<a class="ev" href="notes/${n.slug}.html"><i class="ev-note">${n.diagrams ? '◇' : '¶'}</i><span><small>Note${n.diagrams ? ` · ${n.diagrams} diagram${n.diagrams > 1 ? 's' : ''}` : ''}</small>${esc(n.title)}</span></a>`),
-      ...ev.work.map(org => `<a class="ev" href="index.html#career"><i class="ev-work">◼</i><span><small>Work</small>${esc(org)}</span></a>`)];
-    return `<article class="sk-card" id="skill-${s.id}"><h4>${esc(s.name)}</h4>${s.blurb ? `<p>${esc(s.blurb)}</p>` : ''}${items.length ? `<div class="evs">${items.join('')}</div>` : '<p class="sk-empty">Nothing linked yet.</p>'}</article>`; }).join('')}</div></section>`).join('');
+      ...ev.work.map(w => `<a class="ev" href="index.html#career"><i class="ev-work">◼</i><span><small>Work</small>${esc(w.org)}${w.note ? `<em class="ev-say">${esc(w.note)}</em>` : ''}</span></a>`)];
+    return `<article class="sk-card" id="skill-${s.id}"><h4>${esc(s.name)}</h4>${s.blurb ? `<p>${esc(s.blurb)}</p>` : ''}${items.length ? `<div class="evs">${items.join('')}</div>` : '<p class="sk-empty">Nothing linked yet.</p>'}</article>`; }).join('')}</div></section>`;
+  const details = sections.map(sec => `<div class="sk-sec sk-sec-${sec.id}">${secHead(sec)}<div class="sk-detail-list">${inSection(sec).map(detailGroup).join('')}</div></div>`).join('');
   return page(`Skills — ${site.name}`, '', 'dark', `${topbar('', 'skills', 'index.html#about')}
 <main>
-<section class="sec sec-hero-only">
-<div class="collage bg" data-collage="skills" data-w="${cl.width || 1344}" data-h="${cl.height || 800}">${renderStage(cl)}</div>
-<div class="sec-in"><div class="sec-hero"><p class="eyebrow" style="color:${SECTIONS.skills.color}">Skills</p><h2>Skill map</h2><p class="blurb">${esc(skillMap.intro || '')}</p></div></div>
-</section>
+<header class="page-hero sk-hero"><p class="eyebrow" style="color:${SECTIONS.skills.color}">Skills</p><h1>Skill map</h1><p class="blurb">${esc(skillMap.intro || '')}</p></header>
 <section class="sk-map" aria-label="Skill map">${map}</section>
-<div class="sk-details">${details}</div>
+<section class="sk-details" aria-labelledby="sk-breakdown-t"><header class="sk-break"><p class="eyebrow">Breakdown</p><h2 id="sk-breakdown-t">Where I've used each skill</h2></header>${details}</section>
 
 <div class="page-foot">${footer('')}</div>
 </main>`);

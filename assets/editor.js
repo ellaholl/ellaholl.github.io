@@ -12,7 +12,7 @@ const h = (tag, attrs = {}, ...kids) => {
   for (const kid of kids.flat()) if (kid != null) el.append(kid.nodeType ? kid : document.createTextNode(kid));
   return el;
 };
-const NAMES = { cover: 'Cover', skills: 'Skills' };
+const NAMES = { cover: 'Cover', skills: 'Skills', 'hobby-photos': 'Hobby photos' };
 const label = n => NAMES[n] || n[0].toUpperCase() + n.slice(1);
 
 document.body.classList.add('edit-on');
@@ -47,7 +47,7 @@ async function open(c) {
   data.pieces ||= [];
   S = { el: c, name, data, sel: null, dirty: false, undo: [], redo: [] };
   c.classList.add('ed-active');
-  c.closest('.sec')?.classList.add('ed-sec');
+  if (c.classList.contains('bg')) c.closest('.sec')?.classList.add('ed-sec'); // a background collage: fade the section's text while you edit it
   document.body.classList.add('ed-editing');
   buildPanel();
   render();

@@ -1,9 +1,10 @@
 {
-  "intro": "A map of what I can do. Each skill links to the projects and notes that show it.",
+  "intro": "Tools I use and the ways I work. Each skill links to the projects, notes and jobs where I've used it.",
   "groups": [
     {
-      "id": "code",
-      "label": "Code",
+      "id": "languages",
+      "section": "tools",
+      "label": "Languages & frameworks",
       "color": "#7EE0C3",
       "skills": [
         {
@@ -20,22 +21,15 @@
           "name": "JavaScript & Node.js"
         },
         {
-          "id": "html-css",
-          "name": "HTML & CSS"
-        },
-        {
-          "id": "git-github",
-          "name": "Git & GitHub",
-          "work": [
-            "MORSE Corp."
-          ]
-        },
-        {
           "id": "react-typescript",
           "name": "React & TypeScript",
           "work": [
             "MORSE Corp."
           ]
+        },
+        {
+          "id": "html-css",
+          "name": "HTML & CSS"
         },
         {
           "id": "sql",
@@ -48,8 +42,9 @@
       ]
     },
     {
-      "id": "data",
-      "label": "Data & analysis",
+      "id": "data-ml",
+      "section": "tools",
+      "label": "Data & ML",
       "color": "#FFE27A",
       "skills": [
         {
@@ -57,25 +52,6 @@
           "name": "pandas",
           "work": [
             "MORSE Corp."
-          ]
-        },
-        {
-          "id": "nlp-sentiment",
-          "name": "NLP & sentiment analysis"
-        },
-        {
-          "id": "statistics",
-          "name": "Statistical testing",
-          "work": [
-            "Suffolk Construction"
-          ]
-        },
-        {
-          "id": "data-visualization",
-          "name": "Data visualization",
-          "work": [
-            "MORSE Corp.",
-            "Bain Capital"
           ]
         },
         {
@@ -87,15 +63,15 @@
           ]
         },
         {
-          "id": "big-data",
-          "name": "Large-scale data processing (PySpark, Polars)",
+          "id": "pyspark-polars",
+          "name": "PySpark & Polars",
           "work": [
             "Suffolk Construction"
           ]
         },
         {
-          "id": "machine-learning",
-          "name": "Machine learning (PyTorch, HuggingFace)",
+          "id": "ml-frameworks",
+          "name": "PyTorch & HuggingFace",
           "work": [
             "MORSE Corp."
           ]
@@ -104,16 +80,22 @@
     },
     {
       "id": "cloud",
-      "label": "Cloud & infrastructure",
+      "section": "tools",
+      "label": "Cloud & DevOps",
       "color": "#9FB4FF",
       "skills": [
         {
           "id": "aws",
-          "name": "AWS (Lambda, Redshift, S3, EC2)",
+          "name": "AWS",
           "work": [
             "Suffolk Construction",
             "Bain Capital"
-          ]
+          ],
+          "blurb": "Lambda, Redshift, S3 and EC2."
+        },
+        {
+          "id": "azure-aks",
+          "name": "Azure (AKS)"
         },
         {
           "id": "docker",
@@ -123,6 +105,10 @@
           ]
         },
         {
+          "id": "kubernetes",
+          "name": "Kubernetes"
+        },
+        {
           "id": "ci-cd",
           "name": "CI/CD (GitLab)",
           "work": [
@@ -130,27 +116,20 @@
           ]
         },
         {
-          "id": "kubernetes",
-          "name": "Kubernetes"
-        },
-        {
-          "id": "azure-aks",
-          "name": "Azure (AKS)"
+          "id": "git-github",
+          "name": "Git & GitHub",
+          "work": [
+            "MORSE Corp."
+          ]
         }
       ]
     },
     {
-      "id": "practice",
-      "label": "Ways of working",
-      "color": "#F4B06A",
+      "id": "collaboration",
+      "section": "tools",
+      "label": "Collaboration",
+      "color": "#B9A2FF",
       "skills": [
-        {
-          "id": "ai-dev",
-          "name": "AI-assisted (agentic) development",
-          "work": [
-            "MORSE Corp."
-          ]
-        },
         {
           "id": "jira-confluence",
           "name": "Jira & Confluence"
@@ -158,13 +137,100 @@
       ]
     },
     {
-      "id": "research",
-      "label": "Research",
+      "id": "engineering",
+      "section": "methods",
+      "label": "Engineering",
+      "color": "#7FC8D1",
+      "skills": [
+        {
+          "id": "ai-dev",
+          "name": "AI-assisted development",
+          "work": [
+            "MORSE Corp."
+          ]
+        },
+        {
+          "id": "machine-learning",
+          "name": "Machine learning",
+          "work": [
+            "MORSE Corp."
+          ]
+        },
+        {
+          "id": "big-data",
+          "name": "Large-scale data processing",
+          "work": [
+            "Suffolk Construction"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "analysis",
+      "section": "methods",
+      "label": "Data analysis",
+      "color": "#F4B06A",
+      "skills": [
+        {
+          "id": "statistics",
+          "name": "Statistical testing",
+          "work": [
+            "Suffolk Construction"
+          ]
+        },
+        {
+          "id": "nlp-sentiment",
+          "name": "NLP & sentiment analysis"
+        },
+        {
+          "id": "data-visualization",
+          "name": "Data visualization",
+          "work": [
+            "MORSE Corp.",
+            "Bain Capital"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leadership",
+      "section": "methods",
+      "label": "Leadership",
       "color": "#FFB3C7",
       "skills": [
         {
+          "id": "agile-scrum",
+          "name": "Agile/Scrum",
+          "work": [
+            "MORSE Corp."
+          ],
+          "blurb": "Including sprint planning."
+        },
+        {
+          "id": "requirements",
+          "name": "Requirements gathering",
+          "work": [
+            "MORSE Corp."
+          ]
+        },
+        {
+          "id": "mentoring",
+          "name": "Mentoring",
+          "work": [
+            "MORSE Corp."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "section": "methods",
+      "label": "Research",
+      "color": "#C9F27A",
+      "skills": [
+        {
           "id": "market-comparison",
-          "name": "Market & competitor comparison"
+          "name": "Market comparison"
         },
         {
           "id": "review-analysis",
@@ -175,29 +241,18 @@
           "name": "UX research"
         }
       ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "tools",
+      "label": "Tools & technologies",
+      "blurb": "Languages, platforms and software I build with."
     },
     {
-      "id": "design",
-      "label": "Design",
-      "color": "#7FC8D1",
-      "skills": [
-        {
-          "id": "figma",
-          "name": "Figma"
-        },
-        {
-          "id": "illustrator",
-          "name": "Illustrator"
-        },
-        {
-          "id": "photoshop",
-          "name": "Photoshop"
-        },
-        {
-          "id": "after-effects",
-          "name": "After Effects"
-        }
-      ]
+      "id": "methods",
+      "label": "Methods & practices",
+      "blurb": "How I approach problems and work with a team."
     }
   ]
 }

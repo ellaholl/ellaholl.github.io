@@ -120,7 +120,7 @@ Edit `content/site.json`:
 | `career` | the Work experience timeline: a list of `{ org, place, roles: [{ title, from, to }] }`, newest first. Dates are `YYYY-MM` or `YYYY`; leave `to` empty for "Present" |
 | `extracurricular` | same shape as `career`, shown beside it as Leadership &amp; volunteering |
 | `education` | a list of `{ org, title, to }`, shown under your bio in About me |
-| `hobbies` | a list of `{ name, image, alt, text }` shown under Hobbies: the names as a horizontal list, the photos as a collage below (`image` and `text` optional); `hobbiesIntro` is the line under "Off the clock" |
+| `hobbies` | a list of `{ name, text }`; the names show under Hobbies as one horizontal list. The hobby photos below them are the collage `content/collages/hobby-photos.json` (edit mode: “Edit hobby photos collage”); with no photos there, each hobby shows its name and text. `hobbiesIntro` is the line under "Off the clock" |
 
 The Skills, Projects and Notes previews beside Career, and the Creative preview beside Hobbies, fill themselves in from your content. The cover
 collage and the collages behind About me, Career and Hobbies are changed in edit mode.
@@ -132,7 +132,8 @@ diagram colours for both modes are in `assets/mermaid-init.js`.
 
 ### Skills
 
-Edit `content/skills.json`. It holds `groups`, and each group (`id`, `label`, `color`) has a list of `skills`:
+Edit `content/skills.json`. Its `sections` split the page in two (`tools`: Tools & technologies, `methods`: Methods & practices).
+It holds `groups`, and each group (`id`, `section`, `label`, `color`) has a list of `skills`:
 
 ```json
 { "id": "python", "name": "Python", "blurb": "Optional sentence shown on the skill's card.", "work": ["MORSE Corp."] }
@@ -140,6 +141,13 @@ Edit `content/skills.json`. It holds `groups`, and each group (`id`, `label`, `c
 
 `work` (optional) lists the jobs from the career timeline where you used the skill; they show on the skill's card
 and link to Career on the landing page.
+
+To say how you used the skill at a job, write that entry as an object with a one-sentence `note`. It shows
+under the company name on the skill's card; entries without a note look the same as before:
+
+```json
+"work": [{ "org": "MORSE Corp.", "note": "Led sprint planning for a team of six." }, "Suffolk Construction"]
+```
 
 You never list a skill's projects here. Any project or note with that id in its `skills:` line shows up under
 the skill by itself. If you rename an `id`, update the `skills:` lines that use it (the build warns about unknown ids).
@@ -203,7 +211,7 @@ the skill by itself. If you rename an `id`, update the `skills:` lines that use 
 Edit mode is a visual editor that saves into the same `content/` files, so you can use it instead of
 editing the files by hand. Open any page with `?edit`:
 
-- **Collages** (cover, Projects page, skills header): click **✎ Edit … collage**. Drop photos from Finder,
+- **Collages** (cover, About me sections, hobby photos, Projects page): click **✎ Edit … collage**. Drop photos from Finder,
   add stickies, shapes, text, tool tiles or badges, then drag, resize and rotate. **✂ Cut out…** turns part of a photo
   into a sticker. The **Page** box links a piece to a page or makes a new one. Press **Save** (Cmd+S).
 - **Pages**: on a project, note or creative page, **✎ Edit this page** opens its settings and text.

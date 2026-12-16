@@ -1,0 +1,66 @@
+{
+  "width": 960,
+  "height": 460,
+  "pieces": [
+    {
+      "type": "image",
+      "src": "images/hobbies/yoga.jpg",
+      "alt": "Rolled pink yoga mat and an iced coffee on a brick sidewalk",
+      "caption": "Yoga",
+      "x": 10,
+      "y": 60,
+      "w": 230,
+      "h": 307,
+      "frame": "print",
+      "rotate": -5,
+      "z": 1,
+      "shadow": true,
+      "depth": 0
+    },
+    {
+      "type": "image",
+      "src": "images/hobbies/art.jpg",
+      "alt": "My line drawing of a woman listening to music, tucked in a tote bag",
+      "caption": "Art",
+      "x": 225,
+      "y": 110,
+      "w": 230,
+      "h": 307,
+      "frame": "print",
+      "rotate": 3,
+      "z": 3,
+      "shadow": true,
+      "depth": 0
+    },
+    {
+      "type": "image",
+      "src": "images/hobbies/dog-walking.jpg",
+      "alt": "A long-haired dachshund in a pink harness looking up from a brick sidewalk",
+      "caption": "Dog Walking",
+      "x": 455,
+      "y": 40,
+      "w": 230,
+      "h": 307,
+      "frame": "print",
+      "rotate": -2,
+      "z": 2,
+      "shadow": true,
+      "depth": 0
+    },
+    {
+      "type": "image",
+      "src": "images/hobbies/travel.jpg",
+      "alt": "Taking a photo of the mountains from a lookout at Montserrat, Spain",
+      "caption": "Travel Photography",
+      "x": 680,
+      "y": 95,
+      "w": 230,
+      "h": 307,
+      "frame": "print",
+      "rotate": 5,
+      "z": 4,
+      "shadow": true,
+      "depth": 0
+    }
+  ]
+}

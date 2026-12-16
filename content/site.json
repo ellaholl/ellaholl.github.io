@@ -113,24 +113,16 @@
   ],
   "hobbies": [
     {
-      "name": "Yoga",
-      "image": "images/hobbies/yoga.jpg",
-      "alt": "Rolled pink yoga mat and an iced coffee on a brick sidewalk"
+      "name": "Yoga"
     },
     {
-      "name": "Art",
-      "image": "images/hobbies/art.jpg",
-      "alt": "My line drawing of a woman listening to music, tucked in a tote bag"
+      "name": "Art"
     },
     {
-      "name": "Dog Walking",
-      "image": "images/hobbies/dog-walking.jpg",
-      "alt": "A long-haired dachshund in a pink harness looking up from a brick sidewalk"
+      "name": "Dog Walking"
     },
     {
-      "name": "Travel Photography",
-      "image": "images/hobbies/travel.jpg",
-      "alt": "Taking a photo of the mountains from a lookout at Montserrat, Spain"
+      "name": "Travel Photography"
     }
   ],
   "education": [

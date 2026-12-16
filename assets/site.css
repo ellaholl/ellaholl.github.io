@@ -185,27 +185,12 @@ a.pc-badge:hover { scale: 1.12; box-shadow: none; }
 .hobbies li { padding-top: 16px; border-top: 1px solid var(--line2); }
 .hobbies h3 { margin: 0 0 6px; font-size: 20px; font-weight: 500; }
 .hobbies p { margin: 0; color: var(--soft); line-height: 1.5; }
-/* hobby names as one row, their photos as a loose collage of prints below */
+/* hobby names as one row; the photos below are their own collage (content/collages/hobby-photos.json) */
 .hob-intro { margin: -28px 0 24px; color: var(--soft); font-size: 17px; }
-.hob-list { list-style: none; margin: 0 0 36px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 0; font-size: 20px; font-weight: 500; }
-.hob-list li { cursor: default; transition: color .2s; }
+.hob-list { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 0; font-size: 20px; font-weight: 500; }
 .hob-list li + li::before { content: "·"; margin: 0 14px; color: var(--dim); }
-.hob-collage { display: flex; align-items: flex-start; padding: 8px 0 24px 12px; }
-.hob-collage figure { position: relative; flex: 0 0 27%; margin: 0 0 0 -3.5%; padding: 8px 8px 30px; background: #f4f1ea; border-radius: 3px; box-shadow: 0 18px 40px var(--card-sh), 0 2px 6px rgba(0,0,0,.25); transition: transform .35s cubic-bezier(.3,1.7,.5,1), z-index 0s; }
-.hob-collage figure:first-child { margin-left: 0; }
-.hob-collage figure:nth-child(1) { rotate: -5deg; margin-top: 18px; z-index: 1; }
-.hob-collage figure:nth-child(2) { rotate: 3deg; z-index: 3; flex-basis: 24%; margin-top: 46px; }
-.hob-collage figure:nth-child(3) { rotate: -2deg; z-index: 2; margin-top: 4px; }
-.hob-collage figure:nth-child(4) { rotate: 6deg; z-index: 4; flex-basis: 25%; margin-top: 36px; }
-.hob-collage figure:nth-child(5) { rotate: -4deg; z-index: 5; }
-.hob-collage img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
-.hob-collage figure:hover { transform: translateY(-10px) scale(1.04); z-index: 10; }
-.hob-grid:has(.hob-list li:nth-child(1):hover) .hob-collage figure:nth-child(1) { transform: translateY(-10px) scale(1.04); z-index: 10; }
-.hob-grid:has(.hob-list li:nth-child(2):hover) .hob-collage figure:nth-child(2) { transform: translateY(-10px) scale(1.04); z-index: 10; }
-.hob-grid:has(.hob-list li:nth-child(3):hover) .hob-collage figure:nth-child(3) { transform: translateY(-10px) scale(1.04); z-index: 10; }
-.hob-grid:has(.hob-list li:nth-child(4):hover) .hob-collage figure:nth-child(4) { transform: translateY(-10px) scale(1.04); z-index: 10; }
-.hob-grid:has(.hob-list li:nth-child(5):hover) .hob-collage figure:nth-child(5) { transform: translateY(-10px) scale(1.04); z-index: 10; }
-.hob-list li:hover { color: #F4B06A; }
+.hob-photos { overflow: visible; margin-bottom: 16px; }
+.hob-photos .pc { overflow: visible; pointer-events: auto; } /* .sec-in ignores clicks; let the photos show their hover captions */
 /* previews of the four pages, all the same shape: a card with a coloured edge, label and count, one line, three links */
 .about-block { position: relative; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 22px 24px 20px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line2); box-shadow: 0 24px 60px var(--card-sh); transition: border-color .25s; }
 .about-block::before { content: ""; position: absolute; left: 24px; top: -1px; width: 44px; height: 3px; border-radius: 0 0 3px 3px; background: var(--c); transition: width .4s cubic-bezier(.16,1,.3,1); }
@@ -353,16 +338,26 @@ a.pc-badge:hover { scale: 1.12; box-shadow: none; }
 /* ---------- landing: About me links to the three sections ---------- */
 
 /* ---------- skills ---------- */
-.sk-map { max-width: 1344px; margin: 0 auto; padding: 8px 48px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.sk-hero { padding-bottom: 24px; }
+.sk-hero h1 { margin-bottom: 16px; }
+.sk-map { max-width: 1344px; margin: 0 auto; padding: 8px 48px 24px; display: flex; flex-direction: column; gap: 40px; }
+.sk-sec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; margin-bottom: 20px; }
+.sk-sec-h { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -.02em; }
+.sk-sec-h span { margin-left: 10px; color: var(--dim); font: 500 14px 'JetBrains Mono', monospace; }
+.sk-sec-head p { margin: 0; color: var(--soft); }
+.sk-sec + .sk-sec { padding-top: 40px; border-top: 1px solid var(--line2); }
+.sk-detail-list { display: flex; flex-direction: column; gap: 40px; }
+.sk-break { margin: 40px 0 8px; padding-top: 56px; border-top: 1px solid var(--line); }
+.sk-break h2 { margin: 10px 0 0; font-size: clamp(32px, 3.4vw, 44px); line-height: 1.1; font-weight: 500; letter-spacing: -.03em; }
+.sk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 .sk-group { padding: 22px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line2); scroll-margin-top: calc(var(--bar) + 16px); }
 .sk-group h3, .sk-gh { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
 .sk-group h3 i, .sk-gh i { width: 14px; height: 14px; background: var(--c); clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); }
 .sk-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.sk-chip { display: inline-flex; align-items: center; gap: 8px; padding: calc(7px + var(--w) * 2px) calc(12px + var(--w) * 2px); border-radius: 999px; border: 1px solid var(--c); color: var(--ink); text-decoration: none; font-size: calc(13px + var(--w) * 1px); font-weight: 500; transition: background .2s, color .2s, transform .3s cubic-bezier(.3,1.7,.5,1); }
-.sk-chip span { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--c); color: #0E0E10; font: 500 11px/20px 'JetBrains Mono', monospace; text-align: center; }
+.sk-chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--c); color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 500; white-space: nowrap; transition: background .2s, color .2s, transform .3s cubic-bezier(.3,1.7,.5,1); }
+.sk-chip span { color: var(--dim); font: 500 11px 'JetBrains Mono', monospace; }
 .sk-chip:hover, .sk-chip:focus-visible { background: var(--c); color: #0E0E10; transform: scale(1.05); }
-.sk-chip:hover span { background: #0E0E10; color: var(--c); }
-.sk-none { border-style: dashed; color: var(--dim); }
+.sk-chip:hover span, .sk-chip:focus-visible span { color: #0E0E10; opacity: .7; }
 .sk-details { max-width: 1344px; margin: 0 auto; padding: 48px 48px 0; display: flex; flex-direction: column; gap: 48px; }
 .sk-gh { font-size: 22px; margin-bottom: 18px; }
 .sk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
@@ -379,6 +374,7 @@ a.pc-badge:hover { scale: 1.12; box-shadow: none; }
 .ev-work { background: var(--panel3); color: var(--mute); font-size: 14px; }
 .ev span { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.3; }
 .ev small { font: 11px 'JetBrains Mono', monospace; color: var(--dim); text-transform: uppercase; letter-spacing: .04em; }
+.ev-say { margin-top: 2px; color: var(--soft); font-style: normal; font-size: 13px; line-height: 1.45; } /* the optional note on how a skill was used at a job */
 .notes-lib { max-width: 1344px; margin: 0 auto; padding: 96px 48px 24px; scroll-margin-top: var(--bar); }
 .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
 .note-card { position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 200px; padding: 22px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line2); text-decoration: none; overflow: hidden; background-image: radial-gradient(var(--dots) 1.2px, transparent 1.2px); background-size: 22px 22px; transition: border-color .2s, transform .3s cubic-bezier(.3,1.7,.5,1); }
@@ -470,7 +466,4 @@ img[data-zoom] { cursor: zoom-in; }
 @media (max-width: 700px) {
   .hob-list { font-size: 17px; gap: 6px 20px; }
   .hob-list li + li::before { content: none; }
-  .hob-collage { flex-wrap: wrap; padding-left: 4px; }
-  .hob-collage figure { flex-basis: 50% !important; margin-left: -4%; margin-bottom: -6%; }
-  .hob-collage figure:nth-child(odd) { margin-left: 0; }
 }
