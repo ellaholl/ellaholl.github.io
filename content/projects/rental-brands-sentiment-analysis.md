@@ -23,22 +23,11 @@ draft: false
 
 ## Interactive dashboard
 
-Explore the results below: brand cards, a theme heatmap, head-to-head tests, trends over time, model validation and a sentence explorer. Toggle light and dark mode with the button in the header. [Open it full screen](https://ellaholl.github.io/rental-brand-comparison/) for the best view, especially on a phone.
+The results live in an interactive dashboard: brand cards, a theme heatmap, head-to-head tests, trends over time, model validation and a sentence explorer, with a light and dark mode.
 
-<div style="margin:24px 0">
-  <iframe
-    src="https://ellaholl.github.io/rental-brand-comparison/"
-    title="Rental review sentiment dashboard"
-    loading="lazy"
-    style="width:100%;height:1500px;border:1px solid rgba(128,128,128,.25);border-radius:14px"></iframe>
-</div>
+**[Open the live dashboard →](https://ellaholl.github.io/rental-brand-comparison/)**
 
-<noscript>
-  <a href="https://ellaholl.github.io/rental-brand-comparison/" target="_blank" rel="noopener">Open the dashboard</a> (the embedded view needs JavaScript).
-</noscript>
-
-*If the embed does not render on your site, replace it with a clickable screenshot:*
-`[![Dashboard screenshot](images/rental-dashboard.png)](https://ellaholl.github.io/rental-brand-comparison/)`
+The dashboard updates itself: a scheduled GitHub Actions job collects new App Store reviews every week, adds them to the dataset, reruns the analysis and republishes the page.
 
 ## Why these three brands
 
