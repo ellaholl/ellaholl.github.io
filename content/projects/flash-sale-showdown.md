@@ -11,14 +11,37 @@ cover: linear-gradient(135deg,#0E0E10,#2F3C5C 45%,#E7A9B4)
 label: flash sale
 labelcolor: #F2F2F0
 repo: https://github.com/ellaholl/flash-sale-showdown
-demo: projects/flash-sale/index.html
+demo: https://ellaholl.com/flash-sale-showdown/
 ---
 
 ## What it is
 
 A six-piece fashion drop goes live with limited stock, a crowd of shoppers arrives, and you have 45 seconds to secure as much value as you can. You score the value of everything you check out, plus a bonus for each complete look: a top, a bottom and a bag or accessory.
 
-It's a game, but every rule in it is how real online stores behave during a sale. I built it to make two of those behaviours something you feel rather than read about. [Play it here](projects/flash-sale/index.html).
+It's a game, but every rule in it is how real online stores behave during a sale. I built it to make two of those behaviours something you feel rather than read about.
+
+## Play it
+
+Pick a crowd size and press start. A round takes under a minute.
+
+<div style="margin:24px 0">
+  <iframe
+    src="https://ellaholl.com/flash-sale-showdown/"
+    title="Flash Sale Showdown: race a crowd of shoppers through checkout before the drop sells out"
+    loading="lazy"
+    style="width:100%;height:1100px;border:1px solid rgba(128,128,128,.25);border-radius:14px"></iframe>
+</div>
+<script>
+  // The game reports its height (it grows when the results appear), so the frame fits without scrolling.
+  addEventListener("message", function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.type !== "flash-sale-height") return;
+    document.querySelectorAll('iframe[src*="flash-sale-showdown"]').forEach(function (f) {
+      if (f.contentWindow === e.source) f.style.height = Math.ceil(e.data.height) + 2 + "px";
+    });
+  });
+</script>
+
+[Open the game full screen](https://ellaholl.com/flash-sale-showdown/), which is easier on a phone. The game is published from [its own repository](https://github.com/ellaholl/flash-sale-showdown): every push runs its tests and, if they pass, deploys it.
 
 ![Mid-round: the drop on the left, your bag as a checkout on the right, with the progress bar at step 7 of 7](images/projects/flash-sale-showdown/play.jpg)
 

@@ -25,15 +25,34 @@
 <div class="pj-tags"><a class="pj-tag" href="/projects/" style="clip-path:polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%)">Project</a><span class="pj-meta">December 2026</span></div>
 <h1>Flash Sale Showdown: a checkout game</h1>
 <p class="pj-sum">A browser game where you race a crowd of shoppers through a seven-step checkout before a limited fashion drop sells out, built to show why online stores oversell and slow down under load.</p>
-<div class="btns"><a class="btn" href="https://github.com/ellaholl/flash-sale-showdown">Code on GitHub ↗</a><a class="btn" href="/projects/flash-sale/">Open the live version ↗</a></div>
+<div class="btns"><a class="btn" href="https://github.com/ellaholl/flash-sale-showdown">Code on GitHub ↗</a><a class="btn" href="https://ellaholl.com/flash-sale-showdown/">Open the live version ↗</a></div>
 <dl class="facts"><div><dt>Role</dt><dd>Designer and engineer (independent project)</dd></div><div><dt>Tools</dt><dd>JavaScript, HTML/CSS, hand-drawn SVG charts, Node's test runner</dd></div><div><dt>Year</dt><dd>2026</dd></div><div class="facts-wide"><dt>Skills</dt><dd class="chips"><a class="chip" href="/skills/#skill-javascript" style="--dot:#7EE0C3">JavaScript &amp; Node.js</a><a class="chip" href="/skills/#skill-html-css" style="--dot:#7EE0C3">HTML &amp; CSS</a><a class="chip" href="/skills/#skill-data-visualization" style="--dot:#F4B06A">Data visualization</a></dd></div></dl>
 </header>
 <div class="pj-cover" style="background:linear-gradient(135deg,#0E0E10,#2F3C5C 45%,#E7A9B4)"><span class="thumb-label" style="color:#F2F2F0">flash sale</span></div>
 <div class="pj-body">
-<nav class="toc" aria-label="On this page"><p>On this page</p><a href="#what-it-is">What it is</a><a href="#the-two-rules-that-decide-who-wins">The two rules that decide who wins</a><a href="#after-each-round">After each round</a><a href="#seeds-are-levels">Seeds are levels</a><a href="#how-it-s-built">How it's built</a></nav>
+<nav class="toc" aria-label="On this page"><p>On this page</p><a href="#what-it-is">What it is</a><a href="#play-it">Play it</a><a href="#the-two-rules-that-decide-who-wins">The two rules that decide who wins</a><a href="#after-each-round">After each round</a><a href="#seeds-are-levels">Seeds are levels</a><a href="#how-it-s-built">How it's built</a></nav>
 <article class="prose"><h3 id="what-it-is">What it is</h3>
 <p>A six-piece fashion drop goes live with limited stock, a crowd of shoppers arrives, and you have 45 seconds to secure as much value as you can. You score the value of everything you check out, plus a bonus for each complete look: a top, a bottom and a bag or accessory.</p>
-<p>It's a game, but every rule in it is how real online stores behave during a sale. I built it to make two of those behaviours something you feel rather than read about. <a href="/projects/flash-sale/">Play it here</a>.</p>
+<p>It's a game, but every rule in it is how real online stores behave during a sale. I built it to make two of those behaviours something you feel rather than read about.</p>
+<h3 id="play-it">Play it</h3>
+<p>Pick a crowd size and press start. A round takes under a minute.</p>
+<div style="margin:24px 0">
+  <iframe
+    src="https://ellaholl.com/flash-sale-showdown/"
+    title="Flash Sale Showdown: race a crowd of shoppers through checkout before the drop sells out"
+    loading="lazy"
+    style="width:100%;height:1100px;border:1px solid rgba(128,128,128,.25);border-radius:14px"></iframe>
+</div>
+<script>
+  // The game reports its height (it grows when the results appear), so the frame fits without scrolling.
+  addEventListener("message", function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.type !== "flash-sale-height") return;
+    document.querySelectorAll('iframe[src*="flash-sale-showdown"]').forEach(function (f) {
+      if (f.contentWindow === e.source) f.style.height = Math.ceil(e.data.height) + 2 + "px";
+    });
+  });
+</script>
+<p><a href="https://ellaholl.com/flash-sale-showdown/">Open the game full screen</a>, which is easier on a phone. The game is published from <a href="https://github.com/ellaholl/flash-sale-showdown">its own repository</a>: every push runs its tests and, if they pass, deploys it.</p>
 <p><img src="/images/projects/flash-sale-showdown/play.jpg" alt="Mid-round: the drop on the left, your bag as a checkout on the right, with the progress bar at step 7 of 7" loading="lazy" data-zoom></p>
 <h3 id="the-two-rules-that-decide-who-wins">The two rules that decide who wins</h3>
 <p><strong>Your bag doesn't hold stock.</strong> Like most stores, this one only checks and reserves stock at the last of the seven checkout steps, when the order is placed. Two shoppers can both have the last blazer in their bags; whoever places the order first gets it, and the other's whole order fails. The game shows this live: a piece in your bag that sells out turns red, and a failed checkout says exactly which step it stopped at.</p>
