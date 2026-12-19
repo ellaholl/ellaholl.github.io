@@ -45,7 +45,7 @@
 <ul><li><strong>Storefront</strong>: add items, change quantities, remove or clear them, and check out.</li><li><strong>What the store announced</strong>: each event as it reaches the page, newest first, with counts of steps run, events, orders and units reserved.</li><li><strong>Your last click, step by step</strong>: each step your last click ran, as a bar for how long it took, and a dot for when each event arrived. Check out to see all six checkout steps.</li><li><strong>Everything in the last 60 seconds</strong>: the same steps and events on one timeline.</li></ul>
 <div style="margin:24px 0">
   <iframe
-    src="/demos/medusa-live/"
+    src="https://ellaholl.com/commerce-workflow-demos/"
     title="Commerce workflow demo: a simulated shop with a feed of the events each click causes"
     loading="lazy"
     style="width:100%;height:1250px;border:1px solid rgba(128,128,128,.25);border-radius:14px"></iframe>
@@ -54,12 +54,12 @@
   // Each demo reports its height; match the message to its frame so both demos on this page fit without scrolling.
   addEventListener("message", function (e) {
     if (e.origin !== location.origin || !e.data || e.data.type !== "medusa-demo-height") return;
-    document.querySelectorAll('iframe[src*="demos/medusa-live"]').forEach(function (f) {
+    document.querySelectorAll('iframe[src*="commerce-workflow-demos"]').forEach(function (f) {
       if (f.contentWindow === e.source) f.style.height = Math.ceil(e.data.height) + 2 + "px";
     });
   });
 </script>
-<p><a href="/demos/medusa-live/">Open the shop full screen</a>, which is easier on a phone.</p>
+<p><a href="https://ellaholl.com/commerce-workflow-demos/">Open the shop full screen</a>, which is easier on a phone.</p>
 <h3 id="the-bag-doesn-t-hold-stock">The bag doesn't hold stock</h3>
 <p>The detail that surprised me: putting something in your bag doesn't set it aside. Stock is only checked when the order is placed, the last checkout step. Two shoppers can both have the last blazer in their bags; whoever places the order first gets it, and the other's checkout fails.</p>
 <p>Placing the order doesn't remove stock either. It <strong>reserves</strong> it, and the stock only really leaves when the order ships. What a shopper can buy is:</p>
@@ -72,12 +72,12 @@
 <ul><li><strong>How long to keep a copy.</strong> Longer means fewer store requests and more out-of-date cards.</li><li><strong>What to do when a copy is too old.</strong> Make the reader wait for a fresh answer, or show the old copy now and refresh it in the background (called <em>stale-while-revalidate</em>). The second keeps pages fast; the first is never older than the limit.</li><li><strong>Dropping a copy when the store announces a change.</strong> The store already announces &quot;stock changed&quot; and &quot;price changed&quot;. The cache can listen and throw that product's copy away at once (called <em>purging</em>). Purging plus a long limit gets you both: few requests and cards that are right.</li></ul>
 <div style="margin:24px 0">
   <iframe
-    src="/demos/medusa-live/cache/"
+    src="https://ellaholl.com/commerce-workflow-demos/cache/"
     title="Editorial page demo: a magazine shopping article reading the store through an edge cache"
     loading="lazy"
     style="width:100%;height:1500px;border:1px solid rgba(128,128,128,.25);border-radius:14px"></iframe>
 </div>
-<p><a href="/demos/medusa-live/cache/">Open the editorial page full screen</a>.</p>
+<p><a href="https://ellaholl.com/commerce-workflow-demos/cache/">Open the editorial page full screen</a>.</p>
 <h3 id="how-real-platforms-build-it">How real platforms build it</h3>
 <p>Everything above is platform-neutral on purpose: the workflow is the part that carries over. Real platforms differ in who runs the store, how the storefront talks to it, who builds checkout, and how the announcements reach you. Two worth knowing sit at opposite ends.</p>
 <h3 id="medusa-open-source-you-run-it">Medusa: open source, you run it</h3>

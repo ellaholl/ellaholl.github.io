@@ -2,74 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Live commerce demo: the shop</title>
-<meta name="description" content="A simulated online store: add to bag, check out in test mode, and watch each step the store runs and the events it announces.">
-<script>
-  // Match the theme chosen on ellaholl.com (same site, same storage); dark by default.
-  (function () {
-    var q = new URLSearchParams(location.search).get("theme"), t = null;
-    try { t = localStorage.getItem("theme"); } catch (e) {}
-    document.documentElement.dataset.theme = q || t || "dark";
-    // Inside the note on ellaholl.com the page already has a title, so the demo hides its own.
-    if (window.parent !== window) document.documentElement.classList.add("embedded");
-  })();
-</script>
-<link rel="stylesheet" href="styles.css">
+<title>Moved</title>
+<link rel="canonical" href="/commerce-workflow-demos/">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=/commerce-workflow-demos/">
+<script>location.replace("/commerce-workflow-demos/" + location.search + location.hash)</script>
 </head>
-<body>
-<main class="app" aria-labelledby="app-title">
-  <header class="top">
-    <p class="eyebrow">Commerce workflow demo · the shop</p>
-    <h1 id="app-title">Shop it, then watch the store work</h1>
-  </header>
-
-  <div class="statusline">
-    <span class="status" id="status" data-state="demo"><i></i><span>Simulated</span></span>
-    <p class="notice" id="notice" hidden></p>
-  </div>
-
-  <div class="grid">
-  <section class="panel shop" id="shop-panel" aria-labelledby="shop-t">
-    <div class="panel-h"><h2 id="shop-t">Storefront</h2><span class="mono" id="shop-meta">test mode · no real payments</span></div>
-    <ul class="products" id="products" aria-live="polite"></ul>
-    <div class="bag" id="bag">
-      <div class="bag-h"><h3>Your bag</h3><span class="mono" id="bag-count">empty</span></div>
-      <ul class="bag-items" id="bag-items"></ul>
-      <div class="bag-f">
-        <span id="bag-total"></span>
-        <span class="bag-btns">
-          <button type="button" class="btn ghost" id="clear" disabled>Clear bag</button>
-          <button type="button" class="btn" id="checkout" disabled>Check out · test mode</button>
-        </span>
-      </div>
-      <p class="msg" id="msg" role="status"></p>
-    </div>
-  </section>
-  <section class="panel feed-panel" aria-labelledby="feed-t">
-    <div class="panel-h"><h2 id="feed-t">What the store announced</h2><span class="mono" id="feed-meta"></span></div>
-    <dl class="stats">
-      <div><dt>Steps run</dt><dd id="s-requests">0</dd></div>
-      <div><dt>Events announced</dt><dd id="s-events">0</dd></div>
-      <div><dt>Orders</dt><dd id="s-orders">0</dd></div>
-      <div><dt>Units reserved</dt><dd id="s-reserved">0</dd></div>
-    </dl>
-    <ol class="feed" id="feed" aria-live="polite" aria-label="Commerce events, newest first"></ol>
-  </section>
-  </div>
-
-  <section class="panel timing" aria-labelledby="wf-t">
-    <div class="panel-h"><h2 id="wf-t">Your last click, step by step</h2><span class="mono" id="wf-meta"></span></div>
-    <div class="legend mono"><span><i class="lg-req"></i>a step the store runs</span><span><i class="lg-dot"></i>an event reaches the page</span></div>
-    <div class="chart-host" id="waterfall"></div>
-
-    <h3 class="recap-h">Everything in the last 60 seconds</h3>
-    <div class="legend mono"><span><i class="lg-req"></i>step</span><span><i class="lg-dot"></i>event</span></div>
-    <div class="chart-host" id="timeline"></div>
-  </section>
-
-  <footer class="foot mono">Simulated in your browser · test mode only · <a href="https://ellaholl.com/notes/medusa-live-commerce/" target="_top">How it works</a> · <a href="cache/">The editorial page and its cache</a></footer>
-</main>
-<script type="module" src="app.js"></script>
-</body>
+<body><p>This demo has moved to <a href="/commerce-workflow-demos/">/commerce-workflow-demos/</a>.</p></body>
 </html>

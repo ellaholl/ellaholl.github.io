@@ -37,7 +37,7 @@ Add something to your bag, change the quantity or remove it, then check out. Pay
 
 <div style="margin:24px 0">
   <iframe
-    src="../demos/medusa-live/index.html"
+    src="https://ellaholl.com/commerce-workflow-demos/"
     title="Commerce workflow demo: a simulated shop with a feed of the events each click causes"
     loading="lazy"
     style="width:100%;height:1250px;border:1px solid rgba(128,128,128,.25);border-radius:14px"></iframe>
@@ -46,13 +46,13 @@ Add something to your bag, change the quantity or remove it, then check out. Pay
   // Each demo reports its height; match the message to its frame so both demos on this page fit without scrolling.
   addEventListener("message", function (e) {
     if (e.origin !== location.origin || !e.data || e.data.type !== "medusa-demo-height") return;
-    document.querySelectorAll('iframe[src*="demos/medusa-live"]').forEach(function (f) {
+    document.querySelectorAll('iframe[src*="commerce-workflow-demos"]').forEach(function (f) {
       if (f.contentWindow === e.source) f.style.height = Math.ceil(e.data.height) + 2 + "px";
     });
   });
 </script>
 
-[Open the shop full screen](../demos/medusa-live/index.html), which is easier on a phone.
+[Open the shop full screen](https://ellaholl.com/commerce-workflow-demos/), which is easier on a phone.
 
 ## The bag doesn't hold stock
 
@@ -78,13 +78,13 @@ The price of that speed is **staleness**. Use "Change the store" to sell somethi
 
 <div style="margin:24px 0">
   <iframe
-    src="../demos/medusa-live/cache/"
+    src="https://ellaholl.com/commerce-workflow-demos/cache/"
     title="Editorial page demo: a magazine shopping article reading the store through an edge cache"
     loading="lazy"
     style="width:100%;height:1500px;border:1px solid rgba(128,128,128,.25);border-radius:14px"></iframe>
 </div>
 
-[Open the editorial page full screen](../demos/medusa-live/cache/).
+[Open the editorial page full screen](https://ellaholl.com/commerce-workflow-demos/cache/).
 
 ## How real platforms build it
 
