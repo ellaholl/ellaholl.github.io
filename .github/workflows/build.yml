@@ -2,6 +2,7 @@ name: Build and deploy site
 # Every push to main builds the site and publishes it straight to GitHub Pages.
 # The build gets the Cloudflare Web Analytics token from the repository secret CF_ANALYTICS_TOKEN,
 # and the built pages go to Pages without being committed, so the token never enters the repo.
+# Only the website files are published (see "Collect the public site"); sources and drafts are not.
 # Needs: Settings > Pages > Source set to "GitHub Actions".
 on:
   push:
@@ -25,9 +26,17 @@ jobs:
       - run: node build.mjs
         env:
           CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
+      # Publish only the website: pages, styles, scripts, images and demos. Leave out the markdown
+      # sources (including drafts), the build and dev scripts, the local editor and the README.
+      - name: Collect the public site
+        run: >
+          rsync -a ./ _site/
+          --exclude='.*' --exclude='_site' --exclude='content' --exclude='node_modules'
+          --exclude='*.mjs' --exclude='README.md' --exclude='package*.json'
+          --exclude='assets/editor.js' --exclude='assets/editor.css'
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: .
+          path: _site
   deploy:
     needs: build
     runs-on: ubuntu-latest
