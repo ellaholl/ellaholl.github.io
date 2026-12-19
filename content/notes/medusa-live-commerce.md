@@ -138,8 +138,6 @@ Others sit in between. [Saleor](https://saleor.io) is open source like Medusa bu
 
 Seeds make each crowd replayable, so a seed works like a level you can retry or challenge a friend on.
 
-**[Shop the Look](../projects/shop-the-look/)** builds the editorial side for real: a Node.js backend for shoppable collages, with tracked brand links, a click tracker and the versioned cache from this note.
-
 After that: running the same workflow against a real Medusa store and a Shopify development store, so the timings are measured rather than invented.
 
 The code for the demos on this page is on GitHub: [commerce-workflow-demos](https://github.com/ellaholl/commerce-workflow-demos) and [flash-sale-showdown](https://github.com/ellaholl/flash-sale-showdown).

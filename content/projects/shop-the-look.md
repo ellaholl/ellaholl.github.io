@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Shop the Look: shoppable collages with a click tracker
 category: coding
 date: 2026-12-18
