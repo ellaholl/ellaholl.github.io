@@ -111,6 +111,8 @@ Choose it when you want to change any part of the workflow, and have the team to
 
 Choose it when you'd rather not run checkout, payments and fraud checks yourself, and can live inside its rules.
 
+**Dig deeper:** [How Kafka works](../notes/how-kafka-works/), on the event systems behind announcements like these, with Shopify as the example.
+
 ## Side by side
 
 <div class="tbl"><table>
