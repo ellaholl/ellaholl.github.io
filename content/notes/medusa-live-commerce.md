@@ -131,7 +131,7 @@ Others sit in between. [Saleor](https://saleor.io) is open source like Medusa bu
 
 ## What's next
 
-**[Flash Sale Showdown](../projects/flash-sale/)** takes these same rules to a crowd. A limited capsule drops, dozens of simulated shoppers arrive at once, and you have 45 seconds to secure as much value as you can. Two things from this note decide who wins:
+**[Flash Sale Showdown](../projects/flash-sale-showdown/)** takes these same rules to a crowd. A limited capsule drops, dozens of simulated shoppers arrive at once, and you have 45 seconds to secure as much value as you can. Two things from this note decide who wins:
 
 - **The bag doesn't hold stock.** Stock is only checked when the order is placed, so the shopper who finishes checkout first gets the last one, and everyone else's whole order fails.
 - **The store can only do so much at once.** With a crowd, steps wait in a queue, and every one of your checkout steps waits its turn.
