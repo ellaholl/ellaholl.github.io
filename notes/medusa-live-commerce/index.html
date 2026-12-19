@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="generator" content="build.mjs">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How an online store works, click by click — Ella Holl</title>
+<meta name="description" content="I'm a software engineer who is always learning and trying new things. Here you'll find the personal projects, notes and creative work that excite me.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<script>try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body class="dark">
+<div id="top"></div>
+<header class="bar">
+<div class="bar-l"><a class="back" href="/notes/" aria-label="Go back" title="Back"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a><a href="/#top" class="eh-name">Ella Holl</a></div>
+<div class="bar-r"><nav class="tabs" aria-label="Sections"><div class="tw" style="--c:#FFB3C7;--s:polygon(0 0,84% 0,100% 50%,84% 100%,0 100%,12% 50%);--in:-6px -18px;--r:3deg"><a class="tab" href="/skills/">Skills</a><div class="dd"><a href="/skills/#group-languages">Languages &amp; frameworks<span>5</span></a><a href="/skills/#group-data-ml">Data &amp; ML<span>4</span></a><a href="/skills/#group-cloud">Cloud &amp; DevOps<span>6</span></a><a href="/skills/#group-collaboration">Collaboration<span>1</span></a><a href="/skills/#group-engineering">Engineering<span>3</span></a><a href="/skills/#group-analysis">Data analysis<span>3</span></a><a href="/skills/#group-leadership">Leadership<span>3</span></a><a href="/skills/#group-research">Research<span>3</span></a><a class="dd-all" href="/skills/">The whole skill map →</a></div></div>
+<div class="tw" style="--c:#B9A2FF;--s:polygon(50% 0,100% 50%,50% 100%,0 50%);--in:-12px -20px;--r:0deg"><a class="tab on" href="/notes/" aria-current="page">Notes</a><div class="dd"><a href="/notes/medusa-live-commerce/">How an online store works, click by click<span>1 ◇</span></a><a href="/notes/cloudflare-feature-map/">A map of Cloudflare's developer platform<span>2 ◇</span></a><a href="/notes/how-this-site-is-built/">How this site is built<span>5 ◇</span></a><a href="/notes/coffee-rewards-pipeline/">The coffee rewards pipeline<span>2 ◇</span></a><a class="dd-all" href="/notes/">All notes →</a></div></div>
+<div class="tw" style="--c:#7EE0C3;--s:polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%);--in:-6px -14px;--r:-3deg"><a class="tab" href="/projects/">Projects</a><div class="dd"><a href="/projects/shop-the-look/">Shop the Look: shoppable collages with a click tracker<span>2026</span></a><a href="/projects/coffee-rewards-comparison/">Coffee rewards, compared<span>2026</span></a><a href="/projects/rental-brands-sentiment-analysis/">Nuuly vs BNTO vs Rent the Runway: A Review Sentiment Comparison<span>2026</span></a><a href="/projects/ct-hemorrhage-classification/">Classifying Brain Hemorrhages in CT Scans<span>2024</span></a><a href="/projects/bopz-music-app/">Bopz: A Music App for Up-and-Coming Artists<span>2023</span></a><a class="dd-all" href="/projects/">All projects →</a></div></div>
+<div class="tw" style="--c:#F4B06A;--s:polygon(50.0% 0.0%,58.9% 11.0%,71.7% 5.0%,74.9% 18.7%,89.1% 18.8%,86.0% 32.6%,98.7% 38.9%,90.0% 50.0%,98.7% 61.1%,86.0% 67.4%,89.1% 81.2%,74.9% 81.3%,71.7% 95.0%,58.9% 89.0%,50.0% 100.0%,41.1% 89.0%,28.3% 95.0%,25.1% 81.3%,10.9% 81.2%,14.0% 67.4%,1.3% 61.1%,10.0% 50.0%,1.3% 38.9%,14.0% 32.6%,10.9% 18.8%,25.1% 18.7%,28.3% 5.0%,41.1% 11.0%);--in:-10px -24px;--r:4deg"><a class="tab" href="/creative/">Creative</a><div class="dd"><a href="/creative/#photography">Photography<span>0</span></a><a href="/creative/#art">Art<span>0</span></a><a href="/creative/#life">Life<span>0</span></a><a class="dd-all" href="/creative/">All creative work →</a></div></div></nav><button class="theme-t" type="button" aria-label="Switch between light and dark mode" title="Light or dark mode"><svg class="i-sun" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button></div>
+</header>
+<main class="pj note" style="--c:#B9A2FF" data-page="notes/medusa-live-commerce">
+<header class="pj-hero">
+<div class="pj-tags"><a class="pj-tag" href="/notes/" style="clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);padding:8px 30px">Note</a><span class="pj-meta">Platforms · December 2026</span></div>
+<h1>How an online store works, click by click</h1>
+<p class="pj-sum">The workflow behind every add-to-bag and checkout, shown with a simulated shop and a magazine page that reads it through a cache, then how Medusa and Shopify each build it.</p>
+<div class="chips" style="margin-top:24px"><a class="chip" href="/skills/#skill-javascript" style="--dot:#7EE0C3">JavaScript &amp; Node.js</a><a class="chip" href="/skills/#skill-react-typescript" style="--dot:#7EE0C3">React &amp; TypeScript</a><a class="chip" href="/skills/#skill-postgresql" style="--dot:#FFE27A">PostgreSQL</a></div>
+</header>
+<div class="pj-body">
+<nav class="toc" aria-label="On this page"><p>On this page</p><a href="#the-workflow">The workflow</a><a href="#try-it">Try it</a><a href="#the-bag-doesn-t-hold-stock">The bag doesn't hold stock</a><a href="#a-second-storefront-a-shopping-article-behind-a-cache">A second storefront: a shopping article behind a cache</a><a href="#how-real-platforms-build-it">How real platforms build it</a><a href="#medusa-open-source-you-run-it">Medusa: open source, you run it</a><a href="#shopify-hosted-you-rent-it">Shopify: hosted, you rent it</a><a href="#side-by-side">Side by side</a><a href="#what-s-next">What's next</a></nav>
+<article class="prose"><p>Every online store, whatever it's built on, runs the same workflow behind the page: keep a catalog, hold a bag, take the shopper through checkout, place the order, set the stock aside, and tell everything else that it happened. Shoppers never see any of it. I wanted to watch it work, so I built two small demos that show each step as it runs. They're simulated and not tied to any platform; <a href="#how-real-platforms-build-it">at the end</a> I compare how two real ones, Medusa and Shopify, build the same thing.</p>
+<h3 id="the-workflow">The workflow</h3>
+<p>Each click in a store does three things:</p>
+<ol><li><strong>The store runs a step</strong>, like &quot;add this item to the bag&quot;. Checking out is a chain of six: enter your address, get shipping options, choose one, start payment, authorize it, and place the order.</li><li><strong>The step finishes or fails as a whole.</strong> If payment fails, the order isn't half-placed; everything rolls back.</li><li><strong>The store announces what happened</strong>, like &quot;bag changed&quot; or &quot;order placed&quot;. Other systems listen for these announcements (called <em>events</em>): the confirmation email, the warehouse, the search index, a cache. None of them has to ask the store; they're told.</li></ol>
+<figure class="diagram" data-zoom><div class="mermaid">flowchart LR
+  C[&quot;A click&lt;br/&gt;add to bag, check out&quot;] --&gt; S[&quot;The store runs a step&lt;br/&gt;all of it, or none of it&quot;]
+  S --&gt; E[&quot;The store announces an event&lt;br/&gt;bag changed, order placed, stock reserved&quot;]
+  E --&gt; L1[&quot;Email&quot;]
+  E --&gt; L2[&quot;Warehouse&quot;]
+  E --&gt; L3[&quot;Search, cache&quot;]
+  E --&gt; L4[&quot;This demo's feed&quot;]</div><button class="zoom-btn" type="button">Open full screen ⤢</button></figure>
+<h3 id="try-it">Try it</h3>
+<p>Add something to your bag, change the quantity or remove it, then check out. Payments are test mode, and nothing happens until you click.</p>
+<ul><li><strong>Storefront</strong>: add items, change quantities, remove or clear them, and check out.</li><li><strong>What the store announced</strong>: each event as it reaches the page, newest first, with counts of steps run, events, orders and units reserved.</li><li><strong>Your last click, step by step</strong>: each step your last click ran, as a bar for how long it took, and a dot for when each event arrived. Check out to see all six checkout steps.</li><li><strong>Everything in the last 60 seconds</strong>: the same steps and events on one timeline.</li></ul>
+<div style="margin:24px 0">
+  <iframe
+    src="/demos/medusa-live/"
+    title="Commerce workflow demo: a simulated shop with a feed of the events each click causes"
+    loading="lazy"
+    style="width:100%;height:1250px;border:1px solid rgba(128,128,128,.25);border-radius:14px"></iframe>
+</div>
+<script>
+  // Each demo reports its height; match the message to its frame so both demos on this page fit without scrolling.
+  addEventListener("message", function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.type !== "medusa-demo-height") return;
+    document.querySelectorAll('iframe[src*="demos/medusa-live"]').forEach(function (f) {
+      if (f.contentWindow === e.source) f.style.height = Math.ceil(e.data.height) + 2 + "px";
+    });
+  });
+</script>
+<p><a href="/demos/medusa-live/">Open the shop full screen</a>, which is easier on a phone.</p>
+<h3 id="the-bag-doesn-t-hold-stock">The bag doesn't hold stock</h3>
+<p>The detail that surprised me: putting something in your bag doesn't set it aside. Stock is only checked when the order is placed, the last checkout step. Two shoppers can both have the last blazer in their bags; whoever places the order first gets it, and the other's checkout fails.</p>
+<p>Placing the order doesn't remove stock either. It <strong>reserves</strong> it, and the stock only really leaves when the order ships. What a shopper can buy is:</p>
+<blockquote>available = stocked − reserved</blockquote>
+<p>That's why &quot;Reserved 1 × Linen Blazer&quot; appears right after an order. Reloading the demo resets the stock.</p>
+<h3 id="a-second-storefront-a-shopping-article-behind-a-cache">A second storefront: a shopping article behind a cache</h3>
+<p>The shop is one storefront. Here's a different kind: a shopping article of the kind a magazine publishes, with product cards showing each piece's price and whether it's in stock. One store can sell through both; that's called <strong>headless commerce</strong>: one back end, as many front ends as you like.</p>
+<p>An article like that can get thousands of readers in an hour, far more than a shop gets shoppers. If every card asked the store for its price on every visit, the store would spend its time answering the same question. So an <strong>edge cache</strong> (a CDN) sits in between. It keeps a copy of each answer, serves readers from the copy, and only asks the store when the copy is missing or too old. Send 30 readers and most cards come from the cache in a few milliseconds, while the store gets a handful of requests. When many readers ask for the same missing product at once, the cache asks the store <strong>once</strong> and they all wait on that answer.</p>
+<p>The price of that speed is <strong>staleness</strong>. Use &quot;Change the store&quot; to sell something out or mark it down, then send a reader. With dropping off, the card keeps showing the old price or &quot;In stock&quot; until the copy is too old. The demo counts these out-of-date cards. That's the trade-off a commerce team tunes:</p>
+<ul><li><strong>How long to keep a copy.</strong> Longer means fewer store requests and more out-of-date cards.</li><li><strong>What to do when a copy is too old.</strong> Make the reader wait for a fresh answer, or show the old copy now and refresh it in the background (called <em>stale-while-revalidate</em>). The second keeps pages fast; the first is never older than the limit.</li><li><strong>Dropping a copy when the store announces a change.</strong> The store already announces &quot;stock changed&quot; and &quot;price changed&quot;. The cache can listen and throw that product's copy away at once (called <em>purging</em>). Purging plus a long limit gets you both: few requests and cards that are right.</li></ul>
+<div style="margin:24px 0">
+  <iframe
+    src="/demos/medusa-live/cache/"
+    title="Editorial page demo: a magazine shopping article reading the store through an edge cache"
+    loading="lazy"
+    style="width:100%;height:1500px;border:1px solid rgba(128,128,128,.25);border-radius:14px"></iframe>
+</div>
+<p><a href="/demos/medusa-live/cache/">Open the editorial page full screen</a>.</p>
+<h3 id="how-real-platforms-build-it">How real platforms build it</h3>
+<p>Everything above is platform-neutral on purpose: the workflow is the part that carries over. Real platforms differ in who runs the store, how the storefront talks to it, who builds checkout, and how the announcements reach you. Two worth knowing sit at opposite ends.</p>
+<h3 id="medusa-open-source-you-run-it">Medusa: open source, you run it</h3>
+<p><a href="https://medusajs.com">Medusa</a> is an open-source commerce engine in Node.js and TypeScript that you host yourself. Every storefront calls its <strong>Store API</strong>, a REST API: adding to the bag is <code>POST /store/carts/:id/line-items</code>, and you build every checkout step yourself, finishing with <code>POST /store/carts/:id/complete</code>.</p>
+<ul><li><strong>Steps</strong> are Medusa <strong>workflows</strong>: chains of steps where each one knows how to undo itself, which is how a failed payment rolls back.</li><li><strong>The store</strong> is built from <strong>modules</strong>, one per business area: products, carts, orders, inventory, payments.</li><li><strong>Announcements</strong> are events like <code>cart.updated</code>, <code>order.placed</code> and <code>reservation-item.created</code>, delivered to <strong>subscribers</strong>: your own code, running in the same server, a few milliseconds later.</li><li><strong>Stock</strong> is reserved on the order, exactly as in the demo.</li></ul>
+<p>Choose it when you want to change any part of the workflow, and have the team to own every part.</p>
+<h3 id="shopify-hosted-you-rent-it">Shopify: hosted, you rent it</h3>
+<p><a href="https://www.shopify.com">Shopify</a> runs the store for you. Most Shopify stores never touch an API: they use a <strong>theme</strong>, pages Shopify hosts and renders. Bigger brands go headless and build their own storefront on the <strong>Storefront API</strong>, which is GraphQL: <code>mutation cartCreate</code>, <code>mutation cartLinesAdd</code>.</p>
+<ul><li><strong>Checkout</strong> is the big difference. You build the cart; for checkout, you send the shopper to the cart's <code>checkoutUrl</code>, and Shopify's own pages take the address, shipping and payment. You can't rebuild those steps, but you also don't have to run them.</li><li><strong>Announcements</strong> are <strong>webhooks</strong>: Shopify sends an HTTP request to your app, like <code>orders/create</code> or <code>inventory_levels/update</code>. They arrive later than an in-server event, can arrive twice, and don't promise any order, so handling them has to be safe to repeat (skip a delivery you've already seen by its <code>X-Shopify-Webhook-Id</code>).</li><li><strong>Stock</strong> is <em>committed</em>: available stock drops as soon as the order is placed.</li></ul>
+<p>Choose it when you'd rather not run checkout, payments and fraud checks yourself, and can live inside its rules.</p>
+<h3 id="side-by-side">Side by side</h3>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Medusa</th><th>Shopify</th></tr></thead>
+<tbody>
+<tr><th scope="row">Who runs it</th><td>You: open source, on your own server</td><td>Shopify: hosted, you rent it</td></tr>
+<tr><th scope="row">Storefront API</th><td>REST: <code>POST /store/carts/:id/line-items</code></td><td>GraphQL: <code>mutation cartLinesAdd</code></td></tr>
+<tr><th scope="row">First item in the bag</th><td>2 requests: create the cart, then add the line</td><td>1 request: <code>cartCreate</code> takes the first line</td></tr>
+<tr><th scope="row">Clearing the bag</th><td>One <code>DELETE</code> per line</td><td>One <code>cartLinesRemove</code> with every line</td></tr>
+<tr><th scope="row">Checkout</th><td>You build every step against the API</td><td>You send the shopper to <code>cart.checkoutUrl</code>; Shopify's own pages do the rest</td></tr>
+<tr><th scope="row">Events</th><td>Subscribers in the same server, a few ms later</td><td>Webhooks: HTTP POSTs to your app, up to a second or more later</td></tr>
+<tr><th scope="row">Duplicates</th><td>Each event once</td><td>A webhook can arrive twice; your app skips repeats by <code>X-Shopify-Webhook-Id</code></td></tr>
+<tr><th scope="row">Stock on an order</th><td>Reserved (<code>reservation-item.created</code>)</td><td>Committed: available stock drops (<code>inventory_levels/update</code>)</td></tr>
+<tr><th scope="row">Purging the cache</th><td>A subscriber on <code>inventory-level.updated</code> or <code>product-variant.updated</code> calls the CDN</td><td>A webhook handler on <code>inventory_levels/update</code> or <code>products/update</code> calls the CDN, a moment after the change</td></tr>
+</tbody></table></div>
+<p>Others sit in between. <a href="https://saleor.io">Saleor</a> is open source like Medusa but written in Python, with a GraphQL API like Shopify's; <a href="https://commercetools.com">commercetools</a> is the enterprise version of the same build-it-from-parts idea. The workflow in the demos is the same for all of them.</p>
+<h3 id="what-s-next">What's next</h3>
+<p><strong><a href="/projects/flash-sale/">Flash Sale Showdown</a></strong> takes these same rules to a crowd. A limited capsule drops, dozens of simulated shoppers arrive at once, and you have 45 seconds to secure as much value as you can. Two things from this note decide who wins:</p>
+<ul><li><strong>The bag doesn't hold stock.</strong> Stock is only checked when the order is placed, so the shopper who finishes checkout first gets the last one, and everyone else's whole order fails.</li><li><strong>The store can only do so much at once.</strong> With a crowd, steps wait in a queue, and every one of your checkout steps waits its turn.</li></ul>
+<p>Seeds make each crowd replayable, so a seed works like a level you can retry or challenge a friend on.</p>
+<p><strong><a href="/projects/shop-the-look/">Shop the Look</a></strong> builds the editorial side for real: a Node.js backend for shoppable collages, with tracked brand links, a click tracker and the versioned cache from this note.</p>
+<p>After that: running the same workflow against a real Medusa store and a Shopify development store, so the timings are measured rather than invented.</p>
+<p>The code for the demos on this page is on GitHub: <a href="https://github.com/ellaholl/commerce-workflow-demos">commerce-workflow-demos</a> and <a href="https://github.com/ellaholl/flash-sale-showdown">flash-sale-showdown</a>.</p></article>
+</div>
+<div class="pn"><a class="nx" href="/notes/cloudflare-feature-map/"><span>← Older</span><b>A map of Cloudflare's developer platform</b></a><span></span></div>
+<div class="pj-foot"><p class="legal">© 2026 Ella Holl · <a href="/#top">Back to top ↑</a></p></div>
+</main>
+<script src="/assets/site.js" defer></script>
+<script src="/assets/vendor/mermaid.min.js"></script>
+<script src="/assets/mermaid-init.js"></script>
+</body>
+</html>

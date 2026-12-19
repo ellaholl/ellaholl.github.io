@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live commerce demo: the editorial page and its cache</title>
+<meta name="description" content="A magazine shopping article that reads a store through a simulated edge cache: send readers, change the store, and see when the cards go out of date.">
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search).get("theme"), t = null;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    document.documentElement.dataset.theme = q || t || "dark";
+    if (window.parent !== window) document.documentElement.classList.add("embedded");
+  })();
+</script>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<main class="app" aria-labelledby="app-title">
+  <header class="top">
+    <p class="eyebrow">Commerce workflow demo · editorial page</p>
+    <h1 id="app-title">Read the store through a cache</h1>
+  </header>
+
+  <div class="statusline">
+    <span class="status" id="status" data-state="demo"><i></i><span>Simulated</span></span>
+    <p class="notice">A magazine article selling from a simulated store. It reads each product's price and stock through an edge cache, which keeps copies so the store isn't asked on every visit. When the store announces a change, the cache can drop its copy.</p>
+  </div>
+
+  <div class="grid">
+    <div class="stack">
+      <section class="panel article-panel" aria-labelledby="art-t">
+        <div class="panel-h"><h2 id="art-t">Editorial page</h2><span class="mono" id="art-meta">no readers yet</span></div>
+        <div class="readers">
+          <button type="button" class="btn" id="one-reader">Send 1 reader</button>
+          <button type="button" class="btn ghost" id="crowd">Send 30 readers</button>
+          <span class="mono" id="crowd-status" aria-live="polite"></span>
+        </div>
+        <article class="mag">
+          <p class="mag-kicker">The Edit · Shopping</p>
+          <h3 class="mag-h">Six pieces to buy before fall sells out</h3>
+          <p class="mag-dek">Prices and stock on these cards come from the store, through the cache. This is what the latest reader saw.</p>
+          <ul class="cards" id="cards" aria-live="polite"></ul>
+        </article>
+      </section>
+      <section class="panel admin" aria-labelledby="admin-t">
+        <div class="panel-h"><h2 id="admin-t">Change the store</h2><span class="mono">what an admin, a sale or a sell-out would do</span></div>
+        <p class="sub" id="admin-note"></p>
+        <ul class="admin-list" id="admin"></ul>
+      </section>
+    </div>
+    <section class="panel cache-panel" aria-labelledby="cache-t">
+      <div class="panel-h"><h2 id="cache-t">Edge cache</h2><span class="mono">simulated CDN</span></div>
+      <div class="cache-ctl">
+        <label class="ctl">Keep copies for <output id="ttl-out">15 s</output><input type="range" id="ttl" min="2" max="60" step="1" value="15"></label>
+        <div class="ctl">When a copy is too old
+          <span class="seg" id="mode" role="group" aria-label="When a copy is too old">
+            <button type="button" data-mode="wait">Reader waits</button><button type="button" data-mode="swr">Serve it, refresh behind</button>
+          </span>
+        </div>
+        <label class="check"><input type="checkbox" id="purge" checked> Drop a product's copy when the store announces a change</label>
+        <button type="button" class="btn ghost small" id="clear-cache">Empty the cache</button>
+      </div>
+      <dl class="stats cstats">
+        <div><dt>Cards from cache</dt><dd id="c-hit">–</dd></div>
+        <div><dt>Requests to the store</dt><dd id="c-origin">0</dd></div>
+        <div><dt>Avg wait per card</dt><dd id="c-wait">–</dd></div>
+        <div><dt>Out-of-date cards</dt><dd id="c-wrong">0</dd></div>
+      </dl>
+      <ul class="keys" id="keys" aria-label="What the cache holds, key by key"></ul>
+    </section>
+  </div>
+
+  <section class="panel timing" aria-labelledby="ct-t">
+    <div class="panel-h"><h2 id="ct-t">Every product card read in the last 30 seconds</h2><span class="mono" id="ct-meta"></span></div>
+    <div class="legend mono">
+      <span><i class="lg-dot" style="background:var(--k-reserve)"></i>from cache</span>
+      <span><i class="lg-dot" style="background:var(--k-restock)"></i>old copy</span>
+      <span><i class="lg-dot" style="background:var(--k-order)"></i>waited for the store</span>
+      <span><i class="lg-req"></i>cache asks the store</span>
+      <span><i class="lg-req faint"></i>background refresh</span>
+      <span><i class="lg-ring"></i>showed an out-of-date price or stock</span>
+    </div>
+    <div class="chart-host" id="cache-timeline"></div>
+  </section>
+
+  <footer class="foot mono">Everything here is simulated in your browser · <a href="https://ellaholl.com/notes/medusa-live-commerce/" target="_top">How it works</a> · <a href="../">The shop and its events</a></footer>
+</main>
+<script type="module" src="../cache-page.js"></script>
+</body>
+</html>

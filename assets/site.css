@@ -280,6 +280,11 @@ a.pc-badge:hover { scale: 1.12; box-shadow: none; }
 .prose code { font-family: 'JetBrains Mono', monospace; font-size: .88em; }
 .prose blockquote { margin: 1em 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--c); color: var(--ink); }
 .prose iframe { max-width: 100%; }
+.prose .tbl { overflow-x: auto; margin: 1.2em 0; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line2); }
+.prose thead th { color: var(--ink); font-weight: 600; border-bottom-color: var(--line3, var(--line2)); }
+.prose tbody th { color: var(--ink); font-weight: 500; white-space: nowrap; }
 .pn { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 120px 0 48px; }
 .nx { display: flex; flex-direction: column; gap: 8px; padding: 26px 30px; border-radius: 18px; border: 1px solid var(--line2); background: var(--panel); text-decoration: none; transition: transform .3s cubic-bezier(.3,1.7,.5,1), border-color .2s; }
 .nx:hover { transform: translateY(-4px) rotate(-1deg); border-color: var(--c); }
