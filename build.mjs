@@ -400,11 +400,9 @@ function creativePage() {
   const grid = years.map(y => `<section class="cr-year" data-year="${esc(y)}" aria-label="${esc(y)}"><h2 class="cr-y">${esc(y)}</h2><div class="masonry">${works.filter(w => (w.year || '—') === y).map(w =>
     `<a class="work" data-medium="${w.medium}" href="creative/${w.slug}.html"><img src="${esc(w.cover)}" alt="${esc(w.title)}" loading="lazy"><span class="work-cap"><b>${esc(w.title)}</b><span>${esc([MEDIA.find(m => m.id === w.medium).label, w.place].filter(Boolean).join(' · '))}${w.images.length > 1 ? ` · ${w.images.length} images` : ''}</span></span></a>`).join('')}</div></section>`).join('');
   return page(`Creative — ${site.name}`, '', 'paper', `${topbar('', 'creative', 'index.html#about', true)}
-<main class="cr" data-new="creative:photography">
-<header class="cr-head"><p class="eyebrow">Creative</p><h1>Film, art, and everything in between</h1><div class="f-chips" role="group" aria-label="Filter">${chips}</div></header>
-${works.length ? grid : '<div class="empty paper-empty">No work yet. Add a markdown file to <code>content/creative/</code>.</div>'}
-</main>
-<footer class="cr-foot"><a href="index.html#about">← Back to About me</a><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></footer>`);
+<main class="cr">
+<header class="cr-head"><h1>This page is coming soon</h1></header>
+</main>`);
 }
 function workPage(w) {
   const i = works.indexOf(w), prev = works[i + 1], next = works[i - 1];
