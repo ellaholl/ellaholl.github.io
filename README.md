@@ -31,7 +31,7 @@ ellaholl.github.io/
 │
 ├── images/                     every picture the site uses
 │   └── collage/                photos dropped into collages in edit mode land here
-├── projects/<name>/            extra files a project embeds (e.g. projects/coffee-rewards/ = the live dashboard)
+├── projects/<name>/            extra files a project embeds (projects/coffee-rewards/ only forwards to the dashboard, which has its own repo)
 │
 ├── assets/                     the site's design and code (rarely needs touching)
 │   ├── site.css, site.js       look and behaviour of the live site

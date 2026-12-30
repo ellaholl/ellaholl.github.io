@@ -1,7 +1,8 @@
 ---
 title: Coffee rewards, compared
 skills: python, data-visualization, market-comparison, html-css
-demo: projects/coffee-rewards/index.html
+repo: https://github.com/ellaholl/coffee-rewards-comparison
+demo: https://ellaholl.com/coffee-rewards-comparison/
 date: 2026-10-26
 tags: python, data-analysis, dashboard, svg, loyalty-programs
 tools: Python, YAML, HTML/SVG dashboard
@@ -22,7 +23,7 @@ summary: Which coffee rewards program gives you the most back per dollar: Starbu
 
 Those are the typical (median) returns for a basic member at each one. Cafe Nero came first however I weighted the score. Dunkin' and Starbucks only switched places when I weighted consistency most.
 
-[Open the dashboard](projects/coffee-rewards/index.html) to compare every reward and see how the ranking changes.
+[Open the dashboard](https://ellaholl.com/coffee-rewards-comparison/) to compare every reward and see how the ranking changes.
 
 ## How I compared them
 

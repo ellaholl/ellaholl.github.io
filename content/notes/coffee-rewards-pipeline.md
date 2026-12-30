@@ -19,7 +19,7 @@ flowchart TD
   W["weights.yaml<br/>weights, expiry penalty, presets"] --> C
   C --> J["output/comparison.json"]
   J --> D["dashboard/build.py<br/>tables and SVG charts"]
-  D --> H["dashboard/index.html"]
+  D --> H["docs/index.html"]
 ```
 
 ## The one metric
