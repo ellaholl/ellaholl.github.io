@@ -204,7 +204,8 @@ const thumb = (cover, label, labelColor, base) => isImage(cover)
   ? `<div class="thumb"><img src="${base}${esc(cover)}" alt="" loading="lazy"></div>`
   : `<div class="thumb" style="background:${esc(cover)}">${label ? `<span class="thumb-label" style="color:${esc(labelColor)}">${esc(label)}</span>` : ''}</div>`;
 const skillChips = (ids, base, cls = '') => ids.filter(id => skillById.has(id)).map(id => { const s = skillById.get(id); return `<a class="chip${cls}" href="${base}skills.html#skill-${id}" style="--dot:${s.group.color}">${esc(s.name)}</a>`; }).join('');
-const projectCard = (p, base) => `<article class="card" id="${p.slug}"><a class="card-link" href="${base}projects/${p.slug}.html">${thumb(p.cover, p.label, p.labelColor, base)}<div class="card-t"><h3>${esc(p.title)}</h3><span>${esc(p.year)}</span></div>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}</a>${p.skills.length ? `<div class="chips">${skillChips(p.skills.slice(0, 4), base)}</div>` : ''}</article>`;
+// One project in the list: a real screenshot, the title, a sentence or two, and the tools as plain text.
+const projectRow = p => `<article class="pr" id="${p.slug}"><a href="projects/${p.slug}.html">${isImage(p.cover) ? `<img src="${esc(p.cover)}" alt="" loading="lazy">` : ''}<div><h3>${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}<p class="pr-meta">${esc([p.year, p.tools].filter(Boolean).join(' · '))}</p></div></a></article>`;
 const noteCard = (n, base) => `<a class="note-card" href="${base}notes/${n.slug}.html"><span class="note-meta">${esc([n.topic, when(n.date)].filter(Boolean).join(' · '))}</span><b>${esc(n.title)}</b>${n.summary ? `<span class="note-sum">${esc(n.summary)}</span>` : ''}<span class="note-foot">${n.diagrams ? `${n.diagrams} diagram${n.diagrams > 1 ? 's' : ''}` : 'Read'} →</span></a>`;
 const footer = base => `<p class="legal">© ${new Date().getFullYear()} ${esc(site.name)} · <a href="${base}index.html#top">Back to top ↑</a></p>`;
 const page = (title, base, bodyClass, inner, extraHead = '', scripts = '') => `${head(title, base, extraHead)}
@@ -286,15 +287,20 @@ ${hobbies ? sub('hobbies', 'hobbies', 'Hobbies', `<div class="hob-grid"><div><h2
 }
 
 // ---------- projects.html ----------
+// Projects are listed in two groups, by the `category:` line in their settings; `pin: true` puts one first in its group.
+const GROUPS = [{ id: 'research', label: 'Research' }, { id: 'tools', label: 'Tools and demos' }];
+const groupOf = p => GROUPS.some(g => g.id === p.meta.category) ? p.meta.category : 'tools';
+const pinned = p => /^(true|yes)$/i.test(p.meta.pin || '');
 function projectsPage() {
   const cl = collage('projects'), n = projects.length;
   return page(`Projects — ${site.name}`, '', 'dark', `${topbar('', 'projects', 'index.html#about')}
 <main data-new="projects">
-<header class="page-hero pj-list-hero"><h1>Projects</h1></header>
+<header class="page-hero pj-list-hero"><h1>Projects</h1>${site.projectsIntro ? `<p class="pj-list-intro">${esc(site.projectsIntro)}</p>` : ''}</header>
 <section id="all" class="sec" aria-label="All projects">
 <div class="collage bg" data-collage="projects" data-w="${cl.width || 1344}" data-h="${cl.height || 900}">${renderStage(cl)}</div>
 <div class="sec-in">
-${n ? `<div class="cards">${projects.map(p => projectCard(p, '')).join('')}</div>` : `<div class="empty">Nothing here yet. Add a markdown file to <code>content/projects/</code>.</div>`}
+${n ? GROUPS.map(g => { const items = projects.filter(p => groupOf(p) === g.id).sort((x, y) => pinned(y) - pinned(x));
+    return items.length ? `<section class="pr-group" aria-labelledby="${g.id}"><h2 id="${g.id}">${g.label}</h2><div>${items.map(projectRow).join('')}</div></section>` : ''; }).join('') : `<div class="empty">Nothing here yet. Add a markdown file to <code>content/projects/</code>.</div>`}
 </div>
 </section>
 <div class="page-foot">${footer('')}</div>
@@ -304,9 +310,7 @@ ${n ? `<div class="cards">${projects.map(p => projectCard(p, '')).join('')}</div
 // ---------- projects/<slug>.html ----------
 function projectPage(p) {
   const i = projects.indexOf(p), prev = projects[i - 1], next = projects[i + 1];
-  const facts = [['Role', p.role], ['Tools', p.tools], ['Year', p.year]].filter(f => f[1]);
-  const cover = isImage(p.cover) ? `<div class="pj-cover"><img src="../${esc(p.cover)}" alt="${esc(p.title)}" data-zoom></div>`
-    : `<div class="pj-cover" style="background:${esc(p.cover)}">${p.label ? `<span class="thumb-label" style="color:${esc(p.labelColor)}">${esc(p.label)}</span>` : ''}</div>`;
+  const facts = [['Role', p.role], ['Tools', p.tools], ['Year', p.year], ['How AI was used', p.meta.ai]].filter(f => f[1]);
   const pn = (q, dir) => q ? `<a class="nx${dir === 'next' ? ' nx-r' : ''}" href="${q.slug}.html"><span>${dir === 'next' ? 'Next →' : '← Previous'}</span><b>${esc(q.title)}</b></a>` : '<span></span>';
   const buttons = [[p.repo, 'Code on GitHub ↗'], [p.demo, 'Open the live version ↗']].filter(b => b[0]).map(([u, t]) => `<a class="btn" href="${esc(fixUrl(u))}">${t}</a>`).join('');
   return page(`${p.title} — ${site.name}`, '../', 'dark', `${topbar('../', 'projects', `../projects.html#${p.slug}`)}
@@ -316,9 +320,8 @@ function projectPage(p) {
 <h1>${esc(p.title)}</h1>
 ${p.summary ? `<p class="pj-sum">${esc(p.summary)}</p>` : ''}
 ${buttons ? `<div class="btns">${buttons}</div>` : ''}
-<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}${p.skills.length ? `<div class="facts-wide"><dt>Skills</dt><dd class="chips">${skillChips(p.skills, '../')}</dd></div>` : ''}</dl>
+<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
 </header>
-${cover}
 <div class="pj-body">
 ${p.toc.length > 1 ? `<nav class="toc" aria-label="On this page"><p>On this page</p>${p.toc.map(t => `<a href="#${t.id}">${t.text}</a>`).join('')}</nav>` : '<span></span>'}
 <article class="prose">${p.html}</article>

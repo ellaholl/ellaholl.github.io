@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Bopz: A Music App for Up-and-Coming Artists
 category: coding
 date: 2023-04-20

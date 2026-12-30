@@ -56,7 +56,7 @@ ellaholl.github.io/
 | **Landing**: cover collage, then About me, Career and Hobbies (each on its own collage), then a preview of each page | `/` | `content/site.json`, `content/collages/cover.json`, `about.json`, `career.json`, `hobbies.json` |
 | **Skills**: the skill map, each skill listing the work behind it | `/skills/` | `content/skills.json` |
 | **Notes**: notes and diagrams, filterable by topic | `/notes/`, `/notes/<name>/` | `content/notes/*.md` |
-| **Projects**: one list of every project, newest first, with a collage behind it | `/projects/`, `/projects/<name>/` | `content/projects/*.md`, `content/collages/projects.json` |
+| **Projects**: projects in two groups, Research and Tools and demos, with a collage behind them | `/projects/`, `/projects/<name>/` | `content/projects/*.md`, `content/collages/projects.json` |
 | **Creative**: art portfolio gallery, grouped by year | `/creative/`, `/creative/<name>/` | `content/creative/*.md` |
 
 **The file name becomes the address.** `content/notes/coffee-rewards-pipeline.md` becomes
@@ -120,6 +120,7 @@ Edit `content/site.json`:
 | `career` | the Work experience timeline: a list of `{ org, place, roles: [{ title, from, to }] }`, newest first. Dates are `YYYY-MM` or `YYYY`; leave `to` empty for "Present" |
 | `extracurricular` | same shape as `career`, shown beside it as Leadership &amp; volunteering |
 | `education` | a list of `{ org, title, to }`, shown under your bio in About me |
+| `projectsIntro` | the line under the Projects heading |
 | `hobbies` | a list of `{ name, text }`; the names show under Hobbies as one horizontal list. The hobby photos below them are the collage `content/collages/hobby-photos.json` (edit mode: “Edit hobby photos collage”); with no photos there, each hobby shows its name and text. `hobbiesIntro` is the line under "Off the clock" |
 
 The Skills, Projects and Notes previews beside Career, and the Creative preview beside Hobbies, fill themselves in from your content. The cover
@@ -181,7 +182,9 @@ the skill by itself. If you rename an `id`, update the `skills:` lines that use 
 | `date` | `YYYY-MM-DD`; newest first |
 | `summary` | one line under the title and on the card |
 | `skills` | skill ids, see above |
-| `cover` | an image path, or a CSS background such as a gradient (`label:` and `labelcolor:` put big text on it) |
+| `cover` | a screenshot or photo (image path), shown in the projects list |
+| `category` | `research` or `tools`: the group it's listed under. `pin: true` puts it first in its group |
+| `ai` | optional, shown on the page as "How AI was used" |
 | `repo`, `demo` | optional "Code on GitHub" and "Open the live version" buttons |
 | `role`, `tools` | the facts row on the project page |
 

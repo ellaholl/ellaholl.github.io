@@ -1,22 +1,21 @@
 ---
-title: Track Versioning: see what changed in a song
-category: coding
 date: 2026-12-23
-summary: A browser tool that compares two versions of an Ableton Live song and lists what changed in plain language, without uploading the files.
 skills: react-typescript, javascript, html-css, data-visualization
 tags: music, ableton-live, diff, typescript, parsing, privacy
-role: Designer and engineer (independent project)
 tools: TypeScript, Vite, Vitest, fast-xml-parser, SVG, GitHub Actions
-cover: linear-gradient(135deg,#1d1e21,#0f7a4f 60%,#4fc78f)
-label: what changed?
-labelcolor: #F2F2F0
 repo: https://github.com/ellaholl/track-versioning
 demo: https://ellaholl.com/track-versioning/
+title: Track Versioning
+category: tools
+role: Independent project
+ai: AI tools wrote most of the code
+cover: images/projects/track-versioning/changes.jpg
+summary: Compares two saved versions of an Ableton Live song and tells you what changed, in plain language.
 ---
 
 ## What it is
 
-Music producers often keep versions of a song by copying the file: `beat_v3`, `beat_v3_final`, `beat_v3_final_REAL`. A few weeks later it's hard to say what is different between them. Track Versioning takes two saved versions and answers in plain language: "Tempo: 118 BPM → 122 BPM", "Clip “Hook” moved from bar 9 to bar 13", "Reverb added".
+If you make music in Ableton Live, you probably save versions by copying the file: `beat_v3`, `beat_v3_final`, `beat_v3_final_REAL`. A few weeks later you can't remember what's different. This tool compares two of them and tells you: "Tempo: 118 BPM → 122 BPM", "Clip “Hook” moved from bar 9 to bar 13", "Reverb added".
 
 ## Try it
 
@@ -45,10 +44,10 @@ Press "Try an example song" to see it work without owning Ableton Live.
 
 ## How it works
 
-- **Reading the file.** A Live song is compressed XML with no public documentation. The parser turns it into tracks, clips, notes, devices and settings, and ignores anything it doesn't recognize.
-- **Matching things up.** Tracks and devices are matched by the ids Live gives them, so a renamed track shows as renamed instead of removed and added.
-- **Leaving out the noise.** Live rewrites details such as the zoom and scroll position on every save. Those never appear in the list.
-- **Testing one change at a time.** Each kind of change has a test that makes that one change and expects exactly one line back.
+- A Live song is compressed XML with no public documentation. The parser turns it into tracks, clips, notes, devices and settings, and ignores anything it doesn't recognize.
+- Tracks and devices are matched by the ids Live gives them, so a renamed track shows as renamed instead of removed and added.
+- Live rewrites details such as the zoom and scroll position on every save. Those never appear in the list.
+- Each kind of change has a test that makes that one change and expects exactly one line back.
 
 ## Your files stay on your computer
 

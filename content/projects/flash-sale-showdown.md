@@ -1,24 +1,23 @@
 ---
-title: Flash Sale Showdown: a checkout game
-category: coding
 date: 2026-12-19
-summary: A browser game where you race a crowd of shoppers through a seven-step checkout before a limited fashion drop sells out, built to show why online stores oversell and slow down under load.
 skills: javascript, html-css, data-visualization
 tags: game, e-commerce, inventory, queues, simulation, seeded-randomness
-role: Designer and engineer (independent project)
-tools: JavaScript, HTML/CSS, hand-drawn SVG charts, Node's test runner
-cover: linear-gradient(135deg,#0E0E10,#2F3C5C 45%,#E7A9B4)
-label: flash sale
-labelcolor: #F2F2F0
 repo: https://github.com/ellaholl/flash-sale-showdown
 demo: https://ellaholl.com/flash-sale-showdown/
+title: Flash Sale Showdown
+category: tools
+role: Independent project
+ai: AI tools wrote most of the code
+cover: images/projects/flash-sale-showdown/play.jpg
+tools: JavaScript, HTML/CSS, SVG charts, Node's test runner
+summary: A game where you race other shoppers to check out before a fashion drop sells out. It shows why online stores oversell and slow down.
 ---
 
 ## What it is
 
 A six-piece fashion drop goes live with limited stock, a crowd of shoppers arrives, and you have 45 seconds to secure as much value as you can. You score the value of everything you check out, plus a bonus for each complete look: a top, a bottom and a bag or accessory.
 
-It's a game, but every rule in it is how real online stores behave during a sale. I built it to make two of those behaviours something you feel rather than read about.
+The rules are based on how online stores behave during a big sale.
 
 ## Play it
 
@@ -47,11 +46,11 @@ Pick a crowd size and press start. A round takes under a minute.
 
 ## The two rules that decide who wins
 
-**Your bag doesn't hold stock.** Like most stores, this one only checks and reserves stock at the last of the seven checkout steps, when the order is placed. Two shoppers can both have the last blazer in their bags; whoever places the order first gets it, and the other's whole order fails. The game shows this live: a piece in your bag that sells out turns red, and a failed checkout says exactly which step it stopped at.
+**Your bag doesn't hold stock.** The game only checks and reserves stock at the last of the seven checkout steps, when the order is placed. Two shoppers can both have the last blazer in their bags; whoever places the order first gets it, and the other's whole order fails. The game shows this live: a piece in your bag that sells out turns red, and a failed checkout says exactly which step it stopped at.
 
 **The server can only do so much at once.** It handles four requests at a time and queues the rest. With a big crowd, every one of your seven checkout steps waits its turn, and the progress bar tells you when a step is "waiting for the server".
 
-Together they reward small, quick orders over one big basket: in my balance tests, grabbing a full look in one order usually fails, because a scarce piece sells out while you're paying.
+So small, quick orders usually beat one big one. If you try to buy a full look at once, a scarce piece can sell out while you're paying.
 
 ## After each round
 
@@ -67,10 +66,6 @@ A seed decides everything random: which six pieces drop (always two tops, two bo
 
 ## How it's built
 
-- **A game engine with no page in it.** The rules, the queue, the shoppers and the scoring live in one module that knows nothing about the screen, so the same code runs in the browser and in tests.
-- **A clock you can swap.** In the browser the engine uses real time. In tests it uses a virtual clock that jumps straight to the next event, so a 45-second round with 30 shoppers plays in milliseconds and in exactly the same order every time.
-- **Seeded randomness.** Each shopper draws from its own seeded random sequence, which is what makes rounds replayable.
-- **Tests for the rules:** the same seed gives the same round and the same drop, stock never goes negative, scores add up, and a sell-out mid-checkout fails the whole order while leaving your bag as it was.
-- **No framework or build step:** plain JavaScript, HTML and CSS, with the charts drawn by hand in SVG.
+It's plain JavaScript, HTML and CSS, with no framework. The rules live in one file that doesn't know anything about the screen, so the tests can play a full round in milliseconds and get the same result every time. The tests check things like stock never going below zero and a sold-out item failing the whole order.
 
 It grew out of my note on [how an online store works, click by click](../notes/medusa-live-commerce/), which explains the same rules with one shopper. The game adds the crowd.
